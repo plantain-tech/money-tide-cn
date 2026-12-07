@@ -143,7 +143,7 @@ function admin_smoke_checks(): array
         $google = $oauth['google'] ?? ['configured' => false, 'redirect_uri' => ''];
         $checks[] = [
             'name' => 'Google OAuth',
-            'ok' => !empty($google['configured']) && str_starts_with((string) ($google['redirect_uri'] ?? ''), 'https://moneytidecn.avanturadeals.com/'),
+            'ok' => !empty($google['configured']) && str_starts_with((string) ($google['redirect_uri'] ?? ''), site_base_url() . '/'),
             'detail' => (!empty($google['configured']) ? 'configured' : 'missing secrets') . ' · ' . (string) ($google['redirect_uri'] ?? ''),
         ];
     }

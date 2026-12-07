@@ -295,7 +295,7 @@ function fetch_rss_feed(string $url): array
         CURLOPT_MAXREDIRS => 4,
         CURLOPT_TIMEOUT => 15,
         CURLOPT_CONNECTTIMEOUT => 8,
-        CURLOPT_USERAGENT => 'MoneyTideNewsBot/1.0 (+https://moneytidecn.avanturadeals.com)',
+        CURLOPT_USERAGENT => 'MoneyTideNewsBot/1.0 (+' . site_base_url() . ')',
         CURLOPT_HTTPHEADER => ['Accept: application/rss+xml, application/atom+xml, application/xml, text/xml, */*'],
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_SSL_VERIFYHOST => false,

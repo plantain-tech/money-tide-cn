@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'app_env' => 'production',
-    'app_url' => 'https://moneytidecn.avanturadeals.com',
+    'app_url' => 'https://moneytidecn.kaptainone.com',
     'db' => [
         'host' => 'localhost',
         'name' => 'hostinger_database_name',
@@ -33,7 +33,7 @@ return [
         'wechat_app_secret' => '',
     ],
     'mail' => [
-        'from_email' => 'hello@avanturadeals.com',
+        'from_email' => 'newsletter@moneytidecn.kaptainone.com',
         'from_name' => '钱潮 Money Tide',
     ],
     'analytics' => [

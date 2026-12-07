@@ -169,6 +169,8 @@ function render_share_card_svg(array $article, string $type, array $shortFormat 
         $kicker = '深度解读';
     }
 
+    $siteHost = htmlspecialchars(site_host(), ENT_QUOTES, "UTF-8");
+
     return <<<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="{$W}" height="{$H}" viewBox="0 0 {$W} {$H}">
   <rect width="{$W}" height="{$H}" fill="{$bg}"/>
@@ -178,7 +180,7 @@ function render_share_card_svg(array $article, string $type, array $shortFormat 
   <text x="80" y="150" font-size="20" letter-spacing="2" fill="{$fg}" opacity="0.7" font-family="{$fontStack}">{$catLabel}</text>
   {$bodySvg}
   <text x="80" y="575" font-size="26" font-weight="900" letter-spacing="3" fill="{$fg}" font-family="{$fontStack}">{$brand}</text>
-  <text x="80" y="600" font-size="18" fill="{$fg}" opacity="0.6" font-family="{$fontStack}">moneytidecn.avanturadeals.com</text>
+  <text x="80" y="600" font-size="18" fill="{$fg}" opacity="0.6" font-family="{$fontStack}">{$siteHost}</text>
 </svg>
 SVG;
 }

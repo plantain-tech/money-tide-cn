@@ -5,7 +5,7 @@ $updated = date('Y-m-d');
 <section class="page-hero compact">
     <p class="eyebrow">Privacy Policy</p>
     <h1>隐私政策</h1>
-    <p>本政策说明钱潮 Money Tide（moneytidecn.avanturadeals.com，下称「本站」）如何收集、使用与保护你的信息。最后更新：<?= e($updated) ?>。</p>
+    <p>本政策说明钱潮 Money Tide（<?= e(site_host()) ?>，下称「本站」）如何收集、使用与保护你的信息。最后更新：<?= e($updated) ?>。</p>
 </section>
 
 <section class="newsletter-block">

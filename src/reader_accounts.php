@@ -468,7 +468,7 @@ function oauth_admin_qa_status(): array
         ],
         [
             'label' => '回调地址已固定',
-            'ok' => str_starts_with((string) $google['redirect_uri'], 'https://moneytidecn.avanturadeals.com/'),
+            'ok' => str_starts_with((string) $google['redirect_uri'], site_base_url() . '/'),
             'tip' => (string) $google['redirect_uri'],
         ],
         [

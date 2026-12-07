@@ -346,8 +346,8 @@ function newsletter_presend_checklist(array $issue): array
         ['label' => '状态为可发送或已排期', 'ok' => in_array((string) ($issue['status'] ?? ''), ['ready', 'scheduled'], true), 'tip' => '广播前请先从草稿推进到可发送或已排期。'],
         ['label' => '存在 active 订阅者', 'ok' => $activeSubscribers > 0, 'tip' => '当前 active 订阅者：' . $activeSubscribers . '。'],
         ['label' => '邮件服务可用', 'ok' => !empty($provider['ready']), 'tip' => '测试期可以使用日志模式；真实发送需要配置邮件服务密钥。'],
-        ['label' => '发件人地址已使用钱潮域名', 'ok' => $fromAddress !== '' && str_contains($fromAddress, '@moneytidecn.avanturadeals.com'), 'tip' => '当前发件人：' . ($fromAddress !== '' ? $fromAddress : '未配置')],
-        ['label' => '域名发件认证已准备', 'ok' => $fromDomain === 'moneytidecn.avanturadeals.com', 'tip' => 'Brevo 中应显示 DKIM 和 DMARC 为绿色。'],
+        ['label' => '发件人地址已使用钱潮域名', 'ok' => $fromAddress !== '' && str_ends_with($fromAddress, '@' . site_host()), 'tip' => '当前发件人：' . ($fromAddress !== '' ? $fromAddress : '未配置')],
+        ['label' => '域名发件认证已准备', 'ok' => $fromDomain === site_host(), 'tip' => 'Brevo 中应显示 DKIM 和 DMARC 为绿色。'],
         ['label' => '退订与偏好链接会自动加入', 'ok' => function_exists('generate_unsubscribe_token'), 'tip' => '正式广播会按每位收件人生成一键退订和订阅偏好链接。'],
     ];
 }
@@ -530,7 +530,8 @@ function render_newsletter_issue_html(array $issue, string $recipientEmail = '')
     $intro = (string) ($issue['intro'] ?? '');
     $outro = (string) ($issue['outro'] ?? '');
     $articles = $issue['articles'] ?? [];
-    $baseUrl = rtrim((string) app_config('app_url', 'https://moneytidecn.avanturadeals.com'), '/');
+    $baseUrl = site_base_url();
+    $siteHost = htmlspecialchars(site_host(), ENT_QUOTES, "UTF-8");
     $unsubscribeUrl = '';
     if ($recipientEmail !== '' && function_exists('generate_unsubscribe_token')) {
         $unsubscribeUrl = $baseUrl . '/unsubscribe?token=' . rawurlencode(generate_unsubscribe_token($recipientEmail));
@@ -585,7 +586,7 @@ HTML;
 <div style="color:#666;line-height:1.6;font-size:13px;border-top:2px dashed #0a0a0a;padding-top:18px;">{$outroHtml}</div>
 </td></tr>
 <tr><td style="padding:16px 28px;background:#0a0a0a;color:#f6f4ee;font-size:12px;text-align:center;">
-钱潮 Money Tide · <a href="{$baseUrl}" style="color:#dcff00;text-decoration:none;">moneytidecn.avanturadeals.com</a>{$footerExtra}
+钱潮 Money Tide · <a href="{$baseUrl}" style="color:#dcff00;text-decoration:none;">{$siteHost}</a>{$footerExtra}
 </td></tr>
 </table>
 </td></tr></table>
@@ -827,7 +828,7 @@ function reply_to_contact_message(int $id, string $replyBody): array
     $name = trim((string) ($msg['name'] ?? ''));
     $origSubject = trim((string) ($msg['subject'] ?? ''));
     $subjectLine = 'Re: ' . ($origSubject !== '' ? $origSubject : '你的留言') . ' — 钱潮 Money Tide';
-    $contactUrl = function_exists('canonical_url') ? canonical_url('contact') : 'https://moneytidecn.avanturadeals.com/contact';
+    $contactUrl = function_exists('canonical_url') ? canonical_url('contact') : site_base_url() . '/contact';
     $brandLink = '<a href="' . $esc($contactUrl) . '" style="color:#0a7d33;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(10,125,51,.35);padding-bottom:1px">钱潮 Money Tide CN</a>';
     $html = '<div style="font-family:system-ui,sans-serif;max-width:600px;color:#1a1a1a">'
         . '<p>' . $esc($name !== '' ? $name : '你好') . '，</p>'
@@ -865,7 +866,7 @@ function send_email_via_provider(string $to, string $subject, string $html, stri
 {
     $provider = (string) app_config('email.provider', 'log');
     $apiKey = (string) app_config('email.api_key', '');
-    $fromAddr = (string) app_config('email.from_address', 'no-reply@moneytidecn.avanturadeals.com');
+    $fromAddr = (string) app_config('email.from_address', 'no-reply@' . site_host());
     $fromName = (string) app_config('email.from_name', '钱潮 Money Tide');
     $replyTo = filter_var($replyTo, FILTER_VALIDATE_EMAIL) ? $replyTo : '';
 
