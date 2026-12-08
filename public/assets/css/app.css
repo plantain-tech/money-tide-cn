@@ -7566,3 +7566,6 @@ small time[title] { border-bottom: 1px dotted currentColor; cursor: help; opacit
 }
 .broadcast-locked strong { display: block; font-size: 16px; margin-bottom: 6px; }
 .broadcast-locked p { margin: 0 0 10px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+.run-schedule-note { margin: -4px 0 14px; padding: 10px 14px; border: 2px dashed var(--ink); background: var(--paper-strong); font-size: 14px; line-height: 1.6; }
+.run-schedule-note strong { white-space: nowrap; }

@@ -82,6 +82,24 @@ function telegram_channel_url(): string
 }
 
 /**
+ * Format a server-time DB value (DATETIME/TIMESTAMP, written in the server's
+ * timezone — UTC on Hostinger) as Beijing time for the admin UI.
+ * $minusSec shifts it back, e.g. by a run's duration to show its START time.
+ */
+function beijing_time($datetime, string $format = 'm-d H:i', int $minusSec = 0): string
+{
+    $ts = is_numeric($datetime) ? (int) $datetime : strtotime((string) $datetime);
+    if (!$ts) {
+        return '';
+    }
+    try {
+        return (new DateTimeImmutable('@' . ($ts - $minusSec)))->setTimezone(new DateTimeZone('Asia/Shanghai'))->format($format);
+    } catch (Throwable $exception) {
+        return date($format, $ts - $minusSec);
+    }
+}
+
+/**
  * Human, reader-friendly relative time ("刚刚 / 12 分钟前 / 3 小时前 / 2 天前"),
  * falling back to an absolute date for anything older than a week. Reinforces
  * "always fresh" without changing the underlying data.

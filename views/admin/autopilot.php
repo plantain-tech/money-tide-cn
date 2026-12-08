@@ -235,13 +235,20 @@ $on = !empty($config['enabled']);
     <!-- ── Run history ────────────────────────────────────────────────────── -->
     <section class="newsletter-block">
         <h2>🕑 运行记录</h2>
+        <?php
+        $bjNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai'));
+        $nextHour = ((intdiv((int) $bjNow->format('G'), 4) + 1) * 4);
+        $nextRound = $bjNow->setTime(0, 0)->modify('+' . $nextHour . ' hours');
+        $mins = (int) round(($nextRound->getTimestamp() - $bjNow->getTimestamp()) / 60);
+        ?>
+        <p class="run-schedule-note">⏱ 定时任务每 4 小时一轮（北京时间 00/04/08/12/16/20 点）：:00 抓取 → :03 选题 → :21 写稿 → :45 发布；个性化早报每天 07:30 起发送。<strong>下一轮：<?= e($nextRound->format('H:i')) ?>（约 <?= $mins >= 60 ? intdiv($mins, 60) . ' 小时 ' . ($mins % 60) . ' 分钟' : $mins . ' 分钟' ?>后）</strong></p>
         <div class="admin-table">
-            <div class="admin-table-row admin-table-head"><span>时间</span><span>触发</span><span>状态</span><span>结果</span><span>用时</span></div>
+            <div class="admin-table-row admin-table-head"><span>开始（北京时间）</span><span>触发</span><span>状态</span><span>结果</span><span>用时</span></div>
             <?php foreach ($runs as $run): ?>
                 <div class="admin-table-row">
-                    <span><?= e(date('m-d H:i', strtotime((string) $run['started_at']))) ?></span>
+                    <span><?= e(beijing_time((string) $run['started_at'], 'm-d H:i', (int) $run['duration_sec'])) ?></span>
                     <span><?= e((string) $run['trigger_type']) ?></span>
-                    <span><mark class="<?= $run['status'] === 'ok' ? 'status-ok' : ($run['status'] === 'paused' ? '' : 'status-warn') ?>"><?= e((string) $run['status']) ?></mark></span>
+                    <span><mark class="<?= $run['status'] === 'ok' ? 'status-ok' : (in_array($run['status'], ['paused', 'skipped'], true) ? '' : 'status-warn') ?>"><?= e((string) $run['status']) ?></mark></span>
                     <span><?= e((string) ($run['summary'] ?? '')) ?></span>
                     <span><?= e((string) $run['duration_sec']) ?>s</span>
                 </div>

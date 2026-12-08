@@ -176,12 +176,12 @@ $levelClass = ['ok' => 'is-ok', 'warn' => 'is-warn', 'info' => 'is-info'];
     <section class="newsletter-block">
         <h2>🕑 最近运行</h2>
         <div class="admin-table pa-runs">
-            <div class="admin-table-row admin-table-head"><span>时间</span><span>触发</span><span>状态</span><span>结果</span><span>用时</span></div>
+            <div class="admin-table-row admin-table-head"><span>开始（北京时间）</span><span>触发</span><span>状态</span><span>结果</span><span>用时</span></div>
             <?php foreach ($runs as $run): ?>
                 <div class="admin-table-row">
-                    <span><?= e(date('m-d H:i', strtotime((string) $run['started_at']))) ?></span>
+                    <span><?= e(beijing_time((string) $run['started_at'], 'm-d H:i', (int) $run['duration_sec'])) ?></span>
                     <span><?= e((string) $run['trigger_type']) ?></span>
-                    <span><mark class="<?= $run['status'] === 'ok' ? 'status-ok' : ($run['status'] === 'paused' ? '' : 'status-warn') ?>"><?= e((string) $run['status']) ?></mark></span>
+                    <span><mark class="<?= $run['status'] === 'ok' ? 'status-ok' : (in_array($run['status'], ['paused', 'skipped'], true) ? '' : 'status-warn') ?>"><?= e((string) $run['status']) ?></mark></span>
                     <span><?= e((string) ($run['summary'] ?? '')) ?></span>
                     <span><?= e((string) $run['duration_sec']) ?>s</span>
                 </div>
