@@ -13,7 +13,7 @@ function default_og_image(): string
     // The ?v= is a cache-buster: X/WeChat/Facebook cache the card image by URL,
     // so when the banner CONTENTS change we must change the URL too (bump the
     // version) or they keep serving the stale cached copy. Bump on each redesign.
-    return app_url('assets/img/og-money-tide.png?v=2');
+    return app_url('assets/img/og-money-tide.png?v=3');
 }
 
 /**

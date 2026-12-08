@@ -31,7 +31,7 @@ jobs:
         env:
           PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
         run: |
-          URL="${PRODUCTION_URL:-https://moneytidecn.avanturadeals.com}"
+          URL="${PRODUCTION_URL:-https://moneytidecn.kaptainone.com}"
           # Give Hostinger's Git webhook a moment to pull the new commit, then ask
           # health.php to flush OPcache so fresh PHP takes effect immediately.
           # Best-effort only — never fail the build if the site is briefly busy.

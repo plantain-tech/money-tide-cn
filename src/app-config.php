@@ -117,12 +117,12 @@ function app_url(string $path = ''): string
 // The production site address. Used only when neither config.php's app_url nor
 // a web request can tell us (e.g. a cron job with a minimal config). Change the
 // site's domain HERE and in config.php — nothing else hardcodes it.
-const DEFAULT_SITE_URL = 'https://moneytidecn.avanturadeals.com'; // cutover → https://moneytidecn.kaptainone.com
+const DEFAULT_SITE_URL = 'https://moneytidecn.kaptainone.com';
 
 // Old hosts that should 301 to the current site. Flip LEGACY_REDIRECT_ENABLED
 // on only once the new domain is live and verified.
 const LEGACY_SITE_HOSTS = ['moneytidecn.avanturadeals.com'];
-const LEGACY_REDIRECT_ENABLED = false;
+const LEGACY_REDIRECT_ENABLED = true;
 
 /** Absolute site base URL with no trailing slash, e.g. https://moneytidecn.kaptainone.com */
 function site_base_url(): string

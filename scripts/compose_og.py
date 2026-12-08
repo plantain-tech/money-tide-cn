@@ -65,7 +65,7 @@ def main():
     # Description
     draw.text((tx, 372), "智能综合体 驱动的全球财经 · 科技 · 商业简报", font=f_desc, fill=GREY)
     # URL near bottom
-    draw.text((tx, 500), "moneytidecn.avanturadeals.com", font=f_url, fill=GREY)
+    draw.text((tx, 500), "moneytidecn.kaptainone.com", font=f_url, fill=GREY)
 
     canvas.convert("RGB").save(OUT, "PNG", optimize=True)
     print("Wrote", OUT, (W, H))
