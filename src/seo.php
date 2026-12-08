@@ -23,8 +23,8 @@ function default_og_image(): string
 function article_jsonld(array $article): array
 {
     $url = canonical_url('article/' . (string) ($article['slug'] ?? ''));
-    $published = (string) ($article['published_at'] ?? '');
-    $modified = (string) ($article['updated_at'] ?? $published);
+    $published = (string) (($article['published_at_full'] ?? '') ?: ($article['published_at'] ?? ''));
+    $modified = (string) (($article['updated_at_full'] ?? '') ?: (($article['updated_at'] ?? '') ?: $published));
     $desc = trim((string) (($article['seo_description'] ?? '') ?: ($article['dek'] ?? '') ?: ($article['brief'] ?? '')));
     $image = '';
     if (function_exists('article_social_image_url')) {

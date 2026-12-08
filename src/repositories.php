@@ -411,7 +411,9 @@ function map_article_row(array $row): array
         'body' => array_values(array_filter(array_map('strval', $body))),
         'read_time' => (int) $row['read_time_minutes'] . ' min read',
         'published_at' => $row['published_at'] ? date('Y-m-d', strtotime((string) $row['published_at'])) : '',
+        'published_at_full' => (string) ($row['published_at'] ?? ''), // full timestamp for "N 分钟前" / RSS / JSON-LD
         'updated_at' => !empty($row['updated_at']) ? date('Y-m-d', strtotime((string) $row['updated_at'])) : '',
+        'updated_at_full' => (string) ($row['updated_at'] ?? ''),
         'author_name' => (string) ($row['author_name'] ?? '钱潮编辑部'),
         'seo_title' => (string) ($row['seo_title'] ?? ''),
         'seo_description' => (string) ($row['seo_description'] ?? ''),

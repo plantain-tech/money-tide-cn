@@ -153,7 +153,7 @@ function emit_rss_feed(array $articles, string $title, string $description, stri
     foreach ($articles as $article) {
         $url = canonical_url('article/' . $article['slug']);
         $summary = (string) (($article['dek'] ?? '') ?: ($article['brief'] ?? ''));
-        $date = strtotime((string) ($article['published_at'] ?? '')) ?: time();
+        $date = strtotime((string) (($article['published_at_full'] ?? '') ?: ($article['published_at'] ?? ''))) ?: time();
         echo "    <item>\n";
         echo '      <title>' . rss_escape((string) $article['title']) . "</title>\n";
         echo '      <link>' . rss_escape($url) . "</link>\n";

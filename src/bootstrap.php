@@ -126,14 +126,14 @@ function relative_time($datetime): string
     if ($diff < 86400 * 7) {
         return (int) floor($diff / 86400) . ' 天前';
     }
-    return date('Y-m-d', $dt);
+    return function_exists('beijing_time') ? beijing_time($dt, 'Y-m-d') : date('Y-m-d', $dt);
 }
 
 /** Relative time wrapped in a <time> tag with the absolute timestamp on hover. */
 function time_ago_html($datetime): string
 {
     $dt = is_numeric($datetime) ? (int) $datetime : strtotime((string) $datetime);
-    $abs = $dt ? date('Y-m-d H:i', $dt) : (string) $datetime;
+    $abs = $dt ? (function_exists('beijing_time') ? beijing_time($dt, 'Y-m-d H:i') . '（北京时间）' : date('Y-m-d H:i', $dt)) : (string) $datetime;
     $iso = $dt ? date('c', $dt) : '';
     return '<time datetime="' . e($iso) . '" title="' . e($abs) . '">' . e(relative_time($datetime)) . '</time>';
 }

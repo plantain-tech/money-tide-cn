@@ -11,7 +11,7 @@ foreach ($focusSlugs as $slug) {
     $categoryArticles[$slug] = array_values(array_filter($articles, static fn (array $article): bool => $article['category'] === $slug));
 }
 // Freshness light: newest published item drives a fresh/warn/stale signal.
-$newestAt = $topStory['published_at'] ?? ($articles[0]['published_at'] ?? '');
+$newestAt = ($topStory['published_at_full'] ?? $topStory['published_at'] ?? null) ?? ($articles[0]['published_at_full'] ?? $articles[0]['published_at'] ?? '');
 $fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['state' => 'fresh', 'label' => '', 'hours' => null];
 ?>
 <section class="home-hero reveal-on-scroll">
@@ -77,7 +77,7 @@ $fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['sta
                 <span class="pill"><?= e($topStory['category_name']) ?></span>
                 <h2><a href="<?= e(url('article/' . $topStory['slug'])) ?>"><?= e($topStory['title']) ?></a></h2>
                 <p><?= e($topStory['dek']) ?></p>
-                <small><?= e($topStory['read_time']) ?> · <?= time_ago_html($topStory['published_at']) ?></small>
+                <small><?= e($topStory['read_time']) ?> · <?= time_ago_html($topStory['published_at_full'] ?? $topStory['published_at']) ?></small>
             </div>
             <div class="signal-board" aria-hidden="true">
                 <span style="height: 38%"></span><span style="height: 76%"></span><span style="height: 54%"></span><span style="height: 92%"></span><span style="height: 68%"></span><span style="height: 82%"></span>
@@ -104,7 +104,7 @@ $fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['sta
                         <span><?= e(str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT)) ?></span>
                         <div>
                             <strong><a href="<?= e(url('article/' . $article['slug'])) ?>"><?= e($article['title']) ?></a></strong>
-                            <small><?= e($article['category_name']) ?> · <?= time_ago_html($article['published_at']) ?></small>
+                            <small><?= e($article['category_name']) ?> · <?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?></small>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -152,7 +152,7 @@ $fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['sta
                     <span class="pill"><?= e($article['category_name']) ?></span>
                     <h3><a href="<?= e(url('article/' . $article['slug'])) ?>"><?= e($article['title']) ?></a></h3>
                     <p><?= e($article['brief']) ?></p>
-                    <small><?= e($article['read_time']) ?> · <?= time_ago_html($article['published_at']) ?></small>
+                    <small><?= e($article['read_time']) ?> · <?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?></small>
                 </article>
             <?php endforeach; ?>
         </div>
@@ -226,7 +226,7 @@ $fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['sta
                 <div>
                     <a class="pill" href="<?= e(url('category/' . $row['category'])) ?>"><?= e($row['category_name']) ?></a>
                     <h3><a href="<?= e(url('article/' . $row['slug'])) ?>"><?= e($row['title']) ?></a></h3>
-                    <small><?= e((string) $row['views']) ?> 次阅读 · <?= time_ago_html($row['published_at']) ?></small>
+                    <small><?= e((string) $row['views']) ?> 次阅读 · <?= time_ago_html($row['published_at_full'] ?? $row['published_at']) ?></small>
                 </div>
             </li>
         <?php endforeach; ?>

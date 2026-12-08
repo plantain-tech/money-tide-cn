@@ -217,6 +217,7 @@ function most_read_articles(int $limit = 5, int $days = 7): array
                     ? article_media_url(['hero_image_path' => $row['hero_image_path'], 'category' => $row['category']])
                     : (string) $row['hero_image_path'],
                 'published_at' => $row['published_at'] ? date('Y-m-d', strtotime((string) $row['published_at'])) : '',
+                'published_at_full' => (string) ($row['published_at'] ?? ''), // full timestamp for "N 分钟前" / RSS / JSON-LD
             ];
         }
         return $out;
