@@ -527,30 +527,55 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
     if (($payload['format'] ?? '') === 'json') {
         $body['generationConfig']['responseMimeType'] = 'application/json';
     }
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode(gemini_model()) . ':generateContent';
+    // Free-tier capacity is shared: a model can return 503 "high demand" or 429
+    // for minutes at a time. Rotate through several free Flash models (separate
+    // capacity pools) before giving up, remember whichever one answered, and
+    // skip models that don't exist (404) for the rest of this process.
+    static $preferred = null;
+    static $dead = [];
+    $models = array_values(array_unique(array_filter([
+        $preferred,
+        gemini_model(),
+        'gemini-flash-lite-latest',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+    ])));
+    $payloadJson = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 
     $raw = false;
     $error = '';
     $status = 0;
-    // Free tier is rate-limited per minute: back off and retry on 429/503.
-    foreach ([0, 12, 30] as $wait) {
+    foreach ([0, 10] as $round => $wait) {
         if ($wait > 0) {
             sleep($wait);
         }
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
-            CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
-            CURLOPT_TIMEOUT => $timeout,
-        ]);
-        $raw = curl_exec($ch);
-        $error = curl_error($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
-        if ($raw !== false && !in_array($status, [429, 500, 503], true)) {
-            break;
+        foreach ($models as $model) {
+            if (isset($dead[$model])) {
+                continue;
+            }
+            $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST => true,
+                CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
+                CURLOPT_POSTFIELDS => $payloadJson,
+                CURLOPT_TIMEOUT => $timeout,
+            ]);
+            $raw = curl_exec($ch);
+            $error = curl_error($ch);
+            $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            curl_close($ch);
+            if ($raw !== false && $status < 400) {
+                $preferred = $model;
+                break 2;
+            }
+            if ($status === 404) {
+                $dead[$model] = true;
+                continue;
+            }
+            if ($raw !== false && !in_array($status, [429, 500, 503], true)) {
+                break 2; // real error (bad key, bad request) — no point rotating
+            }
         }
     }
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
