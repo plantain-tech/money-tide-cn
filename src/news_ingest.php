@@ -72,9 +72,10 @@ function default_news_sources(): array
 {
     return [
         // markets
-        ['name' => 'CNBC · Markets', 'feed_url' => 'https://www.cnbc.com/id/100003114/device/rss/rss.html', 'category_slug' => 'markets', 'credibility' => 'trusted'],
+        ['name' => 'Bloomberg · Markets', 'feed_url' => 'https://feeds.bloomberg.com/markets/news.rss', 'category_slug' => 'markets', 'credibility' => 'trusted'],
+        ['name' => 'FT · Markets', 'feed_url' => 'https://www.ft.com/markets?format=rss', 'category_slug' => 'markets', 'credibility' => 'trusted'],
         ['name' => 'MarketWatch · Top Stories', 'feed_url' => 'http://feeds.marketwatch.com/marketwatch/topstories/', 'category_slug' => 'markets', 'credibility' => 'trusted'],
-        ['name' => 'Yahoo Finance', 'feed_url' => 'https://finance.yahoo.com/news/rssindex', 'category_slug' => 'markets', 'credibility' => 'standard'],
+        ['name' => 'Yahoo Finance · 美股指数', 'feed_url' => 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EDJI,%5EIXIC&region=US&lang=en-US', 'category_slug' => 'markets', 'credibility' => 'standard'],
         // business
         ['name' => 'CNN · Business', 'feed_url' => 'http://rss.cnn.com/rss/money_latest.rss', 'category_slug' => 'business', 'credibility' => 'standard'],
         ['name' => 'Fox Business · Markets', 'feed_url' => 'https://moxie.foxbusiness.com/google-publisher/markets.xml', 'category_slug' => 'business', 'credibility' => 'standard'],
@@ -90,7 +91,8 @@ function default_news_sources(): array
         // world
         ['name' => 'BBC · Business', 'feed_url' => 'https://feeds.bbci.co.uk/news/business/rss.xml', 'category_slug' => 'world', 'credibility' => 'trusted'],
         // wealth
-        ['name' => 'Investopedia', 'feed_url' => 'https://www.investopedia.com/feedbuilder/feed/getfeed?feedName=rss_articles', 'category_slug' => 'wealth', 'credibility' => 'standard'],
+        ['name' => 'Kiplinger', 'feed_url' => 'https://www.kiplinger.com/feeds/all', 'category_slug' => 'wealth', 'credibility' => 'standard'],
+        ['name' => 'Motley Fool', 'feed_url' => 'https://www.fool.com/a/feeds/foolwatch?format=rss2&id=foolwatch&apikey=foolwatch-feed', 'category_slug' => 'wealth', 'credibility' => 'standard'],
         ['name' => 'Seeking Alpha', 'feed_url' => 'https://seekingalpha.com/feed.php', 'category_slug' => 'wealth', 'credibility' => 'standard'],
         // global-china
         ['name' => 'SCMP · Business', 'feed_url' => 'https://www.scmp.com/rss/92/feed', 'category_slug' => 'global-china', 'credibility' => 'standard'],
@@ -160,6 +162,40 @@ function topup_default_news_sources(): int
         return $inserted;
     } catch (Throwable $exception) {
         return 0;
+    }
+}
+
+/**
+ * One-time feed migration (2026-12): deactivate feeds that are dead or block
+ * datacenter IPs (CNBC 403 from server, Yahoo rssindex 404, Investopedia 403)
+ * and add their replacements. Guarded by a pipeline_setting flag so it runs once;
+ * deactivated rows are kept (history intact) and can be re-enabled in admin.
+ */
+const NEWS_SOURCES_MIGRATION = 'feeds-2026-12-v1';
+
+function migrate_news_sources(): void
+{
+    if (!function_exists('pipeline_setting') || pipeline_setting('news_sources_migration', '') === NEWS_SOURCES_MIGRATION) {
+        return;
+    }
+    $pdo = db();
+    if (!$pdo instanceof PDO) {
+        return;
+    }
+    try {
+        $dead = [
+            'https://www.cnbc.com/id/100003114/device/rss/rss.html',
+            'https://finance.yahoo.com/news/rssindex',
+            'https://www.investopedia.com/feedbuilder/feed/getfeed?feedName=rss_articles',
+        ];
+        $off = $pdo->prepare('UPDATE news_sources SET is_active = 0 WHERE feed_url = :url');
+        foreach ($dead as $url) {
+            $off->execute(['url' => $url]);
+        }
+        topup_default_news_sources();
+        set_pipeline_setting('news_sources_migration', NEWS_SOURCES_MIGRATION);
+    } catch (Throwable $exception) {
+        // retry next run
     }
 }
 
@@ -496,6 +532,7 @@ function ingest_all_news_sources(?string $categorySlug = null): array
 {
     ensure_news_schema();
     seed_news_sources();
+    migrate_news_sources();
     $filters = ['is_active' => 1];
     if ($categorySlug !== null && $categorySlug !== '') {
         $filters['category_slug'] = $categorySlug;
