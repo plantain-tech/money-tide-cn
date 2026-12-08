@@ -105,7 +105,7 @@ try {
         }
         $cr = cluster_news_for_category((string) $c['slug']);
         $stages['cluster']['clusters'] += (int) ($cr['clusters'] ?? 0);
-        cli_out('cluster ' . $c['slug'] . ': +' . (int) ($cr['clusters'] ?? 0));
+        cli_out('cluster ' . $c['slug'] . ': +' . (int) ($cr['clusters'] ?? 0) . (empty($cr['ok']) && !empty($cr['message']) ? ' · ' . $cr['message'] : ''));
         sleep(2); // pace AI
     }
 

@@ -65,6 +65,14 @@ if (!autopilot_enabled()) {
 }
 
 // Per-stage overlap lock (so a slow run can't be doubled up by the next tick).
+if (function_exists('ai_provider_status') && function_exists('ai_usage_summary')) {
+    $aiP = ai_provider_status();
+    $aiU = ai_usage_summary();
+    stage_out('AI: ' . (!empty($aiP['ready']) ? 'ready' : 'NOT READY — ' . ($aiP['message'] ?? ''))
+        . ' · ' . ($aiP['model'] ?? '') . ' · 今日额度 ' . $aiU['used_today'] . '/' . $aiU['daily_limit']
+        . ($aiU['remaining_today'] <= 0 ? ' ⚠ 已用完（config.php → ai.daily_limit）' : ''));
+}
+
 $lockKey = 'stage_lock_' . $stage;
 $lockSince = pipeline_setting($lockKey, '');
 if ($lockSince !== '' && (time() - strtotime($lockSince)) < 1200) {
@@ -104,7 +112,8 @@ try {
             }
             $cr = cluster_news_for_category($slug);
             $stages['cluster']['clusters'] += (int) ($cr['clusters'] ?? 0);
-            stage_out('cluster ' . $slug . ': +' . (int) ($cr['clusters'] ?? 0));
+            stage_out('cluster ' . $slug . ': +' . (int) ($cr['clusters'] ?? 0)
+                . (empty($cr['ok']) && !empty($cr['message']) ? ' · ' . $cr['message'] : ''));
             sleep(2);
         }
     } elseif ($stage === 'synthesize') {
