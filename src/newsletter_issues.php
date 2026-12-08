@@ -1054,6 +1054,12 @@ function send_newsletter_broadcast(int $issueId): array
     if ((string) $issue['status'] === 'sent') {
         return ['ok' => false, 'message' => '这一期已发送。'];
     }
+    if (!empty($issue['auto_generated'])) {
+        // Auto-generated channel issues are delivered by the personalised digest
+        // (src/digest.php), which honours each reader's frequency + channels.
+        // Broadcasting them would ignore preferences and double-send.
+        return ['ok' => false, 'message' => '该期由个性化早报自动发送，已锁定广播，避免重复邮件。'];
+    }
     $checklist = newsletter_presend_checklist($issue);
     if (!newsletter_checklist_ready($checklist)) {
         return ['ok' => false, 'message' => '发送前检查未全部通过。请先补齐内容、排期、状态和发件配置。'];

@@ -217,14 +217,25 @@ $totalChecks = count($checklist);
                 <input type="email" name="test_email" placeholder="测试邮箱地址" required>
                 <button type="submit" class="button button-small">发送测试</button>
             </form>
-            <form method="post" action="<?= e(url('admin/newsletter/' . $issueId . '/send')) ?>" class="newsletter-broadcast-form">
-                <button type="submit" class="button is-primary" data-confirm="向所有 active 订阅者广播本期 newsletter？" data-confirm-sub="一旦发送将无法撤回。请先用测试邮箱确认发件人、页脚、退订和偏好链接都正确。" data-confirm-variant="broadcast" data-confirm-title="广播本期" data-confirm-confirm="立即广播" <?= ($status === 'sent' || !$articles || !$checklistReady) ? 'disabled' : '' ?>>广播给所有订阅者</button>
-                <?php if ($status === 'sent'): ?>
-                    <small>本期已发送 (<?= e((string) $issue['sent_count']) ?>/<?= e((string) $issue['recipients_count']) ?>)。</small>
-                <?php elseif (!$checklistReady): ?>
-                    <small>广播按钮会在发送前检查全部通过后开启。</small>
-                <?php endif; ?>
-            </form>
+            <?php if (!empty($issue['auto_generated'])): ?>
+                <div class="broadcast-locked">
+                    <div class="broadcast-locked-icon" aria-hidden="true">🔒</div>
+                    <div>
+                        <strong>该期已由「个性化早报」自动发送，无需广播</strong>
+                        <p>这是流水线自动生成的栏目期号。每位订阅者每天会自动收到一封按 TA 的频率和栏目挑选的个性化早报，这里的文章已包含在内。为避免重复邮件和浪费每日发送额度，自动期号的「广播给所有订阅者」已锁定。</p>
+                        <a class="ghost-link" href="<?= e(url('admin/digest')) ?>">查看个性化早报发送情况 →</a>
+                    </div>
+                </div>
+            <?php else: ?>
+                <form method="post" action="<?= e(url('admin/newsletter/' . $issueId . '/send')) ?>" class="newsletter-broadcast-form">
+                    <button type="submit" class="button is-primary" data-confirm="向所有 active 订阅者广播本期 newsletter？" data-confirm-sub="一旦发送将无法撤回。请先用测试邮箱确认发件人、页脚、退订和偏好链接都正确。" data-confirm-variant="broadcast" data-confirm-title="广播本期" data-confirm-confirm="立即广播" <?= ($status === 'sent' || !$articles || !$checklistReady) ? 'disabled' : '' ?>>广播给所有订阅者</button>
+                    <?php if ($status === 'sent'): ?>
+                        <small>本期已发送 (<?= e((string) $issue['sent_count']) ?>/<?= e((string) $issue['recipients_count']) ?>)。</small>
+                    <?php elseif (!$checklistReady): ?>
+                        <small>广播按钮会在发送前检查全部通过后开启。</small>
+                    <?php endif; ?>
+                </form>
+            <?php endif; ?>
             <?php if ($sends): ?>
                 <h3>最近发送记录</h3>
                 <ul class="newsletter-sends-log">

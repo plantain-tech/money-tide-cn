@@ -7553,3 +7553,16 @@ small time[title] { border-bottom: 1px dotted currentColor; cursor: help; opacit
 @media (prefers-reduced-motion: reduce) {
     .mt-dialog[open], .mt-dialog.is-closing, .mt-dialog::backdrop { animation: none !important; }
 }
+
+/* Locked broadcast notice on auto-generated issues */
+.broadcast-locked {
+    display: flex; gap: 14px; align-items: flex-start; margin-top: 14px; padding: 16px 18px;
+    border: 2px solid var(--ink); background: var(--paper-strong); box-shadow: 4px 4px 0 var(--ink);
+    animation: mtFadeIn .3s ease-out;
+}
+.broadcast-locked-icon {
+    flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center;
+    background: var(--lime); border: 2px solid var(--ink); font-size: 18px;
+}
+.broadcast-locked strong { display: block; font-size: 16px; margin-bottom: 6px; }
+.broadcast-locked p { margin: 0 0 10px; color: var(--muted); line-height: 1.6; font-size: 14px; }
