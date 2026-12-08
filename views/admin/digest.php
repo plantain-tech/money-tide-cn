@@ -56,7 +56,7 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
         </form>
         <?php if ($preview !== null): ?>
             <?php if (!empty($preview['empty'])): ?>
-                <p class="digest-empty">这个地址今天不会收到邮件：频率设置今天不发送，或所选栏目在过去 24 小时没有新文章。</p>
+                <p class="digest-empty">这个地址现在不会收到邮件：TA 的频率设置今天不发送，或所选栏目在过去 24 小时没有新文章。</p>
             <?php else: ?>
                 <div class="digest-preview-meta">
                     <span>频率：<strong><?= e(reader_frequency_options()[$preview['frequency']] ?? $preview['frequency']) ?></strong></span>
@@ -77,10 +77,9 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
     <section class="newsletter-block">
         <div class="digest-log-head">
             <h2>发送记录</h2>
-            <form method="post" action="<?= e(url('admin/digest')) ?>" onsubmit="return confirm('立即给今天还没收到的订阅者发送？已收到的不会重复。');">
-                <input type="hidden" name="action" value="send_now">
-                <button class="ghost-link" type="submit">立即补发今天未发送的</button>
-            </form>
+            <button class="digest-catchup-btn" type="button" data-open-dialog="digest-catchup-dialog">
+                <span aria-hidden="true">↻</span> 立即补发今天未发送的
+            </button>
         </div>
         <?php if (!$overview['recent']): ?>
             <p class="digest-empty">还没有发送记录。每小时的定时任务会在北京时间 <?= e($settings['send_time']) ?> 之后开始发送。</p>
@@ -104,4 +103,56 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
             </div>
         <?php endif; ?>
     </section>
+    <?php
+    $willSend = count($estimate['previews'] ?? []);
+    $byKind = $estimate['by_kind'] ?? ['daily' => 0, 'weekly' => 0, 'alert' => 0];
+    ?>
+    <dialog id="digest-catchup-dialog" class="mt-dialog" aria-labelledby="digest-catchup-title">
+        <form method="post" action="<?= e(url('admin/digest')) ?>" class="mt-dialog-card">
+            <input type="hidden" name="action" value="send_now">
+            <div class="mt-dialog-icon" aria-hidden="true">✉</div>
+            <h3 id="digest-catchup-title">立即补发今天的个性化早报？</h3>
+            <p class="mt-dialog-text">按每位读者的频率和栏目，用<strong>过去 24 小时</strong>的文章立即发送。今天已经收到的读者会自动跳过，不会重复。</p>
+            <div class="mt-dialog-stats">
+                <div class="<?= $willSend > 0 ? 'is-go' : '' ?>"><strong><?= $willSend ?></strong><span>将收到邮件</span></div>
+                <div><strong><?= (int) ($estimate['already'] ?? 0) ?></strong><span>今天已收到 · 跳过</span></div>
+                <div><strong><?= (int) ($estimate['not_today'] ?? 0) + (int) ($estimate['no_articles'] ?? 0) ?></strong><span>今天不发 / 无新文章</span></div>
+            </div>
+            <?php if ($willSend > 0): ?>
+                <p class="mt-dialog-note">其中 每日 <?= (int) $byKind['daily'] ?> · 每周 <?= (int) $byKind['weekly'] ?> · 重大提醒 <?= (int) $byKind['alert'] ?>。剩余 24 小时额度 <?= $capLeft ?> 封<?= $willSend > $capLeft ? '，超出部分会顺延到明天' : '' ?>。</p>
+            <?php else: ?>
+                <p class="mt-dialog-note">现在没有需要补发的读者。</p>
+            <?php endif; ?>
+            <div class="mt-dialog-actions">
+                <button type="button" class="mt-btn mt-btn-ghost" data-close-dialog>取消</button>
+                <button type="submit" class="mt-btn mt-btn-primary" <?= $willSend > 0 ? '' : 'disabled' ?> data-busy-label="发送中…">立即发送<?= $willSend > 0 ? '（' . $willSend . ' 封）' : '' ?></button>
+            </div>
+        </form>
+    </dialog>
 </section>
+<script>
+(function () {
+    document.querySelectorAll('[data-open-dialog]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var dlg = document.getElementById(btn.getAttribute('data-open-dialog'));
+            if (dlg && typeof dlg.showModal === 'function') { dlg.showModal(); }
+        });
+    });
+    document.querySelectorAll('dialog.mt-dialog').forEach(function (dlg) {
+        var close = function () {
+            dlg.classList.add('is-closing');
+            setTimeout(function () { dlg.classList.remove('is-closing'); dlg.close(); }, 160);
+        };
+        dlg.querySelectorAll('[data-close-dialog]').forEach(function (b) { b.addEventListener('click', close); });
+        dlg.addEventListener('click', function (ev) { if (ev.target === dlg) { close(); } });
+        dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); close(); });
+        var form = dlg.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function () {
+                var b = form.querySelector('[data-busy-label]');
+                if (b) { b.disabled = true; b.classList.add('is-busy'); b.textContent = b.getAttribute('data-busy-label'); }
+            });
+        }
+    });
+})();
+</script>

@@ -163,12 +163,12 @@ if ($route === 'admin/digest') {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $action = (string) ($_POST['action'] ?? '');
         if ($action === 'send_now') {
-            $r = run_digest(['force' => true]);
+            $r = run_digest(['force' => true, 'window_end' => 'now']);
             $flash = in_array($r['status'], ['off', 'error'], true)
                 ? $r['message']
                 : '已运行：发送 ' . $r['sent'] . ' · 失败 ' . $r['failed'] . ' · 超额顺延 ' . $r['deferred'] . ' · 今日已发过 ' . $r['already'] . ' · 无新文章 ' . $r['no_articles'] . ($r['message'] !== '' ? ' · ' . $r['message'] : '');
         } elseif ($action === 'send_test' && filter_var($previewEmail, FILTER_VALIDATE_EMAIL)) {
-            $p = run_digest(['dry_run' => true, 'force' => true, 'only_email' => $previewEmail]);
+            $p = run_digest(['dry_run' => true, 'force' => true, 'window_end' => 'now', 'only_email' => $previewEmail]);
             $first = $p['previews'][0] ?? null;
             if ($first) {
                 $res = send_email_via_provider($previewEmail, '[测试] ' . $first['digest']['subject'], $first['html']);
@@ -184,9 +184,11 @@ if ($route === 'admin/digest') {
     }
     $preview = null;
     if (filter_var($previewEmail, FILTER_VALIDATE_EMAIL)) {
-        $p = run_digest(['dry_run' => true, 'force' => true, 'only_email' => $previewEmail]);
+        $p = run_digest(['dry_run' => true, 'force' => true, 'window_end' => 'now', 'only_email' => $previewEmail]);
         $preview = $p['previews'][0] ?? ['empty' => true, 'email' => $previewEmail];
     }
+    // What the catch-up button would do right now (shown in its confirm dialog).
+    $estimate = run_digest(['dry_run' => true, 'force' => true, 'window_end' => 'now', 'respect_sent' => true]);
     render_page('admin/digest', [
         'site' => $site,
         'categories' => $categories,
@@ -194,6 +196,7 @@ if ($route === 'admin/digest') {
         'overview' => digest_overview(),
         'preview' => $preview,
         'previewEmail' => $previewEmail,
+        'estimate' => $estimate,
         'flash' => $flash,
         'errors' => $errors,
     ]);

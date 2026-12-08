@@ -440,6 +440,11 @@ function run_digest(array $opts = []): array
 
     // Fixed windows ending at today's send time, so every reader gets the same
     // edition no matter which hourly run actually delivers it.
+    // 'window_end' => 'now' (previews / manual catch-up) uses the latest 24h up to
+    // this moment instead of the fixed edition window, so admins see fresh content.
+    if (($opts['window_end'] ?? '') === 'now') {
+        $moment = $now;
+    }
     $pools = [
         'day' => digest_article_pool($moment->modify('-24 hours'), $moment),
         'week' => null,
@@ -483,7 +488,7 @@ function run_digest(array $opts = []): array
             continue;
         }
         $prev = $done[$reader['email']] ?? null;
-        if (!$dry && $prev && ((string) $prev['status'] === 'sent' || ((string) $prev['status'] === 'failed' && (int) $prev['attempts'] >= 3))) {
+        if ((!$dry || !empty($opts['respect_sent'])) && $prev && ((string) $prev['status'] === 'sent' || ((string) $prev['status'] === 'failed' && (int) $prev['attempts'] >= 3))) {
             $sum['already']++;
             continue;
         }
