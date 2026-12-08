@@ -73,6 +73,12 @@ if (function_exists('ai_provider_status') && function_exists('ai_usage_summary')
         . ($aiU['remaining_today'] <= 0 ? ' ⚠ 已用完（config.php → ai.daily_limit）' : ''));
 }
 
+if ($stage !== 'publish' && function_exists('gemini_all_exhausted') && gemini_all_exhausted()) {
+    // Publishing/assembling needs no new AI calls, so only AI stages stop here.
+    stage_out('Gemini 免费额度今日已用完（太平洋时间午夜重置）— 跳过本次 ' . $stage . '，不浪费调用。');
+    exit(0);
+}
+
 $lockKey = 'stage_lock_' . $stage;
 $lockSince = pipeline_setting($lockKey, '');
 if ($lockSince !== '' && (time() - strtotime($lockSince)) < 1200) {
@@ -118,19 +124,35 @@ try {
         }
     } elseif ($stage === 'synthesize') {
         $limit = max(1, (int) $cfg['synthesize_limit']);
-        $ids = [];
+        // Round-robin across categories (best-scored first within each), so the
+        // limited daily AI budget covers every channel instead of whichever
+        // category happens to score highest.
+        $byCat = [];
         foreach (story_clusters(['status' => 'selected']) as $cl) {
-            if (count($ids) >= $limit) {
-                break;
-            }
             if (empty($cl['draft_id'])) {
-                $ids[] = (int) $cl['id'];
+                $byCat[(string) $cl['category_slug']][] = (int) $cl['id'];
+            }
+        }
+        $ids = [];
+        while (count($ids) < $limit && $byCat) {
+            foreach (array_keys($byCat) as $cat) {
+                if (count($ids) >= $limit) {
+                    break;
+                }
+                $ids[] = array_shift($byCat[$cat]);
+                if (!$byCat[$cat]) {
+                    unset($byCat[$cat]);
+                }
             }
         }
         stage_out('synthesize: ' . count($ids) . ' clusters queued');
         foreach ($ids as $cid) {
             if ($elapsed() > $budgetSec) {
                 stage_out('budget reached during synthesis — remaining resume next tick.');
+                break;
+            }
+            if (function_exists('ai_usage_allowed') && !ai_usage_allowed()) {
+                stage_out('AI 额度已用完 — 剩余选题下次再写。');
                 break;
             }
             $sr = synthesize_cluster_to_draft($cid);

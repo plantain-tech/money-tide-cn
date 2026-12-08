@@ -149,6 +149,9 @@ function generate_short_format(int $articleId): array
         . "\"why_it_matters\": \"为什么重要(2句)\", "
         . "\"risk_note\": \"读者需要注意的风险或不确定性(1句)\"}";
 
+    if (function_exists('ai_task_tier')) {
+        ai_task_tier('light');
+    }
     $response = function_exists('call_simple_json_api')
         ? call_simple_json_api($prompt, ['summary', 'bullets'])
         : ['ok' => false, 'message' => 'AI helper unavailable'];

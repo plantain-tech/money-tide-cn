@@ -95,6 +95,9 @@ function synthesize_cluster_to_draft(int $clusterId): array
  */
 function synthesize_selected_clusters(?string $categorySlug = null, int $limit = 8, int $pauseSec = 2, int $maxTries = 2): array
 {
+    if (function_exists('ai_current_provider') && ai_current_provider() === 'gemini') {
+        $maxTries = 1; // the Gemini client already rotates models + backs off; outer retries only double the calls
+    }
     $filters = ['status' => 'selected'];
     if ($categorySlug !== null && $categorySlug !== '') {
         $filters['category_slug'] = $categorySlug;

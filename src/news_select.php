@@ -83,6 +83,31 @@ function cluster_news_for_category(string $categorySlug, int $topN = 3): array
         return ['ok' => false, 'code' => 'empty', 'message' => '该栏目暂无待处理的新闻条目，先去抓取。', 'clusters' => 0];
     }
 
+    // Free-tier saver: don't spend an AI call when it can't produce useful work.
+    //  (a) backlog — this category already has ≥3 selected topics not yet written;
+    //      new clusters would just be swept away by the freshness cleanup.
+    //  (b) thin news — fewer than 3 new items, all fetched within the last 8h:
+    //      wait for the next ingest so one call clusters a fuller batch.
+    try {
+        $backlog = (int) $pdo->query("SELECT COUNT(*) FROM story_clusters WHERE category_slug = " . $pdo->quote($categorySlug)
+            . " AND status = 'selected' AND draft_id IS NULL")->fetchColumn();
+    } catch (Throwable $exception) {
+        $backlog = 0;
+    }
+    if ($backlog >= 3) {
+        return ['ok' => false, 'code' => 'backlog', 'message' => '已有 ' . $backlog . ' 个待写选题，跳过聚类（节省 AI 额度）', 'clusters' => 0];
+    }
+    if (count($items) < 3) {
+        $oldest = time();
+        foreach ($items as $it) {
+            $ts = strtotime((string) ($it['fetched_at'] ?? '')) ?: time();
+            $oldest = min($oldest, $ts);
+        }
+        if (time() - $oldest < 8 * 3600) {
+            return ['ok' => false, 'code' => 'thin', 'message' => '新条目仅 ' . count($items) . ' 条，等下次抓取再聚类（节省 AI 额度）', 'clusters' => 0];
+        }
+    }
+
     // Compact item list for the prompt.
     $lines = [];
     $idIndex = [];
@@ -111,6 +136,9 @@ function cluster_news_for_category(string $categorySlug, int $topN = 3): array
         . (function_exists('ai_proper_noun_rule') ? ai_proper_noun_rule() : '')
         . "\n\n严格只返回 JSON：{\"clusters\":[{\"headline\":\"…\",\"angle\":\"…\",\"why_it_matters\":\"…\",\"score\":0-100,\"item_ids\":[编号,…]}]}";
 
+    if (function_exists('ai_task_tier')) {
+        ai_task_tier('light');
+    }
     $response = call_simple_json_api($prompt, ['clusters']);
     log_ai_usage($provider['provider'], $provider['model'], 'cluster-' . $categorySlug, strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : ($response['message'] ?? ''));
 

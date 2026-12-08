@@ -398,6 +398,9 @@ function generate_social_caption(int $articleId, string $channel): array
         . "\n\n严格按 JSON 返回：{\"content\": \"…\", \"hashtags\": \"#tag1 #tag2 …\"}。"
         . "（hashtags 字段空字符串也可；twitter/email 通常不需要 hashtags。）";
 
+    if (function_exists('ai_task_tier')) {
+        ai_task_tier('light');
+    }
     $response = function_exists('call_simple_json_api')
         ? call_simple_json_api($prompt, ['content'])
         : ['ok' => false, 'message' => 'AI helper unavailable'];

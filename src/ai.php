@@ -269,6 +269,7 @@ function generate_ai_draft(array $input): array
 
     $template = $templates[$sectionSlug];
     $prompt = build_ai_draft_prompt($form, $sources, $template);
+    ai_task_tier('heavy');
     $response = call_ai_draft_api($prompt);
     log_ai_usage($provider['provider'], $provider['model'], $sectionSlug, strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : $response['message']);
     if (!$response['ok']) {
@@ -483,7 +484,9 @@ function gemini_model(): string
 function ai_http_post(string $endpoint, array $payload, string $bearer, int $timeout = 90): array
 {
     if (ai_current_provider() === 'gemini' && str_contains($endpoint, 'ollama.com/api/chat')) {
-        return gemini_chat_as_ollama($payload, $timeout);
+        $result = gemini_chat_as_ollama($payload, $timeout);
+        ai_task_tier('heavy'); // tier is per-call: callers opt into 'light' right before calling
+        return $result;
     }
     $ch = curl_init($endpoint);
     curl_setopt_array($ch, [
@@ -501,6 +504,65 @@ function ai_http_post(string $endpoint, array $payload, string $bearer, int $tim
         $error = trim($error . ' 402 Payment Required — AI 服务商要求付费/额度已用完');
     }
     return [$raw, $error, $status];
+}
+
+/** 'light' (cluster/review/captions) or 'heavy' (article writing). */
+function ai_task_tier(?string $set = null): string
+{
+    static $tier = 'heavy';
+    if ($set !== null) {
+        $tier = $set === 'light' ? 'light' : 'heavy';
+    }
+    return $tier;
+}
+
+/** Google's free quota resets at midnight Pacific time. */
+function gemini_quota_day(): string
+{
+    try {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Los_Angeles')))->format('Y-m-d');
+    } catch (Throwable $exception) {
+        return gmdate('Y-m-d');
+    }
+}
+
+/** Models whose per-day free quota is used up for the current quota day. */
+function gemini_exhausted_models(): array
+{
+    if (!function_exists('pipeline_setting')) {
+        return [];
+    }
+    $data = json_decode((string) pipeline_setting('gemini_exhausted', ''), true);
+    if (!is_array($data) || ($data['day'] ?? '') !== gemini_quota_day()) {
+        return [];
+    }
+    return array_fill_keys(array_map('strval', (array) ($data['models'] ?? [])), true);
+}
+
+function gemini_mark_exhausted(string $model): void
+{
+    if (!function_exists('set_pipeline_setting')) {
+        return;
+    }
+    $models = array_keys(gemini_exhausted_models());
+    $models[] = $model;
+    set_pipeline_setting('gemini_exhausted', json_encode(['day' => gemini_quota_day(), 'models' => array_values(array_unique($models))]));
+}
+
+/** True when every Gemini model we would try is out of daily quota. */
+function gemini_all_exhausted(): bool
+{
+    if (ai_current_provider() !== 'gemini') {
+        return false;
+    }
+    $all = array_unique([gemini_model(), 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite']);
+    $ex = gemini_exhausted_models();
+    foreach ($all as $m) {
+        if (!isset($ex[$m])) {
+            return false;
+        }
+    }
+    return true;
 }
 
 function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
@@ -527,32 +589,50 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
     if (($payload['format'] ?? '') === 'json') {
         $body['generationConfig']['responseMimeType'] = 'application/json';
     }
-    // Free-tier capacity is shared: a model can return 503 "high demand" or 429
-    // for minutes at a time. Rotate through several free Flash models (separate
-    // capacity pools) before giving up, remember whichever one answered, and
-    // skip models that don't exist (404) for the rest of this process.
-    static $preferred = null;
+    // Free-tier strategy:
+    //  · Task tiers — 'light' jobs (clustering, review, captions) start on the
+    //    Flash-Lite models; 'heavy' jobs (writing articles) start on Flash. This
+    //    keeps the scarcer Flash quota for the work where quality matters.
+    //  · Each model has its own free quota. A 503/429-per-minute just rotates to
+    //    the next model; a 429 PER-DAY quota marks that model exhausted until the
+    //    quota resets (midnight Pacific), persisted so later cron runs skip it
+    //    instead of wasting calls and sleeps on it.
+    //  · Requests are spaced ≥ 4s apart to stay under per-minute limits.
+    //  · 404 (model name not available) is skipped for the rest of the process.
+    static $preferred = [];
     static $dead = [];
-    $models = array_values(array_unique(array_filter([
-        $preferred,
-        gemini_model(),
-        'gemini-flash-lite-latest',
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-    ])));
+    static $lastCallAt = 0.0;
+    $tier = ai_task_tier();
+    $lite = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
+    $flash = array_values(array_unique([gemini_model(), 'gemini-flash-latest', 'gemini-2.5-flash']));
+    $models = array_values(array_unique(array_filter(array_merge(
+        [$preferred[$tier] ?? null],
+        $tier === 'light' ? array_merge($lite, $flash) : array_merge($flash, $lite)
+    ))));
+    $exhausted = gemini_exhausted_models();
     $payloadJson = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 
     $raw = false;
     $error = '';
     $status = 0;
+    $transient = false;
     foreach ([0, 10] as $round => $wait) {
-        if ($wait > 0) {
+        if ($round > 0) {
+            if (!$transient) {
+                break; // nothing worth retrying (all daily-exhausted / hard errors)
+            }
             sleep($wait);
+            $transient = false;
         }
         foreach ($models as $model) {
-            if (isset($dead[$model])) {
+            if (isset($dead[$model]) || isset($exhausted[$model])) {
                 continue;
             }
+            $gap = microtime(true) - $lastCallAt;
+            if ($gap < 4.0) {
+                usleep((int) ((4.0 - $gap) * 1000000));
+            }
+            $lastCallAt = microtime(true);
             $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
@@ -566,16 +646,28 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
             $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             curl_close($ch);
             if ($raw !== false && $status < 400) {
-                $preferred = $model;
+                $preferred[$tier] = $model;
                 break 2;
             }
             if ($status === 404) {
                 $dead[$model] = true;
                 continue;
             }
-            if ($raw !== false && !in_array($status, [429, 500, 503], true)) {
-                break 2; // real error (bad key, bad request) — no point rotating
+            if ($status === 429 && is_string($raw) && stripos($raw, 'PerDay') !== false) {
+                gemini_mark_exhausted($model);
+                $exhausted[$model] = true;
+                continue;
             }
+            if ($raw === false || in_array($status, [429, 500, 503], true)) {
+                $transient = true;
+                continue;
+            }
+            break 2; // real error (bad key, bad request) — no point rotating
+        }
+    }
+    if ($status === 0 || (count(array_diff($models, array_keys($exhausted), array_keys($dead))) === 0)) {
+        if (gemini_all_exhausted()) {
+            return [false, 'Gemini 免费额度今日已用完（太平洋时间午夜重置），本次跳过以免浪费调用。', 429];
         }
     }
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
@@ -819,6 +911,9 @@ function ai_usage_allowed(): bool
     $pdo = db();
     if (!$pdo instanceof PDO) {
         return false;
+    }
+    if (function_exists('gemini_all_exhausted') && gemini_all_exhausted()) {
+        return false; // Gemini free quota used up for today — don't burn calls
     }
     $limit = max(1, (int) app_config('ai.daily_limit', 10));
     try {

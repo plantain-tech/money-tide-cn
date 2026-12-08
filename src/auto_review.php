@@ -107,6 +107,9 @@ function assess_draft(int $draftId): array
         . "3) assessment：一句话总体结论。\n"
         . "严格只返回 JSON：{\"confidence\":数字,\"flags\":[{\"claim\":\"…\",\"severity\":\"…\",\"note\":\"…\"}],\"assessment\":\"…\"}";
 
+    if (function_exists('ai_task_tier')) {
+        ai_task_tier('light');
+    }
     $resp = call_simple_json_api($prompt, ['confidence']);
     log_ai_usage($provider['provider'], $provider['model'], 'review-' . (string) ($draft['section_slug'] ?? ''), strlen($prompt), $resp['ok'] ? 'ok' : 'error', $resp['ok'] ? '' : ($resp['message'] ?? ''));
     if (!$resp['ok']) {
@@ -195,6 +198,9 @@ function assess_draft(int $draftId): array
  */
 function assess_pending_drafts(int $limit = 8, int $pauseSec = 2, int $maxTries = 2): array
 {
+    if (function_exists('ai_current_provider') && ai_current_provider() === 'gemini') {
+        $maxTries = 1; // the Gemini client already rotates models + backs off; outer retries only double the calls
+    }
     ensure_auto_review_schema();
     $pdo = db();
     $summary = ['total' => 0, 'auto' => 0, 'review' => 0, 'failed' => 0, 'details' => []];
