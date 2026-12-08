@@ -106,6 +106,9 @@ function app_url(string $path = ''): string
                 || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
                 || ((string) ($_SERVER['SERVER_PORT'] ?? '') === '443');
             $baseUrl = ($https ? 'https://' : 'http://') . $host;
+        } elseif (defined('DEFAULT_SITE_URL')) {
+            // CLI/cron (no HTTP_HOST): Telegram/X/email links must still be absolute.
+            $baseUrl = DEFAULT_SITE_URL;
         }
     }
 
