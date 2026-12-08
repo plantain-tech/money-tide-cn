@@ -982,8 +982,13 @@ function email_provider_error_message(string $provider, int $status, string $bod
         if ($status === 403 && ($code === 'permission_denied' || stripos($raw, 'SMTP account is not yet activated') !== false)) {
             return 'Brevo 已连接，但你的 Brevo SMTP/Transactional Email 账号尚未激活。请先在 Brevo 完成发件人或域名验证；如果仍然失败，请联系 contact@brevo.com 请求开通 SMTP/Transactional Email。';
         }
+        $detail = ' [Brevo HTTP ' . $status . ($code !== '' ? ' · ' . $code : '') . ($raw !== '' ? ' · ' . $raw : '') . ']';
+        if (in_array($status, [401, 403], true) && preg_match('/IP|authori[sz]ed ip|unrecognised ip|unrecognized ip/i', $raw)) {
+            preg_match('/(\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f:]{6,})/i', $raw, $ipMatch);
+            return 'Brevo 拦截了本服务器的 IP' . (!empty($ipMatch[1]) ? '（' . $ipMatch[1] . '）' : '') . '：请在 Brevo → Security → Authorized IPs 中添加/允许该 IP，或关闭 IP 限制。' . $detail;
+        }
         if (in_array($status, [401, 403], true)) {
-            return 'Brevo 拒绝了请求。请检查 EMAIL_API_KEY 是否正确、是否复制完整，以及该 API key 是否仍有效。';
+            return 'Brevo 拒绝了请求。请检查 EMAIL_API_KEY 是否正确、是否复制完整，以及该 API key 是否仍有效。' . $detail;
         }
         if (stripos($raw, 'sender') !== false || stripos($raw, 'from') !== false) {
             return 'Brevo 不接受当前发件人地址。请在 Brevo 的 Senders, domains, IPs 中验证 EMAIL_FROM_ADDRESS 对应的邮箱或域名。';
