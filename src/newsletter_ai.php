@@ -290,6 +290,19 @@ function call_simple_json_api(string $prompt, array $requiredKeys): array
     if (!is_array($parsed)) {
         return ['ok' => false, 'message' => 'AI 返回的 JSON 无效。Raw: ' . substr((string) $text, 0, 200)];
     }
+    // Gemini sometimes varies the envelope: a bare list instead of {"clusters":[…]},
+    // or a single differently-named key ({"cluster":[…]}, {"items":[…]}). When exactly
+    // one key is required, map those shapes onto it instead of failing.
+    if (count($requiredKeys) === 1) {
+        $only = (string) $requiredKeys[0];
+        if (!array_key_exists($only, $parsed)) {
+            if (array_is_list($parsed)) {
+                $parsed = [$only => $parsed];
+            } elseif (count($parsed) === 1 && is_array(reset($parsed))) {
+                $parsed = [$only => reset($parsed)];
+            }
+        }
+    }
     foreach ($requiredKeys as $key) {
         if (!array_key_exists($key, $parsed)) {
             return ['ok' => false, 'message' => 'AI 返回缺少字段：' . $key];
