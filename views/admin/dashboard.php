@@ -216,6 +216,10 @@
             <strong>早报排期</strong>
             <span>检查今日可发送早报、未来排期和发送前 checklist。</span>
         </a>
+        <a class="admin-module" href="<?= e(url('admin/digest')) ?>">
+            <strong>个性化早报</strong>
+            <span>每天自动按读者的频率和栏目发送一封精选邮件：发送统计、预览、测试和记录。</span>
+        </a>
         <a class="admin-module" href="<?= e(url('admin/email-delivery')) ?>">
             <strong>邮件投递</strong>
             <span>配置免费邮件服务、检查发件域名、发送生产测试邮件并确认退订链接。</span>

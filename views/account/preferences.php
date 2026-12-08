@@ -1,28 +1,53 @@
-<?php $pageTitle = '阅读偏好 - 钱潮 Money Tide'; ?>
+<?php
+$pageTitle = '阅读偏好 - 钱潮 Money Tide';
+$freqHints = [
+    'daily' => '每天北京时间 ' . (function_exists('digest_settings') ? digest_settings()['send_time'] : '07:30') . '，5 分钟读完你关注栏目的精选。',
+    'weekly' => '每周一一封，过去 7 天最值得读的文章。',
+    'alerts' => '只在出现真正重大的新闻时提醒你。',
+    'off' => '暂时不发邮件，随时可以恢复。',
+];
+$currentFreq = (string) $account['preferences']['digest_frequency'];
+?>
 <section class="account-shell">
-    <div class="account-card">
+    <div class="account-card prefs-card">
         <h1>阅读偏好</h1>
+        <p class="prefs-lead">告诉我们你想多久收到一次邮件、关注哪些栏目。每天最多一封，内容只来自你勾选的栏目。</p>
         <?php if ($flash !== ''): ?>
-            <div class="status-banner is-ready"><strong>提示</strong><span><?= e($flash) ?></span></div>
+            <div class="status-banner is-ready"><strong>已保存</strong><span><?= e($flash) ?></span></div>
         <?php endif; ?>
-        <form method="post" action="<?= e(url('account/preferences')) ?>" class="account-form">
-            <label>
-                邮件频率
-                <select name="digest_frequency">
+        <form method="post" action="<?= e(url('account/preferences')) ?>" class="account-form prefs-form">
+            <fieldset class="prefs-group">
+                <legend>邮件频率</legend>
+                <div class="prefs-freq">
                     <?php foreach (reader_frequency_options() as $value => $label): ?>
-                        <option value="<?= e($value) ?>" <?= ($account['preferences']['digest_frequency'] === $value) ? 'selected' : '' ?>><?= e($label) ?></option>
+                        <label class="prefs-freq-option">
+                            <input type="radio" name="digest_frequency" value="<?= e($value) ?>" <?= $currentFreq === $value ? 'checked' : '' ?>>
+                            <span class="prefs-freq-body">
+                                <strong><?= e($label) ?></strong>
+                                <small><?= e($freqHints[$value] ?? '') ?></small>
+                            </span>
+                        </label>
                     <?php endforeach; ?>
-                </select>
-            </label>
+                </div>
+            </fieldset>
 
-            <fieldset class="account-topics">
+            <fieldset class="prefs-group">
                 <legend>感兴趣的栏目</legend>
-                <?php foreach ($categories as $cat): ?>
-                    <label class="account-topic">
-                        <input type="checkbox" name="topics[]" value="<?= e($cat['slug']) ?>" <?= in_array($cat['slug'], $account['topics'], true) ? 'checked' : '' ?>>
-                        <span><?= e($cat['name']) ?></span>
-                    </label>
-                <?php endforeach; ?>
+                <div class="prefs-topic-tools">
+                    <small>不勾选任何栏目 = 接收全部栏目</small>
+                    <span>
+                        <button type="button" class="prefs-link" data-topics="all">全选</button>
+                        <button type="button" class="prefs-link" data-topics="none">清空</button>
+                    </span>
+                </div>
+                <div class="prefs-topics">
+                    <?php foreach ($categories as $cat): ?>
+                        <label class="prefs-chip">
+                            <input type="checkbox" name="topics[]" value="<?= e($cat['slug']) ?>" <?= in_array($cat['slug'], $account['topics'], true) ? 'checked' : '' ?>>
+                            <span><?= e($cat['name']) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
             </fieldset>
 
             <div class="cms-form-actions">
@@ -32,3 +57,11 @@
         </form>
     </div>
 </section>
+<script>
+document.querySelectorAll('.prefs-link[data-topics]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var on = btn.getAttribute('data-topics') === 'all';
+        document.querySelectorAll('.prefs-topics input[type=checkbox]').forEach(function (box) { box.checked = on; });
+    });
+});
+</script>

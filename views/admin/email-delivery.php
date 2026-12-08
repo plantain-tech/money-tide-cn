@@ -14,6 +14,7 @@ $configuredProvider = (string) $status['provider'];
         </div>
         <div class="admin-actions">
             <a class="ghost-link" href="<?= e(url('admin/newsletter')) ?>">早报期号</a>
+            <a class="ghost-link" href="<?= e(url('admin/digest')) ?>">个性化早报</a>
             <a class="ghost-link" href="<?= e(url('admin/newsletter/schedule')) ?>">排期队列</a>
             <a class="ghost-link" href="<?= e(url('admin/smoke')) ?>">系统自检</a>
         </div>

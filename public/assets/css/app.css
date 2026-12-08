@@ -7414,3 +7414,81 @@ input[type="range"][data-threshold-range]::-moz-range-thumb {
 small time, .article-meta-row time { font-variant-numeric: tabular-nums; }
 small time[title] { border-bottom: 1px dotted currentColor; cursor: help; opacity: 0.95; }
 @media (prefers-reduced-motion: reduce) { .freshness-pill.is-fresh .freshness-dot::after { animation: none; } }
+
+/* ===== Reading preferences (account/preferences) =====
+   Fixes the old bug where `.account-form label {display:grid}` and the text-input
+   styles leaked onto topic checkboxes (box under its label). */
+.prefs-lead { margin: 6px 0 4px; color: var(--muted); line-height: 1.6; }
+.prefs-form { gap: 22px; }
+.prefs-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.prefs-group legend { padding: 0; margin-bottom: 10px; font-weight: 900; font-size: 16px; }
+.prefs-freq { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.account-form .prefs-freq-option { display: block; position: relative; cursor: pointer; }
+.account-form .prefs-freq-option input { position: absolute; opacity: 0; pointer-events: none; }
+.prefs-freq-body {
+    display: grid; gap: 4px; height: 100%;
+    padding: 12px 14px; border: 2px solid var(--ink); background: var(--paper-strong);
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.prefs-freq-body strong { font-size: 15px; }
+.prefs-freq-body small { color: var(--muted); font-weight: 400; line-height: 1.45; }
+.prefs-freq-option:hover .prefs-freq-body { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.prefs-freq-option input:checked + .prefs-freq-body { background: var(--lime); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.prefs-freq-option input:focus-visible + .prefs-freq-body { outline: 3px solid var(--blue); outline-offset: 2px; }
+.prefs-topic-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--muted); }
+.prefs-link { background: none; border: 0; padding: 2px 4px; font: inherit; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--lime); cursor: pointer; margin-left: 8px; }
+.prefs-topics { display: flex; flex-wrap: wrap; gap: 10px; }
+.account-form .prefs-chip { display: inline-flex; position: relative; cursor: pointer; font-weight: 700; }
+.account-form .prefs-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.prefs-chip span {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border: 2px solid var(--ink); background: var(--paper-strong);
+    transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.prefs-chip span::before { content: "+"; font-weight: 900; width: 1em; text-align: center; }
+.prefs-chip:hover span { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.prefs-chip input:checked + span { background: var(--ink); color: var(--lime); }
+.prefs-chip input:checked + span::before { content: "✓"; }
+.prefs-chip input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    .prefs-freq-body, .prefs-chip span { transition: none; }
+}
+
+/* ===== Admin: 个性化早报 (admin/digest) ===== */
+.digest-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 18px 0; }
+.digest-stats article { border: 2px solid var(--ink); background: var(--paper-strong); padding: 16px; box-shadow: 4px 4px 0 var(--ink); }
+.digest-stats span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.digest-stats strong { display: block; font-size: 34px; line-height: 1.1; margin: 6px 0; }
+.digest-stats strong small { font-size: 15px; color: var(--muted); }
+.digest-stats p { margin: 0; font-size: 13px; color: var(--muted); }
+.digest-stats .is-good { background: var(--lime); }
+.digest-stats .is-warn { background: #fff1c2; }
+.digest-stats .is-bad { background: #ffd9d3; }
+.digest-mix { display: grid; gap: 10px; }
+.digest-mix-row { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 48px; gap: 12px; align-items: center; }
+.digest-bar { height: 12px; border: 2px solid var(--ink); background: var(--paper-strong); }
+.digest-bar i { display: block; height: 100%; background: var(--ink); animation: digestGrow .6s ease-out; }
+@keyframes digestGrow { from { width: 0; } }
+.digest-mix-row strong { text-align: right; }
+.digest-preview-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.digest-preview-form input { flex: 1 1 260px; border: 2px solid var(--ink); padding: 9px 12px; font: inherit; background: var(--paper-strong); }
+.digest-preview-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 10px; font-size: 14px; }
+.digest-preview-frame { width: 100%; height: 720px; border: 2px solid var(--ink); background: #f6f4ee; }
+.digest-inline-form { margin-top: 10px; }
+.digest-empty { color: var(--muted); }
+.digest-log-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.digest-log-head button { cursor: pointer; font: inherit; }
+.digest-log-wrap { overflow-x: auto; }
+.digest-log { width: 100%; border-collapse: collapse; font-size: 14px; }
+.digest-log th, .digest-log td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d8d2c4; vertical-align: top; }
+.digest-log th { font-size: 12px; color: var(--muted); border-bottom: 2px solid var(--ink); }
+.digest-log small { color: var(--muted); }
+.digest-pill { display: inline-block; padding: 1px 8px; border: 2px solid var(--ink); font-size: 12px; font-weight: 700; }
+.digest-pill.is-sent { background: var(--lime); }
+.digest-pill.is-failed { background: #ffd9d3; }
+.digest-pill.is-deferred { background: #fff1c2; }
+@media (max-width: 640px) {
+    .digest-mix-row { grid-template-columns: 1fr 40px; }
+    .digest-bar { grid-column: 1 / -1; order: 3; }
+    .digest-preview-frame { height: 560px; }
+}

@@ -155,6 +155,51 @@ if ($route === 'admin/analytics') {
     exit;
 }
 
+if ($route === 'admin/digest') {
+    require_admin();
+    $flash = '';
+    $errors = [];
+    $previewEmail = trim((string) ($_GET['preview'] ?? $_POST['email'] ?? ''));
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $action = (string) ($_POST['action'] ?? '');
+        if ($action === 'send_now') {
+            $r = run_digest(['force' => true]);
+            $flash = in_array($r['status'], ['off', 'error'], true)
+                ? $r['message']
+                : '已运行：发送 ' . $r['sent'] . ' · 失败 ' . $r['failed'] . ' · 超额顺延 ' . $r['deferred'] . ' · 今日已发过 ' . $r['already'] . ' · 无新文章 ' . $r['no_articles'] . ($r['message'] !== '' ? ' · ' . $r['message'] : '');
+        } elseif ($action === 'send_test' && filter_var($previewEmail, FILTER_VALIDATE_EMAIL)) {
+            $p = run_digest(['dry_run' => true, 'force' => true, 'only_email' => $previewEmail]);
+            $first = $p['previews'][0] ?? null;
+            if ($first) {
+                $res = send_email_via_provider($previewEmail, '[测试] ' . $first['digest']['subject'], $first['html']);
+                if (!empty($res['ok'])) {
+                    $flash = '测试早报已发送到 ' . $previewEmail . '（不计入正式发送记录）。';
+                } else {
+                    $errors[] = '测试发送失败：' . (string) ($res['message'] ?? '');
+                }
+            } else {
+                $errors[] = '这个读者今天没有可发送的内容（频率设置或栏目内暂无新文章）。';
+            }
+        }
+    }
+    $preview = null;
+    if (filter_var($previewEmail, FILTER_VALIDATE_EMAIL)) {
+        $p = run_digest(['dry_run' => true, 'force' => true, 'only_email' => $previewEmail]);
+        $preview = $p['previews'][0] ?? ['empty' => true, 'email' => $previewEmail];
+    }
+    render_page('admin/digest', [
+        'site' => $site,
+        'categories' => $categories,
+        'settings' => digest_settings(),
+        'overview' => digest_overview(),
+        'preview' => $preview,
+        'previewEmail' => $previewEmail,
+        'flash' => $flash,
+        'errors' => $errors,
+    ]);
+    exit;
+}
+
 if ($route === 'admin/email-delivery') {
     require_admin();
     $flash = '';

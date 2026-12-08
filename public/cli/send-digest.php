@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Personalised digest sender (个性化早报) — see src/digest.php.
+ *
+ * Hostinger cron (every hour at :30 — it only sends from the configured
+ * Beijing send time on, and never twice to the same reader on the same day):
+ *   30 * * * *  /usr/bin/php /home/uXXXX/domains/kaptainone.com/public_html/moneytidecn-app/public/cli/send-digest.php
+ *
+ * Options: --dry-run (build + count, send nothing) · --force (ignore send time)
+ */
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "Forbidden: CLI only.\n";
+    exit;
+}
+
+define('PIPELINE_SYSTEM', true);
+
+$base = dirname(__DIR__);
+if (!is_dir($base . '/src')) {
+    $base = dirname($base);
+}
+define('APP_BASE_PATH', rtrim($base, DIRECTORY_SEPARATOR));
+
+require_once APP_BASE_PATH . '/src/bootstrap.php';
+
+@set_time_limit(0);
+
+function digest_out(string $msg): void
+{
+    fwrite(STDOUT, '[' . digest_now()->format('Y-m-d H:i') . ' 北京] ' . $msg . "\n");
+}
+
+$args = array_slice($argv ?? [], 1);
+$dry = in_array('--dry-run', $args, true);
+$force = in_array('--force', $args, true);
+
+// Overlap lock (a long send can't be doubled up by the next hourly tick).
+$lock = function_exists('pipeline_setting') ? pipeline_setting('digest_lock', '') : '';
+if (!$dry && $lock !== '' && (time() - (int) strtotime($lock)) < 1500) {
+    digest_out('上一次发送仍在进行（' . $lock . '）— 跳过。');
+    exit(0);
+}
+if (!$dry && function_exists('set_pipeline_setting')) {
+    set_pipeline_setting('digest_lock', date('Y-m-d H:i:s'));
+}
+
+try {
+    $r = run_digest(['dry_run' => $dry, 'force' => $force]);
+    if (in_array($r['status'], ['waiting', 'off', 'error'], true)) {
+        digest_out($r['message']);
+    } else {
+        digest_out(($dry ? '[试运行] ' : '') . '读者 ' . $r['readers']
+            . ' · 已发送 ' . $r['sent'] . '（每日 ' . $r['by_kind']['daily'] . ' / 每周 ' . $r['by_kind']['weekly'] . ' / 提醒 ' . $r['by_kind']['alert'] . '）'
+            . ' · 失败 ' . $r['failed'] . ' · 超额顺延 ' . $r['deferred']
+            . ' · 今日已发过 ' . $r['already'] . ' · 无新文章 ' . $r['no_articles'] . ' · 今天不发 ' . $r['not_today']);
+        if ($dry) {
+            foreach (array_slice($r['previews'], 0, 5) as $p) {
+                digest_out('  预览 ' . $p['email'] . ' → ' . $p['digest']['subject'] . '（' . count($p['digest']['stories']) . ' 条）');
+            }
+        }
+        if ($r['message'] !== '') {
+            digest_out($r['message']);
+        }
+    }
+} catch (Throwable $exception) {
+    digest_out('ERROR: ' . $exception->getMessage());
+}
+
+if (!$dry && function_exists('set_pipeline_setting')) {
+    set_pipeline_setting('digest_lock', '');
+}
+exit(0);
