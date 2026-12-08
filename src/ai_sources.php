@@ -457,21 +457,7 @@ function call_research_brief_api(string $prompt): array
         $endpoint = 'https://ollama.com/api/chat';
     }
 
-    $ch = curl_init($endpoint);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_TIMEOUT => 90,
-    ]);
-    $raw = curl_exec($ch);
-    $error = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    [$raw, $error, $status] = ai_http_post($endpoint, $payload, $apiKey, 90);
     if ($raw === false || $status >= 400) {
         return ['ok' => false, 'message' => 'Research brief API failed: ' . ($error ?: 'HTTP ' . $status)];
     }

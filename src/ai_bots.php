@@ -382,7 +382,7 @@ function build_ai_story_brief_prompt(array $form, array $sources, array $bot): s
 function call_ai_story_brief_api(string $prompt): array
 {
     $provider = (string) app_config('ai.provider', 'ollama_cloud');
-    if ($provider === 'ollama_cloud') {
+    if ($provider !== 'openai') {
         return call_ollama_story_brief_api($prompt);
     }
     return call_openai_story_brief_api($prompt, (string) app_config('ai.api_key', ''));
@@ -402,21 +402,7 @@ function call_ollama_story_brief_api(string $prompt): array
             ['role' => 'user', 'content' => $prompt . "\n\nReturn only one JSON object. No Markdown, no explanation, no thinking text."],
         ],
     ];
-    $ch = curl_init('https://ollama.com/api/chat');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . (string) app_config('ai.ollama_api_key', ''),
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_TIMEOUT => 90,
-    ]);
-    $raw = curl_exec($ch);
-    $error = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    [$raw, $error, $status] = ai_http_post('https://ollama.com/api/chat', $payload, (string) app_config('ai.ollama_api_key', ''), 90);
     if ($raw === false || $status >= 400) {
         return ['ok' => false, 'message' => 'Ollama Cloud API failed: ' . ($error ?: 'HTTP ' . $status)];
     }
@@ -442,21 +428,7 @@ function call_openai_story_brief_api(string $prompt, string $apiKey): array
             ],
         ],
     ];
-    $ch = curl_init('https://api.openai.com/v1/responses');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_TIMEOUT => 60,
-    ]);
-    $raw = curl_exec($ch);
-    $error = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    [$raw, $error, $status] = ai_http_post('https://api.openai.com/v1/responses', $payload, $apiKey, 60);
     if ($raw === false || $status >= 400) {
         return ['ok' => false, 'message' => 'OpenAI API failed: ' . ($error ?: 'HTTP ' . $status)];
     }

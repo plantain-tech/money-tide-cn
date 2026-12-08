@@ -138,6 +138,17 @@ function ai_provider_status(): array
         ];
     }
 
+    if ($provider === 'gemini') {
+        $ready = trim((string) app_config('ai.gemini_api_key', '')) !== '';
+        return [
+            'provider' => $provider,
+            'label' => 'Google Gemini',
+            'model' => gemini_model(),
+            'ready' => $ready,
+            'message' => $ready ? 'Gemini is configured.' : 'GEMINI_API_KEY is not configured (config.php → ai.gemini_api_key).',
+        ];
+    }
+
     if ($provider === 'openai') {
         $ready = (string) app_config('ai.api_key', '') !== '';
         return [
@@ -318,7 +329,7 @@ function build_ai_draft_prompt(array $form, array $sources, array $template): st
 function call_ai_draft_api(string $prompt): array
 {
     $provider = (string) app_config('ai.provider', 'ollama_cloud');
-    if ($provider === 'ollama_cloud') {
+    if ($provider !== 'openai') {
         return call_ollama_cloud_draft_api($prompt);
     }
     return call_openai_draft_api($prompt, (string) app_config('ai.api_key', ''));
@@ -343,22 +354,7 @@ function call_ollama_cloud_draft_api(string $prompt): array
         ],
     ];
 
-    $ch = curl_init('https://ollama.com/api/chat');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_TIMEOUT => 90,
-    ]);
-
-    $raw = curl_exec($ch);
-    $error = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    [$raw, $error, $status] = ai_http_post('https://ollama.com/api/chat', $payload, $apiKey, 90);
 
     if ($raw === false || $status >= 400) {
         return ['ok' => false, 'message' => 'Ollama Cloud API failed: ' . ($error ?: 'HTTP ' . $status)];
@@ -394,22 +390,7 @@ function call_openai_draft_api(string $prompt, string $apiKey): array
         ],
     ];
 
-    $ch = curl_init('https://api.openai.com/v1/responses');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_TIMEOUT => 60,
-    ]);
-
-    $raw = curl_exec($ch);
-    $error = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    [$raw, $error, $status] = ai_http_post('https://api.openai.com/v1/responses', $payload, $apiKey, 60);
 
     if ($raw === false || $status >= 400) {
         return ['ok' => false, 'message' => 'OpenAI API failed: ' . ($error ?: 'HTTP ' . $status)];
@@ -471,6 +452,129 @@ function ai_draft_json_schema(): array
             'disclaimer' => ['type' => 'string'],
         ],
     ];
+}
+
+/**
+ * Gemini support (Dec 2026: Ollama Cloud ended free usage → HTTP 402).
+ * Every AI call site builds an Ollama-style chat payload and posts it via
+ * ai_http_post(). When ai.provider = 'gemini', that payload is translated to
+ * Google's generateContent API and the reply is wrapped back into Ollama's
+ * {"message":{"content":…}} shape, so no call site needs Gemini-specific code.
+ *
+ * config.php → 'ai' => ['provider' => 'gemini', 'gemini_api_key' => '…',
+ *                       'gemini_model' => 'gemini-flash-latest' (optional)]
+ */
+function ai_current_provider(): string
+{
+    return (string) app_config('ai.provider', 'ollama_cloud');
+}
+
+function gemini_model(): string
+{
+    $m = trim((string) app_config('ai.gemini_model', ''));
+    if ($m !== '') {
+        return $m;
+    }
+    $general = trim((string) app_config('ai.model', ''));
+    return str_starts_with($general, 'gemini') ? $general : 'gemini-flash-latest';
+}
+
+/** POST a chat payload. Returns [raw|false, errorText, httpStatus]. */
+function ai_http_post(string $endpoint, array $payload, string $bearer, int $timeout = 90): array
+{
+    if (ai_current_provider() === 'gemini' && str_contains($endpoint, 'ollama.com/api/chat')) {
+        return gemini_chat_as_ollama($payload, $timeout);
+    }
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $bearer],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        CURLOPT_TIMEOUT => $timeout,
+    ]);
+    $raw = curl_exec($ch);
+    $error = curl_error($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    if ($status === 402) {
+        $error = trim($error . ' 402 Payment Required — AI 服务商要求付费/额度已用完');
+    }
+    return [$raw, $error, $status];
+}
+
+function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
+{
+    $key = trim((string) app_config('ai.gemini_api_key', ''));
+    if ($key === '') {
+        return [false, 'GEMINI_API_KEY 未配置（config.php → ai.gemini_api_key）', 0];
+    }
+    $system = [];
+    $contents = [];
+    foreach ((array) ($payload['messages'] ?? []) as $msg) {
+        $role = (string) ($msg['role'] ?? 'user');
+        $text = (string) ($msg['content'] ?? '');
+        if ($role === 'system') {
+            $system[] = $text;
+            continue;
+        }
+        $contents[] = ['role' => $role === 'assistant' ? 'model' : 'user', 'parts' => [['text' => $text]]];
+    }
+    $body = ['contents' => $contents, 'generationConfig' => ['temperature' => 0.5]];
+    if ($system) {
+        $body['systemInstruction'] = ['parts' => [['text' => implode("\n\n", $system)]]];
+    }
+    if (($payload['format'] ?? '') === 'json') {
+        $body['generationConfig']['responseMimeType'] = 'application/json';
+    }
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode(gemini_model()) . ':generateContent';
+
+    $raw = false;
+    $error = '';
+    $status = 0;
+    // Free tier is rate-limited per minute: back off and retry on 429/503.
+    foreach ([0, 12, 30] as $wait) {
+        if ($wait > 0) {
+            sleep($wait);
+        }
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
+            CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
+            CURLOPT_TIMEOUT => $timeout,
+        ]);
+        $raw = curl_exec($ch);
+        $error = curl_error($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        if ($raw !== false && !in_array($status, [429, 500, 503], true)) {
+            break;
+        }
+    }
+    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    if ($raw === false || $status >= 400) {
+        $apiMsg = is_array($decoded) ? (string) ($decoded['error']['message'] ?? '') : '';
+        return [false, 'Gemini HTTP ' . $status . ($apiMsg !== '' ? ': ' . mb_substr($apiMsg, 0, 220, 'UTF-8') : '') . ($error !== '' ? ' ' . $error : ''), $status ?: 500];
+    }
+    $text = '';
+    foreach ((array) ($decoded['candidates'][0]['content']['parts'] ?? []) as $part) {
+        if (!empty($part['thought'])) {
+            continue;
+        }
+        $text .= (string) ($part['text'] ?? '');
+    }
+    $text = trim($text);
+    if ($text === '') {
+        $why = (string) ($decoded['candidates'][0]['finishReason'] ?? ($decoded['promptFeedback']['blockReason'] ?? 'empty'));
+        return [false, 'Gemini 返回空内容（' . $why . '）', 502];
+    }
+    // Strip ```json fences if the model added them.
+    if (preg_match('/^```[a-zA-Z]*\s*(.*?)\s*```$/s', $text, $m)) {
+        $text = $m[1];
+    }
+    return [json_encode(['message' => ['content' => $text]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), '', 200];
 }
 
 function extract_response_text(array $response): string
@@ -905,21 +1009,7 @@ function call_ai_rewrite_api(string $prompt, string $target, bool $isArray): arr
         ];
     }
 
-    $ch = curl_init($endpoint);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_TIMEOUT => 90,
-    ]);
-    $raw = curl_exec($ch);
-    $error = curl_error($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    [$raw, $error, $status] = ai_http_post($endpoint, $payload, $apiKey, 90);
 
     if ($raw === false || $status >= 400) {
         return ['ok' => false, 'message' => 'AI rewrite API failed: ' . ($error ?: 'HTTP ' . $status)];
