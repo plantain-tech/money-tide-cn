@@ -39,6 +39,11 @@ if (!is_dir($base . '/src')) {
 define('APP_BASE_PATH', rtrim($base, DIRECTORY_SEPARATOR));
 
 require_once APP_BASE_PATH . '/src/bootstrap.php';
+if (function_exists('apply_content_corrections')) {
+    foreach (apply_content_corrections() as $line) {
+        echo '更正：' . $line . "\n";
+    }
+}
 
 @set_time_limit(0);
 @ini_set('max_execution_time', '0');

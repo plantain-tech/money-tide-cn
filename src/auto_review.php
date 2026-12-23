@@ -103,7 +103,9 @@ function assess_draft(int $draftId): array
         . "请像严格的事实核查编辑那样判断这篇文章能否直接发布，给出：\n"
         . "1) confidence：0-100 的整数，表示你对「文章事实准确、有来源支撑、无高风险表述、可直接发布」的信心。\n"
         . "2) flags：需要人工核查的具体点的数组，每项 {\"claim\":\"原文里的具体句子或数字\",\"severity\":\"high|medium|low\",\"note\":\"为什么需要核查\"}。"
-        . "重点关注：未核实/可能编造的数字、投资建议、夸大或绝对化表述、缺少来源支撑的断言、可能过时的事实。没有问题则返回空数组。\n"
+        . "重点关注：未核实/可能编造的数字、投资建议、夸大或绝对化表述、缺少来源支撑的断言、可能过时的事实。没有问题则返回空数组。"
+        . "特别核对金额换算位数（billion=10亿，17 billion=170亿；million=百万，500 million=5亿），换算错误一律记为 high；"
+        . "仍在洽谈/据报道的事项若被写成已完成，也记为 high。\n"
         . "3) assessment：一句话总体结论。\n"
         . "严格只返回 JSON：{\"confidence\":数字,\"flags\":[{\"claim\":\"…\",\"severity\":\"…\",\"note\":\"…\"}],\"assessment\":\"…\"}";
 
@@ -146,8 +148,14 @@ function assess_draft(int $draftId): array
             break;
         }
     }
+    // Deterministic number check (news_synthesize.php): unresolved money/magnitude
+    // mismatches or a dropped "in talks" hedge always go to a human editor.
+    $numberIssues = (array) (($p['_number_check']['unresolved'] ?? []) ?: []);
+    foreach ($numberIssues as $issue) {
+        $normFlags[] = ['claim' => mb_substr((string) $issue, 0, 300, 'UTF-8'), 'severity' => 'high', 'note' => '数字/金额自动核对未通过，请对照原文确认后再发布。'];
+    }
     $threshold = auto_review_threshold();
-    $recommendation = ($confidence >= $threshold) ? 'auto_approve' : 'needs_review';
+    $recommendation = ($confidence >= $threshold && !$numberIssues) ? 'auto_approve' : 'needs_review';
     $decision = $recommendation === 'auto_approve' ? 'approved' : 'pending';
     $decidedBy = $recommendation === 'auto_approve' ? 'ai' : null;
     $decidedAt = $recommendation === 'auto_approve' ? date('Y-m-d H:i:s') : null;

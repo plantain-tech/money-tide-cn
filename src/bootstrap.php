@@ -12,6 +12,7 @@ require_once __DIR__ . '/repositories.php';
 require_once __DIR__ . '/newsletter.php';
 require_once __DIR__ . '/subscribers.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/number_fidelity.php';
 require_once __DIR__ . '/ai.php';
 require_once __DIR__ . '/ai_bots.php';
 require_once __DIR__ . '/seo.php';

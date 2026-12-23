@@ -67,6 +67,24 @@ function synthesize_cluster_to_draft(int $clusterId): array
 
     $draftId = (int) $result['id'];
 
+    // Deterministic number/money check against the English source material:
+    // auto-fix billion→亿 / million→万 magnitude slips, record anything unresolved
+    // so the AI gate forces this draft to human review.
+    if (function_exists('number_fidelity_check')) {
+        $saved = ai_draft_by_id($draftId);
+        $payload = is_array($saved['draft_payload'] ?? null) ? $saved['draft_payload'] : null;
+        if ($payload) {
+            $check = number_fidelity_check($material, $payload);
+            $fixedPayload = $check['payload'];
+            $fixedPayload['_number_check'] = [
+                'fixed' => $check['fixed'],
+                'unresolved' => $check['unresolved'],
+                'checked_at' => date('Y-m-d H:i:s'),
+            ];
+            persist_ai_draft_payload($draftId, $fixedPayload);
+        }
+    }
+
     // Link cluster -> draft, mark cluster used, mark member items used.
     $pdo = db();
     if ($pdo instanceof PDO) {

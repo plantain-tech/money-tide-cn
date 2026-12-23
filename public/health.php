@@ -10,10 +10,29 @@ if (isset($_GET['oc']) && function_exists('opcache_reset')) {
     $flushed = @opcache_reset();
 }
 
+// One-time content corrections (reader reports) — applied right after a deploy
+// when the deploy check calls ?oc=1. Each correction runs once; later calls are no-ops.
+$corrections = [];
+if (isset($_GET['oc'])) {
+    try {
+        $basePath = is_dir(dirname(__DIR__) . '/src') ? dirname(__DIR__) : __DIR__;
+        if (!defined('APP_BASE_PATH')) {
+            define('APP_BASE_PATH', rtrim($basePath, DIRECTORY_SEPARATOR));
+        }
+        ob_start();
+        require_once APP_BASE_PATH . '/src/bootstrap.php';
+        ob_end_clean();
+        $corrections = function_exists('apply_content_corrections') ? apply_content_corrections() : [];
+    } catch (Throwable $exception) {
+        $corrections = ['error' => 'corrections skipped'];
+    }
+}
+
 echo json_encode([
     'status' => 'ok',
     'app' => 'money-tide',
-    'release' => 'full-timestamps',
+    'release' => 'number-fidelity',
+    'corrections' => $corrections,
     'opcache_flushed' => $flushed,
     'checked_at' => gmdate('c'),
 ], JSON_UNESCAPED_SLASHES);
