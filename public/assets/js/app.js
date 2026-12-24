@@ -1358,3 +1358,82 @@ document.querySelectorAll('[data-autopilot-toggle]').forEach(function(btn) {
     var cta = box.querySelector('.interstitial-cta');
     if (cta) cta.addEventListener('click', markSeen);
 })();
+
+
+/* 新移民理财清单: sign-up button state, saved ticks, filter, progress, print */
+(() => {
+    const signup = document.querySelector('[data-checklist-signup]');
+    if (signup) {
+        const button = signup.querySelector('button[type="submit"]');
+        const label = button.textContent;
+        signup.addEventListener('submit', () => {
+            button.disabled = true;
+            button.textContent = '正在打开…';
+        });
+        // Coming back with the browser's Back button must not leave it disabled.
+        window.addEventListener('pageshow', () => {
+            button.disabled = false;
+            button.textContent = label;
+        });
+    }
+
+    const root = document.querySelector('[data-checklist]');
+    if (!root) {
+        return;
+    }
+    // Private browsing can block storage; the page should still work without it.
+    const store = {
+        get(key) { try { return JSON.parse(window.localStorage.getItem(key)); } catch (error) { return null; } },
+        set(key, value) { try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* not saved */ } },
+    };
+    if (root.hasAttribute('data-checklist-welcome')) {
+        store.set('moneyTideSubscribed', true);
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('welcome');
+        window.history.replaceState(null, '', clean);
+    }
+
+    const boxes = [...root.querySelectorAll('[data-checklist-item]')];
+    const filters = [...root.querySelectorAll('[data-checklist-filter]')];
+    const count = root.querySelector('[data-checklist-count]');
+    const bar = root.querySelector('[data-checklist-bar]');
+    const saved = store.get('mtChecklistDone');
+    const done = new Set(Array.isArray(saved) ? saved : []);
+    boxes.forEach((box) => { box.checked = done.has(box.value); });
+
+    const refresh = () => {
+        const shown = boxes.filter((box) => !box.closest('.nc-item').hidden);
+        const ticked = shown.filter((box) => box.checked).length;
+        count.textContent = ticked === shown.length ? `全部完成，共 ${shown.length} 件` : `已完成 ${ticked} / ${shown.length}`;
+        bar.style.transform = `scaleX(${shown.length ? ticked / shown.length : 0})`;
+    };
+    const applyFilter = (who) => {
+        boxes.forEach((box) => {
+            const item = box.closest('.nc-item');
+            item.hidden = who !== 'all' && !item.dataset.who.split(' ').includes(who);
+        });
+        root.querySelectorAll('[data-checklist-group]').forEach((group) => {
+            group.hidden = !group.querySelector('.nc-item:not([hidden])');
+        });
+        filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.checklistFilter === who)));
+        store.set('mtChecklistWho', who);
+        refresh();
+    };
+
+    boxes.forEach((box) => box.addEventListener('change', () => {
+        box.checked ? done.add(box.value) : done.delete(box.value);
+        store.set('mtChecklistDone', [...done]);
+        refresh();
+    }));
+    filters.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.checklistFilter)));
+    root.querySelector('[data-checklist-print]').addEventListener('click', () => window.print());
+
+    const who = store.get('mtChecklistWho');
+    applyFilter(filters.some((button) => button.dataset.checklistFilter === who) ? who : 'all');
+
+    // Keep the progress bar just below the sticky site header.
+    const header = document.querySelector('.site-header');
+    const place = () => root.style.setProperty('--nc-top', `${header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0}px`);
+    place();
+    window.addEventListener('resize', place);
+})();

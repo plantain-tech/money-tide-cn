@@ -28,6 +28,7 @@ require_once __DIR__ . '/digest.php';
 require_once __DIR__ . '/retention.php';
 require_once __DIR__ . '/monetization.php';
 require_once __DIR__ . '/monetize.php';
+require_once __DIR__ . '/checklist.php';
 require_once __DIR__ . '/tags.php';
 require_once __DIR__ . '/ai_tags.php';
 require_once __DIR__ . '/social.php';

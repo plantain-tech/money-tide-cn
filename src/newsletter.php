@@ -28,8 +28,8 @@ function subscribe_email(string $email, array $topics = [], string $source = '')
             VALUES (:email, "active", :referral_code, :referred_by_code, :source, :landing_path)
             ON DUPLICATE KEY UPDATE status = "active",
                 referred_by_code = COALESCE(NULLIF(VALUES(referred_by_code), ""), referred_by_code),
-                source = VALUES(source),
-                landing_path = VALUES(landing_path),
+                source = COALESCE(NULLIF(source, ""), VALUES(source)),
+                landing_path = COALESCE(NULLIF(landing_path, ""), VALUES(landing_path)),
                 updated_at = CURRENT_TIMESTAMP');
         $statement->execute([
             'email' => $email,

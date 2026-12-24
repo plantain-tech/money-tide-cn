@@ -272,7 +272,7 @@ function digest_kind_for(string $frequency, DateTimeImmutable $now): ?string
     };
 }
 
-/** Emails we've sent in the last 24h (digest + broadcasts + tests) — Brevo's free cap is per day. */
+/** Emails we've sent in the last 24h (digest + broadcasts + tests + checklist) — Brevo's free cap is per day. */
 function digest_emails_sent_last_24h(): int
 {
     $pdo = db();
@@ -283,6 +283,7 @@ function digest_emails_sent_last_24h(): int
     foreach ([
         "SELECT COUNT(*) FROM digest_sends WHERE status = 'sent' AND updated_at >= NOW() - INTERVAL 24 HOUR",
         "SELECT COUNT(*) FROM newsletter_sends WHERE status = 'sent' AND created_at >= NOW() - INTERVAL 24 HOUR",
+        "SELECT COUNT(*) FROM checklist_sends WHERE status = 'sent' AND created_at >= NOW() - INTERVAL 24 HOUR",
     ] as $sql) {
         try {
             $n += (int) $pdo->query($sql)->fetchColumn();

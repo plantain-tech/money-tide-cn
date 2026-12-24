@@ -115,6 +115,7 @@ function emit_sitemap(array $categories, array $articles, array $tags = []): voi
         ['loc' => canonical_url('about'), 'priority' => '0.4'],
         ['loc' => canonical_url('editorial-standards'), 'priority' => '0.4'],
         ['loc' => canonical_url('disclaimer'), 'priority' => '0.3'],
+        ['loc' => canonical_url('checklist'), 'priority' => '0.8'],
         ['loc' => canonical_url('advertise'), 'priority' => '0.4'],
     ];
 

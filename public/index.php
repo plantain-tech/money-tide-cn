@@ -181,6 +181,7 @@ if ($route === 'admin/analytics') {
         'analytics' => analytics_summary(),
         'externalAnalytics' => external_analytics_status(),
         'reactions' => reaction_analytics(),
+        'checklistStats' => checklist_stats(),
     ]);
     exit;
 }
@@ -2870,6 +2871,50 @@ if ($route === 'about') {
     render_page('about', [
         'site' => $site,
         'categories' => $categories,
+    ]);
+    exit;
+}
+
+if ($route === 'checklist') {
+    $signupError = '';
+    $from = is_string($_POST['from'] ?? null) ? $_POST['from'] : ($_GET['from'] ?? '');
+    $from = is_string($from) ? $from : '';
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $signup = checklist_signup($_POST);
+        if ($signup['ok']) {
+            header('Location: ' . url('checklist/read') . '?k=' . checklist_access_key() . '&welcome=' . ($signup['emailed'] ? 'sent' : 'saved'), true, 303);
+            exit;
+        }
+        $signupError = $signup['message'];
+        http_response_code(422);
+    } else {
+        record_event('checklist_view', ['source' => checklist_source($from), 'path' => 'checklist']);
+    }
+    render_page('checklist', [
+        'site' => $site,
+        'categories' => $categories,
+        'signupError' => $signupError,
+        'from' => $from,
+        'hasAccess' => hash_equals(checklist_access_key(), (string) ($_COOKIE['mt_checklist'] ?? '')),
+    ]);
+    exit;
+}
+
+if ($route === 'checklist/read') {
+    $key = is_string($_GET['k'] ?? null) ? $_GET['k'] : (string) ($_COOKIE['mt_checklist'] ?? '');
+    if (!hash_equals(checklist_access_key(), $key)) {
+        header('Location: ' . url('checklist'), true, 302);
+        exit;
+    }
+    setcookie('mt_checklist', $key, [
+        'expires' => time() + 365 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+        'secure' => strpos(site_base_url(), 'https://') === 0,
+    ]);
+    header('X-Robots-Tag: noindex', false);
+    render_page('checklist-read', [
+        'site' => $site,
+        'categories' => $categories,
+        'welcome' => in_array($_GET['welcome'] ?? '', ['sent', 'saved'], true) ? $_GET['welcome'] : '',
     ]);
     exit;
 }

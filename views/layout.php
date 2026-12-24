@@ -144,6 +144,7 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
                 <a href="<?= e(url('privacy')) ?>">隐私政策</a>
                 <a href="<?= e(url('contact')) ?>">联系我们</a>
                 <a href="<?= e(url('advertise')) ?>">广告合作</a>
+                <a href="<?= e(url('checklist')) ?>">新移民理财清单</a>
                 <a href="<?= e(url('subscribe')) ?>">订阅</a>
                 <a href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener">Telegram</a>
                 <a href="<?= e(url('search')) ?>">搜索</a>
@@ -151,7 +152,7 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
             </nav>
         </footer>
     <?php endif; ?>
-    <?php if (strpos($currentPath, 'admin') !== 0 && $currentPath !== 'subscribe'): ?>
+    <?php if (strpos($currentPath, 'admin') !== 0 && $currentPath !== 'subscribe' && strpos($currentPath, 'checklist') !== 0): ?>
         <aside class="newsletter-slidein" data-newsletter-slidein hidden aria-live="polite">
             <button class="slidein-close" type="button" data-newsletter-slidein-close aria-label="关闭订阅提示">×</button>
             <p class="eyebrow">钱潮早报</p>

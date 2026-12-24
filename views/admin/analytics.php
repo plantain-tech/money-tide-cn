@@ -89,6 +89,23 @@ foreach ($analytics['views_by_day'] as $row) {
             <?php else: ?><p><small>无数据。</small></p><?php endif; ?>
         </section>
 
+        <section class="analytics-panel" id="checklist">
+            <h2>新移民清单 · 30 日</h2>
+            <?php if (!empty($checklistStats)): ?>
+                <ol class="analytics-list">
+                    <?php foreach ($checklistStats as $row): ?>
+                        <li><span><?= e($row['source'] === 'checklist' ? '未标记来源' : substr($row['source'], 10)) ?></span><span><?= e((string) $row['views']) ?> 访客 · <?= e((string) $row['subs']) ?> 新订阅</span></li>
+                    <?php endforeach; ?>
+                </ol>
+            <?php else: ?><p><small>还没有访问。</small></p><?php endif; ?>
+            <p><small>发帖时用不同的链接，就能分清哪个渠道有效：</small></p>
+            <p class="nc-admin-links">
+                <?php foreach (['xhs' => '小红书', 'wechat' => '微信', 'telegram' => 'Telegram'] as $tag => $label): ?>
+                    <button class="button button-small button-ghost" type="button" data-share-copy="<?= e(canonical_url('checklist?from=' . $tag)) ?>">复制<?= e($label) ?>链接</button>
+                <?php endforeach; ?>
+            </p>
+        </section>
+
         <section class="analytics-panel">
             <h2>7 日外部来源</h2>
             <?php if ($analytics['top_referrers_7d']): ?>
