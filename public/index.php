@@ -10,6 +10,17 @@ define('APP_BASE_PATH', rtrim((string) $basePath, DIRECTORY_SEPARATOR));
 
 require_once APP_BASE_PATH . '/src/bootstrap.php';
 
+// Extra slashes in the address ("//admin/digest") make parse_url() read the first
+// segment as a host name, so the page 404s. Clean the path before routing on it.
+$requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+$requestParts = explode('?', $requestUri, 2);
+$cleanPath = '/' . ltrim((string) preg_replace('#/{2,}#', '/', $requestParts[0]), '/\\');
+$cleanUri = $cleanPath . (isset($requestParts[1]) ? '?' . $requestParts[1] : '');
+$hadExtraSlashes = strpos($requestParts[0], '//') !== false;
+if ($hadExtraSlashes) {
+    $_SERVER['REQUEST_URI'] = $cleanUri;
+}
+
 // Domain move: once enabled, any request to an old host gets a permanent
 // redirect to the same path on the current site, so shared links and search
 // rankings carry over while the old domain is still alive.
@@ -18,7 +29,14 @@ if (LEGACY_REDIRECT_ENABLED && in_array(strtolower((string) ($_SERVER['HTTP_HOST
     exit;
 }
 
-$route =trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/', '/');
+// Send visitors to the clean address. Form posts are routed as-is instead,
+// because a redirect would drop what was submitted.
+if ($hadExtraSlashes && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    header('Location: ' . $cleanUri, true, 301);
+    exit;
+}
+
+$route = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/', '/');
 $route = $route === '' ? 'home' : $route;
 
 if (strpos($route, 'admin') === 0) {
