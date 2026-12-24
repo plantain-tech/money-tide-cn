@@ -177,6 +177,22 @@ $schema = [
                 </aside>
             <?php endif; ?>
 
+            <?php if (($article['category'] ?? '') === 'wealth'): ?>
+                <aside class="article-inline-newsletter article-checklist">
+                    <div>
+                        <h2>刚到美国？先办这 <?= checklist_item_count() ?> 件钱事</h2>
+                        <p>免费的《新移民理财清单》：SSN、信用、401(k)、报税和跨境汇款，每件都附官方来源。</p>
+                    </div>
+                    <form class="inline-form" method="post" action="<?= e(url('checklist')) ?>#get" data-checklist-signup>
+                        <input type="email" name="email" placeholder="你的邮箱" aria-label="邮箱" autocomplete="email" required>
+                        <input type="hidden" name="from" value="wealth">
+                        <input type="hidden" name="ref" value="" data-referral-input>
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" class="nc-trap" aria-hidden="true">
+                        <button type="submit">打开清单</button>
+                    </form>
+                    <p class="nc-fine">提交后马上打开清单，并订阅钱潮早报，每天一封，随时可退订。</p>
+                </aside>
+            <?php else: ?>
             <aside class="article-inline-newsletter">
                 <div>
                     <p class="eyebrow"><?= e($newsletterCta['label']) ?></p>
@@ -189,6 +205,7 @@ $schema = [
                     <button type="submit">订阅</button>
                 </form>
             </aside>
+            <?php endif; ?>
             <span data-article-complete="<?= e($article['slug']) ?>"></span>
         </div>
     </div>

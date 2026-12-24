@@ -144,6 +144,13 @@ function checklist_source($from): string
     return $from === '' ? 'checklist' : 'checklist-' . $from;
 }
 
+function checklist_source_label(string $source): string
+{
+    $tag = $source === 'checklist' ? '' : substr($source, strlen('checklist-'));
+    return ['' => '未标记来源', 'home' => '首页卡片', 'wealth' => '理财文章', 'share' => '读者分享',
+        'xhs' => '小红书', 'wechat' => '微信', 'telegram' => 'Telegram'][$tag] ?? $tag;
+}
+
 function checklist_access_key(): string
 {
     return substr(hash_hmac('sha256', 'newcomer-checklist', monetize_link_secret()), 0, 16);

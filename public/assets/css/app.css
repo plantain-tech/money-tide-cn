@@ -1008,12 +1008,14 @@ main {
     margin: 0 0 1.35em;
 }
 
-.article-reading-body p:first-of-type {
+.article-reading-body > p:first-of-type,
+.newsletter-public-block > p:first-of-type {
     font-size: clamp(22px, 2.4vw, 28px);
     line-height: 1.62;
 }
 
-.article-reading-body p:first-of-type::first-letter {
+.article-reading-body > p:first-of-type::first-letter,
+.newsletter-public-block > p:first-of-type::first-letter {
     float: left;
     margin: 0.08em 0.12em 0 0;
     padding: 0.04em 0.1em;
@@ -1955,7 +1957,8 @@ main {
         grid-template-columns: 44px 1fr;
     }
 
-    .article-reading-body p:first-of-type::first-letter {
+    .article-reading-body > p:first-of-type::first-letter,
+    .newsletter-public-block > p:first-of-type::first-letter {
         float: none;
         margin: 0;
         padding: 0;
@@ -7602,6 +7605,15 @@ small time[title] { border-bottom: 1px dotted currentColor; cursor: help; opacit
 .nc-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .nc-fine { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 60em; }
 .nc-fine a { border-bottom: 1px solid currentColor; }
+.home-checklist { align-self: center; }
+.home-checklist h2 { margin: 0; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.35; }
+.home-checklist .nc-points { margin: 18px 0 24px; line-height: 1.6; }
+.article-checklist { position: relative; gap: 12px; background: var(--lime); }
+.article-checklist h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.35; margin-bottom: 10px; text-wrap: balance; }
+.article-checklist p { font-size: 17px; line-height: 1.7; }
+.article-checklist .nc-fine { font-size: 14px; color: var(--ink); }
+.article-checklist .inline-form { margin-top: 4px; }
+.article-checklist .inline-form button { background: var(--ink); color: var(--white); }
 .nc-section { padding: 0 clamp(16px, 4vw, 56px) clamp(40px, 6vw, 72px); }
 .nc-section > h2 { margin: 0 0 20px; font-size: clamp(26px, 3vw, 36px); }
 .nc-stages { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }

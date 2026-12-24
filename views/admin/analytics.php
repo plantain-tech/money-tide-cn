@@ -94,7 +94,7 @@ foreach ($analytics['views_by_day'] as $row) {
             <?php if (!empty($checklistStats)): ?>
                 <ol class="analytics-list">
                     <?php foreach ($checklistStats as $row): ?>
-                        <li><span><?= e($row['source'] === 'checklist' ? '未标记来源' : substr($row['source'], 10)) ?></span><span><?= e((string) $row['views']) ?> 访客 · <?= e((string) $row['subs']) ?> 新订阅</span></li>
+                        <li><span><?= e(checklist_source_label($row['source'])) ?></span><span><?= $row['views'] > 0 ? e((string) $row['views']) . ' 访客 · ' : '' ?><?= e((string) $row['subs']) ?> 新订阅</span></li>
                     <?php endforeach; ?>
                 </ol>
             <?php else: ?><p><small>还没有访问。</small></p><?php endif; ?>

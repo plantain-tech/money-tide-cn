@@ -30,10 +30,14 @@ $fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['sta
             <a class="text-link" href="<?= e(url('latest')) ?>">查看最新文章</a>
         </div>
     </div>
-    <aside class="hero-briefing-panel" aria-label="今日编辑台">
-        <span class="panel-label">EDITOR'S DESK</span>
-        <strong>市场、商业、科技、加密、政策、全球与理财，一屏掌握。</strong>
-        <p>综合运用智能平台，把复杂的全球市场信息，提炼成可以快速读完、即时行动的中文简报。</p>
+    <aside class="nc-card home-checklist" aria-labelledby="home-checklist-title">
+        <h2 id="home-checklist-title">刚到美国？<br>先办这 <?= checklist_item_count() ?> 件钱事</h2>
+        <ul class="nc-points">
+            <li>拿到 SSN，开始积累信用</li>
+            <li>弄清 401(k) 和报税身份</li>
+            <li>申报海外账户和父母赠与</li>
+        </ul>
+        <a class="button full-width" href="<?= e(url('checklist')) ?>?from=home">免费领取清单</a>
     </aside>
 </section>
 
