@@ -153,9 +153,13 @@ function analytics_summary(): array
 function record_public_event_from_request(array $input): array
 {
     $type = (string) ($input['event_type'] ?? '');
-    $allowed = ['share_copy', 'article_complete', 'article_share', 'newsletter_cta'];
+    $allowed = ['share_copy', 'article_complete', 'article_share', 'newsletter_cta', 'affiliate_click', 'sponsor_click'];
     if (!in_array($type, $allowed, true)) {
         return ['ok' => false, 'message' => 'Unsupported event.'];
+    }
+    if (in_array($type, ['affiliate_click', 'sponsor_click'], true)
+        && !monetize_is_known_label($type, (string) ($input['source'] ?? ''))) {
+        return ['ok' => false, 'message' => 'Unknown ad link.'];
     }
 
     record_event($type, [

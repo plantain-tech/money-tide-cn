@@ -9,6 +9,7 @@
         <div class="admin-actions">
             <a class="ghost-link" href="<?= e(url('admin')) ?>">工作台</a>
             <a class="ghost-link" href="<?= e(url('admin/articles')) ?>">文章管理</a>
+            <a class="ghost-link" href="<?= e(url('advertise')) ?>" target="_blank" rel="noopener">查看广告合作页</a>
         </div>
     </div>
 
@@ -22,6 +23,30 @@
             <div><span><?= e((string) $tier) ?> readers</span><strong><?= e((string) $total) ?></strong></div>
         <?php endforeach; ?>
     </div>
+
+    <section class="newsletter-block">
+        <h2>广告点击 · 最近 30 天</h2>
+        <?php if (empty($clickStats)): ?>
+            <p class="digest-empty">还没有点击。读者点击联盟链接或赞助位后，这里会显示次数。</p>
+        <?php else: ?>
+            <div class="digest-log-wrap">
+                <table class="digest-log">
+                    <thead><tr><th>类型</th><th>关键词 / 赞助商</th><th>近 7 天</th><th>近 30 天</th><th>其中来自邮件</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($clickStats as $row): ?>
+                        <tr>
+                            <td><?= $row['event_type'] === 'affiliate_click' ? '联盟链接' : '赞助位' ?></td>
+                            <td><strong><?= e((string) $row['label']) ?></strong></td>
+                            <td><?= (int) $row['d7'] ?></td>
+                            <td><?= (int) $row['d30'] ?></td>
+                            <td><?= (int) $row['email'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
 
     <form class="cms-form" method="post" action="<?= e(url('admin/monetization')) ?>">
         <input type="hidden" name="section" value="premium">
@@ -73,7 +98,7 @@
             </label>
 
             <h3 class="monetize-sub">🎯 原生赞助位</h3>
-            <label class="pa-switch-row"><input type="checkbox" name="sponsor_enabled" value="1" <?= !empty($m['sponsor_enabled']) ? 'checked' : '' ?>> <span>在文章/早报渲染赞助位</span></label>
+            <label class="pa-switch-row"><input type="checkbox" name="sponsor_enabled" value="1" <?= !empty($m['sponsor_enabled']) ? 'checked' : '' ?>> <span>在文章页和每日/每周早报邮件中显示赞助位（开启后，下一封早报就会带上）</span></label>
             <div class="cms-form-grid">
                 <label>赞助标签<input type="text" name="sponsor_label" value="<?= e((string) ($m['sponsor_label'] ?? '赞助 · Sponsored')) ?>"></label>
                 <label>赞助商名称<input type="text" name="sponsor_name" value="<?= e((string) ($m['sponsor_name'] ?? '')) ?>" placeholder="例：某券商 / 某交易所"></label>
@@ -81,6 +106,9 @@
                 <label>落地链接<input type="url" name="sponsor_url" value="<?= e((string) ($m['sponsor_url'] ?? '')) ?>" placeholder="https://..."></label>
             </div>
             <label>赞助文案<textarea name="sponsor_blurb" rows="2" placeholder="一句话介绍赞助商，清晰、不夸大。"><?= e((string) ($m['sponsor_blurb'] ?? '')) ?></textarea></label>
+            <label>广告合作页的报价说明（留空则显示「请留言索取报价」）
+                <textarea name="advertise_price_note" rows="2" placeholder="例：一周独家赞助 $99 起"><?= e((string) ($m['advertise_price_note'] ?? '')) ?></textarea>
+            </label>
 
             <h3 class="monetize-sub">📢 Google AdSense（仅在批准的版位渲染）</h3>
             <label class="pa-switch-row"><input type="checkbox" name="adsense_enabled" value="1" <?= !empty($m['adsense_enabled']) ? 'checked' : '' ?>> <span>开启 AdSense（仅公开文章页正文内的版位，绝不出现在后台）</span></label>

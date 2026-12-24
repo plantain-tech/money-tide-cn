@@ -115,6 +115,7 @@ function emit_sitemap(array $categories, array $articles, array $tags = []): voi
         ['loc' => canonical_url('about'), 'priority' => '0.4'],
         ['loc' => canonical_url('editorial-standards'), 'priority' => '0.4'],
         ['loc' => canonical_url('disclaimer'), 'priority' => '0.3'],
+        ['loc' => canonical_url('advertise'), 'priority' => '0.4'],
     ];
 
     foreach ($categories as $category) {
@@ -172,7 +173,8 @@ function emit_robots(): void
     header('Content-Type: text/plain; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
     echo "User-agent: *\n";
-    echo "Allow: /\n\n";
+    echo "Allow: /\n";
+    echo "Disallow: /go?\n\n";
     echo 'Sitemap: ' . canonical_url('sitemap.xml') . "\n";
     echo 'RSS: ' . canonical_url('feed/all.xml') . "\n";
 }

@@ -331,8 +331,11 @@ function digest_build_for(array $reader, string $kind, array $pools, DateTimeImm
     return ['kind' => $kind, 'subject' => $subject, 'intro' => $intro, 'stories' => $stories, 'more' => $more];
 }
 
-function digest_render_html(array $digest, string $email): string
+/** $sponsorHtml: null = the live sponsor slot (if one is running); a string overrides it (previews). */
+function digest_render_html(array $digest, string $email, ?string $sponsorHtml = null): string
 {
+    // Breaking-news alerts stay ad-free; daily and weekly editions carry one sponsor after the lead story.
+    $sponsorHtml ??= $digest['kind'] === 'alert' ? '' : monetize_sponsor_html('email', 'digest');
     $h = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     $base = site_base_url();
     $utm = '?utm_source=newsletter&utm_medium=email&utm_campaign=digest-' . $digest['kind'];
@@ -360,6 +363,7 @@ HTML;
             if ($whyHtml !== '') {
                 $blocks .= '<div style="height:18px;"></div>';
             }
+            $blocks .= $sponsorHtml;
             continue;
         }
         $line = $h(trim((string) ($a['dek'] ?: $a['brief'])));

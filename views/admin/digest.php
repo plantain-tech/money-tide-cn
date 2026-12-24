@@ -64,6 +64,16 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
                     <span>栏目：<strong><?= $preview['channels'] ? e(implode('、', array_map(static fn ($s) => $catNames[$s] ?? $s, $preview['channels']))) : '全部' ?></strong></span>
                     <span>主题：<strong><?= e($preview['digest']['subject']) ?></strong></span>
                 </div>
+                <p class="digest-sponsor-note">
+                    <?php $previewUrl = url('admin/digest') . '?preview=' . rawurlencode($previewEmail); ?>
+                    <?php if (!empty($preview['sample_sponsor'])): ?>
+                        正在预览<strong>示例赞助位</strong>，只在这个页面显示，不会发给任何人。<a href="<?= e($previewUrl) ?>">返回真实邮件</a>
+                    <?php elseif ($preview['digest']['kind'] !== 'alert' && monetize_sponsor_enabled()): ?>
+                        赞助位：<strong><?= e(monetize_config()['sponsor_name']) ?></strong>，会出现在正式早报的头条下方。<a href="<?= e(url('admin/monetization')) ?>">修改</a>
+                    <?php else: ?>
+                        这封邮件目前没有赞助内容。<a href="<?= e($previewUrl . '&sponsor=sample') ?>">预览赞助位效果</a>
+                    <?php endif; ?>
+                </p>
                 <iframe class="digest-preview-frame" title="邮件预览" sandbox="" srcdoc="<?= e($preview['html']) ?>"></iframe>
                 <form method="post" action="<?= e(url('admin/digest')) ?>" class="digest-inline-form">
                     <input type="hidden" name="action" value="send_test">

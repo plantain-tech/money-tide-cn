@@ -62,6 +62,18 @@ if ($route === 'api/analytics/event' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') ==
     exit;
 }
 
+// Signed sponsor links from emails: count the click, then forward.
+if ($route === 'go') {
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex, nofollow');
+    $target = monetize_resolve_tracked_url($_GET);
+    if ($target && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        record_event('sponsor_click', ['source' => $target['label'], 'path' => 'email/' . $target['placement']]);
+    }
+    header('Location: ' . ($target['url'] ?? site_base_url()), true, 302);
+    exit;
+}
+
 $site = site_meta();
 $categories = get_categories();
 $articles = get_articles();
@@ -186,6 +198,11 @@ if ($route === 'admin/digest') {
     if (filter_var($previewEmail, FILTER_VALIDATE_EMAIL)) {
         $p = run_digest(['dry_run' => true, 'force' => true, 'window_end' => 'now', 'only_email' => $previewEmail]);
         $preview = $p['previews'][0] ?? ['empty' => true, 'email' => $previewEmail];
+        // Placeholder sponsor, on screen only: never part of a sent email.
+        if (($_GET['sponsor'] ?? '') === 'sample' && empty($preview['empty'])) {
+            $preview['html'] = digest_render_html($preview['digest'], $previewEmail, monetize_sponsor_email_markup(monetize_sample_sponsor()));
+            $preview['sample_sponsor'] = true;
+        }
     }
     // What the catch-up button would do right now (shown in its confirm dialog).
     $estimate = run_digest(['dry_run' => true, 'force' => true, 'window_end' => 'now', 'respect_sent' => true]);
@@ -269,6 +286,7 @@ if ($route === 'admin/monetization') {
         'summary' => monetization_summary(),
         'monetize' => function_exists('monetize_config') ? monetize_config() : [],
         'rulesText' => function_exists('monetize_rules_textarea') ? monetize_rules_textarea() : '',
+        'clickStats' => monetize_click_stats(),
         'flash' => $flash,
     ]);
     exit;
@@ -2834,6 +2852,20 @@ if ($route === 'about') {
     render_page('about', [
         'site' => $site,
         'categories' => $categories,
+    ]);
+    exit;
+}
+
+if ($route === 'advertise') {
+    $inquiryResult = null;
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $inquiryResult = send_contact_message(['subject' => '广告合作咨询'] + $_POST);
+    }
+    render_page('advertise', [
+        'site' => $site,
+        'categories' => $categories,
+        'inquiryResult' => $inquiryResult,
+        'priceNote' => monetize_config()['advertise_price_note'],
     ]);
     exit;
 }

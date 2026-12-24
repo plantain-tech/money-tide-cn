@@ -57,7 +57,15 @@ function monetize_config(): array
         'interstitial_url' => trim((string) ($s['interstitial_url'] ?? '')),
         'interstitial_cta' => trim((string) ($s['interstitial_cta'] ?? '打开')) ?: '打开',
         'interstitial_brand' => trim((string) ($s['interstitial_brand'] ?? '')),
+        // Public /advertise page: shown as-is; empty = "contact us for a quote".
+        'advertise_price_note' => trim((string) ($s['advertise_price_note'] ?? '')),
     ];
+}
+
+/** Interstitial click label: brand if set, otherwise the ad title. */
+function monetize_interstitial_label(array $c): string
+{
+    return $c['interstitial_brand'] !== '' ? $c['interstitial_brand'] : $c['interstitial_title'];
 }
 
 function monetize_interstitial_enabled(): bool
@@ -81,7 +89,7 @@ function monetize_interstitial_html(): string
         ? '<img class="interstitial-img" src="' . e($c['interstitial_image']) . '" alt="" loading="lazy">'
         : '';
     $cta = $hasUrl
-        ? '<a class="interstitial-cta" href="' . e($c['interstitial_url']) . '" rel="sponsored nofollow noopener" target="_blank">' . e($c['interstitial_cta']) . ' →</a>'
+        ? '<a class="interstitial-cta" data-ad-click="sponsor_click" data-ad-label="' . e(monetize_interstitial_label($c)) . '" href="' . e($c['interstitial_url']) . '" rel="sponsored nofollow noopener" target="_blank">' . e($c['interstitial_cta']) . ' →</a>'
         : '';
     $brand = $c['interstitial_brand'] !== '' ? '<span class="interstitial-brand">' . e($c['interstitial_brand']) . '</span>' : '<span></span>';
     return '<div class="interstitial" data-interstitial data-delay="' . e((string) $c['interstitial_delay']) . '" data-freq="' . e($c['interstitial_freq']) . '" hidden>'
@@ -206,6 +214,7 @@ function monetize_render_paragraph(string $paragraph, array &$state): string
             continue;
         }
         $anchor = '<a href="' . e($r['url']) . '" rel="sponsored nofollow noopener" target="_blank" class="affiliate-link"'
+            . ' data-ad-click="affiliate_click" data-ad-label="' . e($kw) . '"'
             . ' title="' . e($r['label'] !== '' ? $r['label'] : '合作推广链接') . '">'
             . $needle . '<span class="affiliate-mark" aria-hidden="true">↗</span></a>';
         $html = mb_substr($html, 0, $pos) . $anchor . mb_substr($html, $pos + mb_strlen($needle));
@@ -231,33 +240,148 @@ function monetize_sponsor(): array
     return monetize_config();
 }
 
-/** Sponsor slot HTML (used by article view + newsletter). */
-function monetize_sponsor_html(string $variant = 'article'): string
+/**
+ * Sponsor slot HTML (used by article view + newsletter). $placement names the
+ * email edition ('digest' / 'newsletter') in the click report.
+ */
+function monetize_sponsor_html(string $variant = 'article', string $placement = 'newsletter'): string
 {
     if (!monetize_sponsor_enabled()) {
         return '';
     }
     $c = monetize_config();
-    $hasUrl = filter_var($c['sponsor_url'], FILTER_VALIDATE_URL) !== false;
     if ($variant === 'email') {
-        $cta = $hasUrl
-            ? '<a href="' . e($c['sponsor_url']) . '" style="color:#2554ff;font-weight:700;text-decoration:none;">' . e($c['sponsor_cta']) . ' →</a>'
-            : '';
-        return '<table width="100%" style="margin:18px 0;border:1px solid #e2dccd;background:#faf7ef;border-radius:8px;"><tr><td style="padding:14px 16px;">'
-            . '<div style="font-size:11px;letter-spacing:.05em;color:#a06a00;font-weight:700;text-transform:uppercase;">' . e($c['sponsor_label']) . '</div>'
-            . '<div style="font-weight:700;margin:4px 0;">' . e($c['sponsor_name']) . '</div>'
-            . '<div style="color:#555;font-size:14px;line-height:1.6;">' . e($c['sponsor_blurb']) . '</div>'
-            . ($cta !== '' ? '<div style="margin-top:8px;">' . $cta . '</div>' : '')
-            . '</td></tr></table>';
+        $c['sponsor_url'] = monetize_tracked_url($c['sponsor_url'], $c['sponsor_name'], $placement);
+        return monetize_sponsor_email_markup($c);
     }
-    $cta = $hasUrl
-        ? '<a class="sponsor-cta" href="' . e($c['sponsor_url']) . '" rel="sponsored nofollow noopener" target="_blank">' . e($c['sponsor_cta']) . ' <span aria-hidden="true">→</span></a>'
+    return monetize_sponsor_web_markup($c);
+}
+
+/** Placeholder sponsor for previews and the /advertise page. Never emailed. */
+function monetize_sample_sponsor(): array
+{
+    return [
+        'sponsor_label' => '赞助 · Sponsored',
+        'sponsor_name' => '您的品牌名称',
+        'sponsor_blurb' => '这里是一到两句话的介绍：您为谁解决什么问题，读者点进去能得到什么。',
+        'sponsor_url' => canonical_url('advertise'),
+        'sponsor_cta' => '了解更多',
+    ];
+}
+
+function monetize_sponsor_email_markup(array $c): string
+{
+    $cta = filter_var($c['sponsor_url'], FILTER_VALIDATE_URL) !== false
+        ? '<p style="margin:10px 0 0;"><a href="' . e($c['sponsor_url']) . '" style="color:#2554ff;font-weight:700;text-decoration:none;">' . e($c['sponsor_cta']) . ' →</a></p>'
+        : '';
+    return '<table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 24px;border:1px solid #d8d0bd;background:#faf7ef;"><tr><td style="padding:14px 16px;">'
+        . '<p style="margin:0 0 6px;font-size:12px;color:#7a5200;font-weight:700;">' . e($c['sponsor_label']) . '</p>'
+        . '<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#0a0a0a;">' . e($c['sponsor_name']) . '</p>'
+        . '<p style="margin:0;color:#444;font-size:14px;line-height:1.6;">' . e($c['sponsor_blurb']) . '</p>'
+        . $cta . '</td></tr></table>';
+}
+
+function monetize_sponsor_web_markup(array $c, bool $track = true): string
+{
+    $data = $track ? ' data-ad-click="sponsor_click" data-ad-label="' . e($c['sponsor_name']) . '"' : '';
+    $cta = filter_var($c['sponsor_url'], FILTER_VALIDATE_URL) !== false
+        ? '<a class="sponsor-cta"' . $data . ' href="' . e($c['sponsor_url']) . '" rel="sponsored nofollow noopener" target="_blank">' . e($c['sponsor_cta']) . ' <span aria-hidden="true">→</span></a>'
         : '';
     return '<aside class="sponsor-slot" aria-label="赞助内容">'
         . '<span class="sponsor-tag">' . e($c['sponsor_label']) . '</span>'
         . '<div class="sponsor-body"><strong>' . e($c['sponsor_name']) . '</strong><p>' . e($c['sponsor_blurb']) . '</p></div>'
         . $cta
         . '</aside>';
+}
+
+/* ── Click tracking ─────────────────────────────────────────────────────────
+ * Website: links stay direct; app.js reports the click to /api/analytics/event.
+ * Email: no JS, so the link goes through /go. The target is signed, so /go can
+ * never be used as an open redirect, and links in old emails keep pointing at
+ * the sponsor who paid for that edition after the slot changes hands. */
+
+/** Random per-site signing key, created on first use. '' when there is no DB. */
+function monetize_link_secret(): string
+{
+    static $secret = null;
+    if ($secret !== null) {
+        return $secret;
+    }
+    $secret = pipeline_setting('ad_link_secret', '');
+    if ($secret === '') {
+        $new = bin2hex(random_bytes(32));
+        $secret = set_pipeline_setting('ad_link_secret', $new) ? $new : '';
+    }
+    return $secret;
+}
+
+function monetize_link_signature(string $url, string $label, string $placement, string $secret): string
+{
+    return substr(hash_hmac('sha256', $url . "\n" . $label . "\n" . $placement, $secret), 0, 32);
+}
+
+/** Signed, counted link for emails. Falls back to the plain URL if unsignable. */
+function monetize_tracked_url(string $url, string $label, string $placement): string
+{
+    $secret = monetize_link_secret();
+    if ($secret === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+        return $url;
+    }
+    return site_base_url() . '/go?' . http_build_query([
+        'u' => $url,
+        'l' => $label,
+        'p' => $placement,
+        's' => monetize_link_signature($url, $label, $placement, $secret),
+    ]);
+}
+
+/** Verified [url, label, placement] for a /go request, or null. */
+function monetize_resolve_tracked_url(array $query): ?array
+{
+    $get = static fn (string $k): string => is_string($query[$k] ?? null) ? $query[$k] : '';
+    [$url, $label, $placement, $sig] = [$get('u'), $get('l'), $get('p'), $get('s')];
+    $secret = monetize_link_secret();
+    if ($secret === '' || $sig === '' || !preg_match('#^https?://#i', $url)
+        || !hash_equals(monetize_link_signature($url, $label, $placement, $secret), $sig)) {
+        return null;
+    }
+    return ['url' => $url, 'label' => $label, 'placement' => $placement];
+}
+
+/** Only labels that are configured right now may be reported from the browser. */
+function monetize_is_known_label(string $type, string $label): bool
+{
+    if ($label === '') {
+        return false;
+    }
+    $c = monetize_config();
+    if ($type === 'affiliate_click') {
+        return in_array($label, array_column($c['affiliate_rules'], 'keyword'), true);
+    }
+    return in_array($label, [$c['sponsor_name'], monetize_interstitial_label($c)], true);
+}
+
+/** Ad clicks per link over the last 30 days, for /admin/monetization. */
+function monetize_click_stats(): array
+{
+    $pdo = db();
+    if (!$pdo instanceof PDO) {
+        return [];
+    }
+    ensure_analytics_table();
+    try {
+        return $pdo->query("SELECT event_type, source AS label, COUNT(*) AS d30,
+                SUM(created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS d7,
+                SUM(path LIKE 'email/%') AS email
+            FROM analytics_events
+            WHERE event_type IN ('affiliate_click', 'sponsor_click')
+              AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+            GROUP BY event_type, source
+            ORDER BY d30 DESC, label ASC
+            LIMIT 30")->fetchAll() ?: [];
+    } catch (Throwable $exception) {
+        return [];
+    }
 }
 
 /**
@@ -311,6 +435,7 @@ function save_monetize_config(array $input): void
         'interstitial_url' => trim((string) ($input['interstitial_url'] ?? '')),
         'interstitial_cta' => trim((string) ($input['interstitial_cta'] ?? '打开')) ?: '打开',
         'interstitial_brand' => trim((string) ($input['interstitial_brand'] ?? '')),
+        'advertise_price_note' => trim((string) ($input['advertise_price_note'] ?? '')),
     ];
     try {
         $stmt = $pdo->prepare('INSERT INTO monetization_settings (setting_key, setting_value) VALUES (:k, :v)

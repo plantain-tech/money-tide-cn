@@ -234,6 +234,18 @@ function recordPublicEvent(eventType, slug, source) {
     }
 }
 
+// Sponsor / affiliate clicks (left and middle button); the link itself stays direct.
+['click', 'auxclick'].forEach((type) => {
+    document.addEventListener(type, (event) => {
+        const link = event.target.closest ? event.target.closest('a[data-ad-click]') : null;
+        if (!link || event.button > 1) {
+            return;
+        }
+        const match = window.location.pathname.match(/^\/article\/([^/]+)/);
+        recordPublicEvent(link.getAttribute('data-ad-click'), match ? decodeURIComponent(match[1]) : '', link.getAttribute('data-ad-label') || '');
+    });
+});
+
 document.querySelectorAll('[data-reaction-bar]').forEach((bar) => {
     const articleId = bar.getAttribute('data-article-id') || '';
     const slug = bar.getAttribute('data-slug') || '';
