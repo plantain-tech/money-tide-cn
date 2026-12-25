@@ -239,22 +239,15 @@ function article_media_url(array $article): string
         return canonical_url(ltrim($image, '/'));
     }
 
-    return category_fallback_image((string) ($article['category'] ?? $article['category_slug'] ?? ''));
+    return canonical_url(channel_art_path(
+        (string) ($article['category'] ?? $article['category_slug'] ?? ''),
+        (int) ($article['id'] ?? 0)
+    ));
 }
 
 function category_fallback_image(string $categorySlug): string
 {
-    $map = [
-        'markets' => 'assets/img/hero-markets.svg',
-        'business' => 'assets/img/hero-business.svg',
-        'tech' => 'assets/img/hero-tech.svg',
-        'crypto' => 'assets/img/hero-crypto.svg',
-        'policy' => 'assets/img/hero-policy.svg',
-        'global-china' => 'assets/img/hero-global.svg',
-        'wealth' => 'assets/img/hero-wealth.svg',
-    ];
-
-    return canonical_url($map[$categorySlug] ?? 'assets/img/og-money-tide.png');
+    return canonical_url(channel_art_path($categorySlug));
 }
 
 function db_articles(?string $categorySlug = null): ?array
@@ -420,8 +413,9 @@ function map_article_row(array $row): array
         'hero_image_alt' => (string) (($row['hero_image_alt'] ?? '') ?: $row['title']),
         'is_premium' => !empty($row['is_premium']),
         'premium_excerpt' => (string) ($row['premium_excerpt'] ?? ''),
+        'hero_image_path' => (string) ($row['hero_image_path'] ?? ''), // article_social_image_url() needs it
     ];
-    $article['hero_image'] = article_media_url($article + ['hero_image_path' => $row['hero_image_path'] ?? '']);
+    $article['hero_image'] = article_media_url($article);
 
     return $article;
 }

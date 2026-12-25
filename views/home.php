@@ -1,257 +1,165 @@
 <?php
 $pageTitle = '钱潮 Money Tide - 每天5分钟，看懂全球市场';
-$topStory = $featured;
-$latestArticles = array_slice($articles, 0, 6);
-$secondaryStories = array_slice($articles, 1, 4);
-$editorPicks = array_slice(array_merge(array_slice($articles, 2), $articles), 0, 5);
-$focusSlugs = ['markets', 'business', 'tech', 'crypto', 'policy', 'world', 'wealth'];
-$categoryStats = function_exists('category_article_stats') ? category_article_stats() : [];
-$categoryArticles = [];
-foreach ($focusSlugs as $slug) {
-    $categoryArticles[$slug] = array_values(array_filter($articles, static fn (array $article): bool => $article['category'] === $slug));
+$lead = $featured;
+// 今日焦点: the newest story, then the newest one from three other channels.
+$focus = [];
+$focusChannels = [$lead['category'] ?? '' => true];
+foreach ($articles as $article) {
+    if (count($focus) < 4 && !isset($focusChannels[$article['category']])) {
+        $focusChannels[$article['category']] = true;
+        $focus[] = $article;
+    }
 }
-// Freshness light: newest published item drives a fresh/warn/stale signal.
-$newestAt = ($topStory['published_at_full'] ?? $topStory['published_at'] ?? null) ?? ($articles[0]['published_at_full'] ?? $articles[0]['published_at'] ?? '');
-$fresh = function_exists('freshness_state') ? freshness_state($newestAt) : ['state' => 'fresh', 'label' => '', 'hours' => null];
+$tally = signal_tally(24);
+$hasTally = $tally['good'] + $tally['bad'] > 0;
+$sideStory = $hasTally ? null : array_shift($focus);
+$focus = array_slice($focus, 0, 3);
+$used = array_fill_keys(array_column(array_filter(array_merge([$lead, $sideStory], $focus)), 'slug'), true);
+$unused = static function (array $article) use (&$used): bool {
+    return !isset($used[$article['slug']]);
+};
+$channelLatest = $channelLatest ?? [];
+$mixed = [];
+foreach ($channelLatest as $rows) {
+    $next = array_values(array_filter($rows, $unused))[0] ?? null;
+    if ($next !== null) {
+        $mixed[] = $next;
+    }
+}
+usort($mixed, static fn (array $a, array $b): int => strcmp((string) $b['published_at_full'], (string) $a['published_at_full']));
+$mixed = array_slice($mixed, 0, 3);
+$used += array_fill_keys(array_column($mixed, 'slug'), true);
+$latest = array_slice(array_values(array_filter($articles, $unused)), 0, 9);
+$channelNames = array_column($categories, 'name', 'slug');
+$maxTally = max(1, ...array_map(static fn (array $c): int => $c['good'] + $c['bad'], array_values($tally['channels']) ?: [['good' => 1, 'bad' => 0]]));
+$marketMood = market_mood();
+$summaries = home_summary($articles);
+$taxDay = next_tax_day();
+$daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
 ?>
-<section class="home-hero reveal-on-scroll">
-    <div class="hero-copy">
-        <p class="eyebrow">今日钱潮
-            <?php if (!empty($newestAt)): ?>
-                <span class="freshness-pill is-<?= e($fresh['state']) ?>" title="最新内容更新于 <?= e((string) relative_time($newestAt)) ?>">
-                    <span class="freshness-dot" aria-hidden="true"></span><?= e($fresh['label']) ?> · 最新 <?= e((string) relative_time($newestAt)) ?>
-                </span>
+<div class="page">
+<div>
+<h1 class="skip">钱潮 Money Tide：每天5分钟，看懂全球市场</h1>
+<section>
+    <?= ui_head('今日焦点', '今天最值得先读的几篇') ?>
+    <?php if ($lead): ?>
+        <div class="grid">
+            <article class="card lead rv">
+                <figure class="pic"><img src="<?= e((string) $lead['hero_image']) ?>" alt="" width="1024" height="576" fetchpriority="high"></figure>
+                <div class="tx">
+                    <div class="meta"><span><?= e($lead['category_name']) ?>，<?= time_ago_html($lead['published_at_full'] ?? $lead['published_at']) ?></span><?= ui_save_button($lead) ?></div>
+                    <h3><a href="<?= e(url('article/' . $lead['slug'])) ?>"><?= e($lead['title']) ?></a></h3>
+                    <p><?= e($lead['dek']) ?></p>
+                </div>
+            </article>
+            <?php if ($hasTally): ?>
+                <div class="tally rv" style="--d:.12s">
+                    <h2>今日利好<br>与利空</h2>
+                    <p>过去24小时的新闻，仅供参考</p>
+                    <div class="chs">
+                        <?php foreach ($categories as $category): ?>
+                            <?php $row = $tally['channels'][$category['slug']] ?? ['good' => 0, 'bad' => 0]; ?>
+                            <a href="<?= e(url('signals')) ?>#<?= e($category['slug']) ?>" aria-label="<?= e($category['name'] . '：利好 ' . $row['good'] . ' 篇，利空 ' . $row['bad'] . ' 篇') ?>">
+                                <span><?= e($category['name']) ?></span>
+                                <span class="t"><i class="g" style="width:<?= round($row['good'] / $maxTally * 100) ?>%"></i><i class="r" style="width:<?= round($row['bad'] / $maxTally * 100) ?>%"></i></span>
+                                <em class="<?= $row['good'] ? 'u' : 'z' ?>"><?= $row['good'] ?></em><em class="<?= $row['bad'] ? 'd' : 'z' ?>"><?= $row['bad'] ?></em>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="nums"><div class="u"><b data-n="<?= $tally['good'] ?>"><?= $tally['good'] ?></b><span>利好</span></div><div class="d"><b data-n="<?= $tally['bad'] ?>"><?= $tally['bad'] ?></b><span>利空</span></div></div>
+                    <a class="btn" href="<?= e(url('signals')) ?>">查看全部信号<?= ui_icon('go') ?></a>
+                </div>
+            <?php elseif ($sideStory): ?>
+                <?= ui_card($sideStory, 1, true) ?>
             <?php endif; ?>
-        </p>
-        <h1>每天5分钟，<br>看懂全球市场。</h1>
-        <p class="hero-dek">为中文读者重写全球财经新闻：更快、更清楚，也更适合在手机上读完。</p>
-        <div class="hero-actions">
-            <a class="button" href="<?= e(url('subscribe')) ?>">加入免费早报</a>
-            <a class="text-link" href="<?= e(url('latest')) ?>">查看最新文章</a>
         </div>
-    </div>
-    <aside class="nc-card home-checklist" aria-labelledby="home-checklist-title">
-        <h2 id="home-checklist-title">刚到美国？<br>先办这 <?= checklist_item_count() ?> 件钱事</h2>
-        <ul class="nc-points">
-            <li>拿到 SSN，开始积累信用</li>
-            <li>弄清 401(k) 和报税身份</li>
-            <li>申报海外账户和父母赠与</li>
-        </ul>
-        <a class="button full-width" href="<?= e(url('checklist')) ?>?from=home">免费领取清单</a>
-    </aside>
-</section>
-
-<?php $market = function_exists('market_snapshot') ? market_snapshot(false) : []; ?>
-<section class="market-ticker reveal-on-scroll" aria-label="实时行情" data-market-strip>
-    <span class="market-live" title="实时行情（每分钟刷新）"><span class="market-live-dot" aria-hidden="true"></span>LIVE</span>
-    <div class="ticker-track">
-        <?php foreach (['sp500', 'nasdaq', 'dow', 'hsi', 'gold', 'btc', 'brent', 'vix'] as $k): ?>
-            <?php
-                $m = $market[$k] ?? null;
-                $label = (string) ($m['label'] ?? strtoupper($k));
-                $price = (string) ($m['price'] ?? '—');
-                $change = (string) ($m['change'] ?? '');
-                $pct = (string) ($m['pct'] ?? '');
-                $dir = (int) ($m['dir'] ?? 0);
-                $spark = is_array($m['spark'] ?? null) ? $m['spark'] : [];
-                $cls = $dir > 0 ? 'is-up' : ($dir < 0 ? 'is-down' : '');
-                $arrow = $dir > 0 ? '▲' : ($dir < 0 ? '▼' : '');
-                $changeText = trim($change . ' ' . $pct);
-            ?>
-            <div class="ticker-item" data-market-item="<?= e($k) ?>">
-                <div class="ticker-text">
-                    <span class="ticker-label"><?= e($label) ?></span>
-                    <span class="ticker-price" data-market-price><?= e($price) ?></span>
-                    <span class="ticker-change <?= $cls ?>" data-market-change><?php if ($arrow !== ''): ?><span class="ticker-arrow" aria-hidden="true"><?= $arrow ?></span><?php endif; ?><?= e($changeText) ?></span>
-                </div>
-                <svg class="ticker-spark <?= $cls ?>" viewBox="0 0 64 22" preserveAspectRatio="none" aria-hidden="true" data-market-spark><?= function_exists('market_spark_svg') ? market_spark_svg($spark, $dir) : '' ?></svg>
-            </div>
-        <?php endforeach; ?>
-    </div>
-</section>
-
-<section class="top-story-section reveal-on-scroll">
-    <div class="section-heading">
-        <p class="eyebrow">Top Story</p>
-        <h2>今天先读这一篇</h2>
-    </div>
-    <?php if ($topStory): ?>
-        <article class="top-story-card">
-            <div>
-                <span class="pill"><?= e($topStory['category_name']) ?></span>
-                <h2><a href="<?= e(url('article/' . $topStory['slug'])) ?>"><?= e($topStory['title']) ?></a></h2>
-                <p><?= e($topStory['dek']) ?></p>
-                <small><?= e($topStory['read_time']) ?> · <?= time_ago_html($topStory['published_at_full'] ?? $topStory['published_at']) ?></small>
-            </div>
-            <div class="signal-board" aria-hidden="true">
-                <span style="height: 38%"></span><span style="height: 76%"></span><span style="height: 54%"></span><span style="height: 92%"></span><span style="height: 68%"></span><span style="height: 82%"></span>
-            </div>
-        </article>
+        <?php if ($focus): ?><?= ui_grid($focus) ?><?php endif; ?>
     <?php else: ?>
-        <div class="empty-state reader-empty-state">
-            <strong>还没有置顶文章</strong>
-            <p>发布第一篇文章后，这里会自动展示今日头条。</p>
-        </div>
+        <?= ui_empty('还没有文章', '发布第一篇文章后，这里会自动更新。') ?>
     <?php endif; ?>
 </section>
 
-<section class="reader-dashboard reveal-on-scroll">
-    <div class="latest-panel">
-        <div class="section-heading">
-            <p class="eyebrow">Latest</p>
-            <h2>最新发布</h2>
-        </div>
-        <?php if ($latestArticles): ?>
-            <div class="latest-list">
-                <?php foreach ($latestArticles as $index => $article): ?>
-                    <article class="latest-item">
-                        <span><?= e(str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT)) ?></span>
-                        <div>
-                            <strong><a href="<?= e(url('article/' . $article['slug'])) ?>"><?= e($article['title']) ?></a></strong>
-                            <small><?= e($article['category_name']) ?> · <?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?></small>
-                        </div>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        <?php else: ?>
-            <div class="empty-state reader-empty-state">
-                <strong>暂无最新文章</strong>
-                <p>文章发布后会按时间顺序显示在这里。</p>
-            </div>
-        <?php endif; ?>
-    </div>
-
-    <aside class="picks-panel">
-        <div class="section-heading">
-            <p class="eyebrow">Most Read / Editor Picks</p>
-            <h2>编辑推荐</h2>
-        </div>
-        <?php if ($editorPicks): ?>
-            <ol class="pick-list">
-                <?php foreach ($editorPicks as $article): ?>
-                    <li>
-                        <a href="<?= e(url('article/' . $article['slug'])) ?>"><?= e($article['title']) ?></a>
-                        <span><?= e($article['category_name']) ?></span>
-                    </li>
-                <?php endforeach; ?>
-            </ol>
-        <?php else: ?>
-            <div class="empty-state reader-empty-state">
-                <strong>暂无推荐</strong>
-                <p>编辑精选内容会显示在这里。</p>
-            </div>
-        <?php endif; ?>
-    </aside>
-</section>
-
-<section class="quick-read-section reveal-on-scroll">
-    <div class="section-heading">
-        <p class="eyebrow">60秒看懂</p>
-        <h2>先读这几篇</h2>
-    </div>
-    <?php if ($secondaryStories): ?>
-        <div class="story-grid story-grid-featured">
-            <?php foreach ($secondaryStories as $article): ?>
-                <article class="story-card interactive-card">
-                    <span class="pill"><?= e($article['category_name']) ?></span>
-                    <h3><a href="<?= e(url('article/' . $article['slug'])) ?>"><?= e($article['title']) ?></a></h3>
-                    <p><?= e($article['brief']) ?></p>
-                    <small><?= e($article['read_time']) ?> · <?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?></small>
-                </article>
-            <?php endforeach; ?>
-        </div>
-    <?php else: ?>
-        <div class="empty-state reader-empty-state">
-            <strong>还需要更多文章</strong>
-            <p>再发布几篇文章后，这里会形成更完整的快速阅读区。</p>
-        </div>
-    <?php endif; ?>
-</section>
-
-<section class="briefing-band reveal-on-scroll">
-    <aside class="briefing-card">
-        <p class="eyebrow">钱潮早报</p>
-        <h2>你的全球市场信号，明早送达。</h2>
-        <p>今日5件事、美股收盘、AI与科技、加密市场和中国公司出海。</p>
-        <form class="inline-form" method="post" action="<?= e(url('api/newsletter/subscribe')) ?>" data-newsletter-form>
-            <input type="email" name="email" placeholder="你的邮箱" required>
-            <input type="hidden" name="source" value="home-briefing">
-            <button type="submit">订阅</button>
-        </form>
-        <div class="social-login-row" aria-label="快捷登录">
-            <a href="<?= e(url('account/oauth/google')) ?>">使用 Google 继续</a>
-        </div>
-    </aside>
-</section>
-
-<section class="category-band reveal-on-scroll">
-    <div class="section-heading">
-        <p class="eyebrow">频道</p>
-        <h2>跟着钱流向读新闻</h2>
-    </div>
-    <div class="category-grid category-grid-strong">
-        <?php foreach ($categories as $category): ?>
-            <?php if (!in_array($category['slug'], $focusSlugs, true)) {
-                continue;
-            } ?>
-            <?php
-            $items = $categoryArticles[$category['slug']] ?? [];
-            $stat = $categoryStats[$category['slug']] ?? null;
-            // True total from DB; the recent-50 window count is only a fallback.
-            $tileCount = $stat['total'] ?? count($items);
-            // Teaser: the channel's newest article regardless of age, so an
-            // active-but-quiet channel never looks broken/empty.
-            $tileTeaser = ($stat['latest_title'] ?? '') !== '' ? $stat['latest_title'] : ($items[0]['title'] ?? '');
-            ?>
-            <a class="category-tile interactive-card" href="<?= e(url('category/' . $category['slug'])) ?>">
-                <span class="category-count">共 <?= e((string) $tileCount) ?> 篇</span>
-                <strong><?= e($category['name']) ?></strong>
-                <span><?= e($category['summary']) ?></span>
-                <?php if ($tileTeaser !== ''): ?>
-                    <em><?= e($tileTeaser) ?></em>
-                <?php else: ?>
-                    <em>暂无文章，发布后自动补齐。</em>
-                <?php endif; ?>
-            </a>
+<?php if ($mixed): ?>
+<section id="channels">
+    <?= ui_head('频道新闻', '选一个频道，只看你关心的') ?>
+    <div class="chips" data-tabs="channel" role="group" aria-label="频道">
+        <button class="chip" type="button" data-tab="all" aria-pressed="true">全部</button>
+        <?php foreach ($channelLatest as $slug => $rows): ?>
+            <button class="chip" type="button" data-tab="<?= e((string) $slug) ?>" aria-pressed="false"><?= e((string) ($channelNames[$slug] ?? $slug)) ?></button>
         <?php endforeach; ?>
     </div>
+    <div data-panel="channel" data-key="all"><?= ui_grid($mixed, 0, false, 'list') ?></div>
+    <?php foreach ($channelLatest as $slug => $rows): ?>
+        <div data-panel="channel" data-key="<?= e((string) $slug) ?>" hidden>
+            <?= ui_grid($rows, 0, false, 'list') ?>
+            <p class="center"><a class="btn line" href="<?= e(url('category/' . $slug)) ?>">全部<?= e((string) ($channelNames[$slug] ?? '')) ?>文章</a></p>
+        </div>
+    <?php endforeach; ?>
 </section>
+<?php endif; ?>
 
-<?php $mostRead = $mostRead ?? []; if ($mostRead): ?>
-<section class="most-read-band reveal-on-scroll">
-    <div class="section-heading">
-        <p class="eyebrow">Most Read</p>
-        <h2>读者本周最常打开</h2>
-    </div>
-    <ol class="most-read-list">
-        <?php foreach ($mostRead as $row): ?>
-            <li>
-                <span class="most-read-rank"></span>
-                <div>
-                    <a class="pill" href="<?= e(url('category/' . $row['category'])) ?>"><?= e($row['category_name']) ?></a>
-                    <h3><a href="<?= e(url('article/' . $row['slug'])) ?>"><?= e($row['title']) ?></a></h3>
-                    <small><?= e((string) $row['views']) ?> 次阅读 · <?= time_ago_html($row['published_at_full'] ?? $row['published_at']) ?></small>
-                </div>
+<?php if ($latest): ?>
+<section id="latest">
+    <?= ui_head('最新发布', '每4小时更新一次', ['全部文章', 'latest']) ?>
+    <?= ui_grid($latest, 6, false, 'list') ?>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($issues)): ?>
+<section id="mail">
+    <?= ui_head('最新早报', '按频道整理，几分钟读完', ['往期早报', 'newsletter']) ?>
+    <div class="grid four"><?php foreach ($issues as $i => $issue): ?><?= ui_issue_card($issue, $i) ?><?php endforeach; ?></div>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($mostRead)): ?>
+<section id="hot">
+    <?= ui_head('热门文章', '本周读者打开最多的文章') ?>
+    <ol class="rows">
+        <?php foreach ($mostRead as $i => $row): ?>
+            <li class="row rv">
+                <span class="no"><?= $i + 1 ?></span>
+                <div><h3><a href="<?= e(url('article/' . $row['slug'])) ?>"><?= e($row['title']) ?></a></h3><small><?= e($row['category_name']) ?>，<?= e((string) $row['views']) ?> 次阅读</small></div>
+                <figure class="pic"><img src="<?= e(image_thumb((string) $row['hero_image'])) ?>" alt="" width="640" height="360" loading="lazy" decoding="async"></figure>
             </li>
         <?php endforeach; ?>
     </ol>
 </section>
 <?php endif; ?>
+</div>
 
-<?php $popularTags = $popularTags ?? []; if ($popularTags): ?>
-<section class="topic-band reveal-on-scroll">
-    <div class="section-heading">
-        <p class="eyebrow">Topics</p>
-        <h2>热门话题</h2>
-        <a class="ghost-link" href="<?= e(url('topics')) ?>">查看全部</a>
+<aside class="side home">
+    <?php if ($marketMood): ?>
+        <div class="rv">
+            <div class="head s"><h2>今日市场情绪</h2></div>
+            <div class="gauge"><i data-left="<?= $marketMood['score'] ?>"></i></div>
+            <div class="scale"><span>悲观</span><span>中性</span><span>乐观</span><?= ui_mood_chip() ?></div>
+            <p class="how">根据四大股指涨跌、VIX 和今日利好利空估算，仅供参考。</p>
+        </div>
+    <?php endif; ?>
+    <?php if ($summaries): ?>
+        <div class="ai rv">
+            <h2><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M12 5l1.7 5.3L19 12l-5.3 1.7L12 19l-1.7-5.3L5 12l5.3-1.7z" fill="#fff"/></svg>AI 摘要</h2>
+            <div class="in">
+                <div class="chips" role="tablist" aria-label="时间范围" data-tabs="summary">
+                    <?php foreach (array_keys($summaries) as $i => $label): ?><button class="chip" type="button" role="tab" data-tab="s<?= $i ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e($label) ?></button><?php endforeach; ?>
+                </div>
+                <?php foreach (array_values($summaries) as $i => $lines): ?>
+                    <ul data-panel="summary" data-key="s<?= $i ?>"<?= $i ? ' hidden' : '' ?>><?php foreach ($lines as $line): ?><li><a href="<?= e(url('article/' . $line['slug'])) ?>"><?= e($line['text']) ?></a></li><?php endforeach; ?></ul>
+                <?php endforeach; ?>
+            </div>
+            <?php if (!empty($popularTags)): ?><div class="tags"><?php foreach ($popularTags as $tag): ?><a href="<?= e(url('tag/' . $tag['slug'])) ?>"><?= e($tag['name']) ?></a><?php endforeach; ?></div><?php endif; ?>
+        </div>
+    <?php endif; ?>
+    <div class="poster rv">
+        <?= ui_poster_picture('assets/img/art/newcomer-1.webp') ?>
+        <h2>刚到美国？<br>先办这<?= checklist_item_count() ?>件钱事</h2>
+        <p>免费《新移民理财清单》：信用、报税、401(k) 和海外账户申报。</p>
+        <div class="due" data-until="<?= e($taxDay->format('c')) ?>">
+            <p>距离 <?= e($taxDay->format('Y')) ?> 年报税截止</p>
+            <div class="nums"><div><b data-days><?= $daysLeft ?></b><span>天</span></div><div><b data-hours><?= (int) (($taxDay->getTimestamp() - time()) % 86400 / 3600) ?></b><span>小时</span></div></div>
+        </div>
+        <a class="btn" href="<?= e(url('checklist')) ?>?from=home">免费领取清单<?= ui_icon('go') ?></a>
     </div>
-    <div class="topic-cloud">
-        <?php foreach ($popularTags as $tag): ?>
-            <a class="topic-chip" href="<?= e(url('tag/' . $tag['slug'])) ?>">
-                <strong>#<?= e($tag['name']) ?></strong>
-                <small><?= e((string) $tag['article_count']) ?></small>
-            </a>
-        <?php endforeach; ?>
-    </div>
-</section>
-<?php endif; ?>
+</aside>
+</div>

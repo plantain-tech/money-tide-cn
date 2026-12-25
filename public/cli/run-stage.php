@@ -229,6 +229,13 @@ if ($stage === 'publish' && function_exists('evaluate_pipeline_health')) {
 
 set_pipeline_setting($lockKey, ''); // release
 
+// Pictures for articles that don't have one yet (uses no Gemini article quota).
+try {
+    stage_out(article_images_report(run_article_images(12, 100)));
+} catch (Throwable $exception) {
+    stage_out('图片：' . $exception->getMessage());
+}
+
 stage_out('status: ok');
 stage_out('summary: ' . $summary);
 stage_out(sprintf('done · %ss', $duration));

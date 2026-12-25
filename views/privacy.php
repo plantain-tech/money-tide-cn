@@ -2,11 +2,10 @@
 $pageTitle = '隐私政策 Privacy Policy - 钱潮 Money Tide';
 $updated = date('Y-m-d');
 ?>
-<section class="page-hero compact">
-    <p class="eyebrow">Privacy Policy</p>
+<header class="ptop page-hero">
     <h1>隐私政策</h1>
     <p>本政策说明钱潮 Money Tide（<?= e(site_host()) ?>，下称「本站」）如何收集、使用与保护你的信息。最后更新：<?= e($updated) ?>。</p>
-</section>
+</header>
 
 <section class="newsletter-block">
     <h2>我们收集哪些信息</h2>

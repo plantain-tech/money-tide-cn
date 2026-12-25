@@ -75,4 +75,13 @@ try {
 if (!$dry && function_exists('set_pipeline_setting')) {
     set_pipeline_setting('digest_lock', '');
 }
+
+// This job runs every hour, so it also catches up on article pictures.
+if (!$dry) {
+    try {
+        digest_out(article_images_report(run_article_images(10, 90)));
+    } catch (Throwable $exception) {
+        digest_out('图片：' . $exception->getMessage());
+    }
+}
 exit(0);

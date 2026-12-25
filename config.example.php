@@ -23,6 +23,11 @@ return [
         'model' => 'gemma4:31b-cloud',
         'daily_limit' => 10,
     ],
+    // Free article pictures: Cloudflare Workers AI (keep the account on the Free plan).
+    'images' => [
+        'cloudflare_account_id' => '',
+        'cloudflare_api_token' => '',
+    ],
     'auth' => [
         'google_client_id' => '',
         'google_client_secret' => '',

@@ -70,6 +70,7 @@ function app_config(?string $key = null, $default = null)
                 $loaded = require $configFile;
                 if (is_array($loaded)) {
                     $config = array_replace_recursive($config, $loaded);
+                    $config['_config_dir'] = dirname((string) $configFile);
                 }
                 break;
             }

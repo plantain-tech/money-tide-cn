@@ -39,6 +39,12 @@ if ($hadExtraSlashes && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'H
 $route = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/', '/');
 $route = $route === '' ? 'home' : $route;
 
+// Article pictures live outside the app folder (deploys replace it).
+if (strpos($route, 'media/') === 0) {
+    serve_article_media(substr($route, 6));
+    exit;
+}
+
 if (strpos($route, 'admin') === 0) {
     header('X-Robots-Tag: noindex, nofollow', false);
 }
@@ -52,6 +58,18 @@ if ($route === 'api/newsletter/subscribe' && ($_SERVER['REQUEST_METHOD'] ?? 'GET
     );
     http_response_code($result['ok'] ? 200 : 422);
     echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+if ($route === 'api/search') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('X-Robots-Tag: noindex');
+    $items = array_map(static fn (array $a): array => [
+        'title' => $a['title'],
+        'url' => url('article/' . $a['slug']),
+        'image' => image_thumb((string) $a['hero_image']),
+    ], search_articles(is_string($_GET['q'] ?? null) ? $_GET['q'] : '', 6));
+    echo json_encode(['items' => $items], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -529,6 +547,9 @@ if (preg_match('#^admin/articles/(\d+)/edit$#', $route, $matches)) {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $result = save_article($_POST, $articleId);
         if ($result['ok']) {
+            if (isset($_POST['market_signal'])) {
+                set_article_mood($articleId, article_mood_value($_POST['market_signal']), (string) ($_POST['signal_reason'] ?? ''));
+            }
             header('Location: ' . url('admin/articles/' . $articleId . '/edit') . '?flash=' . rawurlencode('已保存。'));
             exit;
         }
@@ -2461,7 +2482,7 @@ if ($route === 'newsletter') {
     render_page('newsletter-archive', [
         'site' => $site,
         'categories' => $categories,
-        'issues' => public_newsletter_archive(30),
+        'issues' => newsletter_issues_with_covers(public_newsletter_archive(30)),
     ]);
     exit;
 }
@@ -2844,8 +2865,19 @@ if ($route === 'home') {
         'categories' => $categories,
         'articles' => $articles,
         'featured' => $featured,
-        'mostRead' => most_read_articles(5, 7),
-        'popularTags' => array_slice(all_tags(), 0, 12),
+        'channelLatest' => channel_latest_articles($categories),
+        'issues' => newsletter_issues_with_covers(public_newsletter_archive(4)),
+        'mostRead' => most_read_articles(6, 7),
+        'popularTags' => array_slice(all_tags(), 0, 8),
+    ]);
+    exit;
+}
+
+if ($route === 'signals') {
+    render_page('signals', [
+        'site' => $site,
+        'categories' => $categories,
+        'signals' => signal_articles(24),
     ]);
     exit;
 }

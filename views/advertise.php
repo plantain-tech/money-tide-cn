@@ -5,12 +5,11 @@ $inquiry = is_array($inquiryResult ?? null) ? $inquiryResult : null;
 $sent = $inquiry && !empty($inquiry['ok']);
 $old = static fn (string $key): string => $inquiry && !$sent && is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
 ?>
-<section class="page-hero compact">
-    <p class="eyebrow">广告合作</p>
+<header class="ptop page-hero">
     <h1>让中文读者认识您的品牌</h1>
     <p>钱潮每天为中文读者整理全球财经、科技与商业新闻。我们一次只接一位赞助商，并始终清楚标注。</p>
     <p><a class="button" href="#inquire">索取数据与报价</a></p>
-</section>
+</header>
 
 <section class="newsletter-block">
     <h2>赞助会出现在哪里</h2>

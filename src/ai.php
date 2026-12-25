@@ -324,6 +324,8 @@ function build_ai_draft_prompt(array $form, array $sources, array $template): st
         . "hero image's alt text for accessibility and SEO — describe the most likely visual subject/scene of "
         . "this story (people, place, product, chart). Do not start with 「图」「图片」「配图」, do not wrap it in "
         . "quotes, and do not just repeat the title verbatim. "
+        . article_media_prompt_rule()
+        . article_numbers_prompt_rule()
         . "Return fields that can become a CMS article draft."
         . ai_proper_noun_rule();
 }
@@ -345,7 +347,7 @@ function call_ollama_cloud_draft_api(string $prompt): array
 
     $apiKey = (string) app_config('ai.ollama_api_key', '');
     $model = (string) app_config('ai.model', 'gemma4:31b-cloud');
-    $jsonInstruction = "\n\nReturn strict JSON only. No Markdown. Required keys: title, dek, brief, why_it_matters, body, body_outline, social_headline, newsletter_blurb, source_notes, risk_notes, tags, image_alt, disclaimer. body, body_outline, source_notes, risk_notes, and tags must be arrays of strings (tags: 3-6 short, de-duplicated topic tags). image_alt must be a single short Simplified-Chinese string describing the hero image.";
+    $jsonInstruction = "\n\nReturn strict JSON only. No Markdown. Required keys: title, dek, brief, why_it_matters, body, body_outline, social_headline, newsletter_blurb, source_notes, risk_notes, tags, image_alt, image_scene, market_signal, signal_reason, key_numbers, disclaimer. body, body_outline, source_notes, risk_notes, and tags must be arrays of strings (tags: 3-6 short, de-duplicated topic tags). image_alt must be a single short Simplified-Chinese string describing the hero image.";
     $payload = [
         'model' => $model,
         'stream' => false,
@@ -438,7 +440,7 @@ function ai_draft_json_schema(): array
     return [
         'type' => 'object',
         'additionalProperties' => false,
-        'required' => ['title', 'dek', 'brief', 'why_it_matters', 'body', 'body_outline', 'social_headline', 'newsletter_blurb', 'source_notes', 'risk_notes', 'tags', 'disclaimer'],
+        'required' => ['title', 'dek', 'brief', 'why_it_matters', 'body', 'body_outline', 'social_headline', 'newsletter_blurb', 'source_notes', 'risk_notes', 'tags', 'image_scene', 'market_signal', 'signal_reason', 'key_numbers', 'disclaimer'],
         'properties' => [
             'title' => ['type' => 'string'],
             'dek' => ['type' => 'string'],
@@ -451,6 +453,15 @@ function ai_draft_json_schema(): array
             'source_notes' => ['type' => 'array', 'items' => ['type' => 'string']],
             'risk_notes' => ['type' => 'array', 'items' => ['type' => 'string']],
             'tags' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'image_scene' => ['type' => 'string'],
+            'market_signal' => ['type' => 'string', 'enum' => ['good', 'neutral', 'bad']],
+            'signal_reason' => ['type' => 'string'],
+            'key_numbers' => ['type' => 'array', 'items' => [
+                'type' => 'object',
+                'additionalProperties' => false,
+                'required' => ['value', 'label'],
+                'properties' => ['value' => ['type' => 'string'], 'label' => ['type' => 'string']],
+            ]],
             'disclaimer' => ['type' => 'string'],
         ],
     ];

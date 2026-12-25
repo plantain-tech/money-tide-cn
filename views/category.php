@@ -12,26 +12,10 @@ $schema = [
     'inLanguage' => 'zh-CN',
 ];
 ?>
-<section class="page-hero compact">
-    <p class="eyebrow">频道</p>
-    <h1><?= e($category['name']) ?></h1>
-    <p><?= e($category['summary']) ?></p>
-</section>
-
-<section class="story-list">
-    <?php foreach ($articles as $article): ?>
-        <article class="list-card">
-            <span class="pill"><?= e($article['category_name']) ?></span>
-            <?php if (!empty($article['is_premium'])): ?><span class="premium-pill">会员内容</span><?php endif; ?>
-            <h2><a href="<?= e(url('article/' . $article['slug'])) ?>"><?= e($article['title']) ?></a></h2>
-            <p><?= e($article['dek']) ?></p>
-            <small><?= e($article['read_time']) ?> · <?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?></small>
-        </article>
-    <?php endforeach; ?>
-    <?php if (!$articles): ?>
-        <div class="empty-state reader-empty-state">
-            <strong>这个频道还没有文章。</strong>
-            <p>发布后，相关内容会自动出现在这里。</p>
-        </div>
-    <?php endif; ?>
-</section>
+<?= ui_page_head((string) $category['name'], (string) $category['summary']) ?>
+<div class="body-pad">
+    <div class="chips" aria-label="频道">
+        <?php foreach ($categories as $c): ?><a class="chip" href="<?= e(url('category/' . $c['slug'])) ?>"<?= $c['slug'] === $category['slug'] ? ' aria-current="page"' : '' ?>><?= e($c['name']) ?></a><?php endforeach; ?>
+    </div>
+    <?= $articles ? ui_grid($articles, 18, true) : ui_empty('这个频道还没有文章', '发布后，相关内容会自动出现在这里。') ?>
+</div>

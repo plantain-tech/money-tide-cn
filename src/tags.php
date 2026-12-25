@@ -159,7 +159,7 @@ function articles_by_tag(string $slug): array
     try {
         // Match by NAME, not just this slug, so a merged topic (duplicate tag
         // rows sharing a name) shows every article tagged under any of them.
-        $statement = $pdo->prepare("SELECT a.slug, a.title, a.dek, a.brief, a.why_it_matters, a.body,
+        $statement = $pdo->prepare("SELECT a.id, a.slug, a.title, a.dek, a.brief, a.why_it_matters, a.body,
                 a.hero_image_path, a.hero_image_alt, a.read_time_minutes, a.published_at,
                 c.slug AS category, c.name AS category_name
             FROM articles a
@@ -186,7 +186,7 @@ function most_read_articles(int $limit = 5, int $days = 7): array
         return [];
     }
     try {
-        $statement = $pdo->prepare("SELECT a.slug, a.title, a.dek, a.brief, a.hero_image_path,
+        $statement = $pdo->prepare("SELECT a.id, a.slug, a.title, a.dek, a.brief, a.hero_image_path,
                 a.published_at, c.slug AS category, c.name AS category_name,
                 COUNT(e.id) AS views
             FROM articles a
@@ -206,6 +206,7 @@ function most_read_articles(int $limit = 5, int $days = 7): array
         $out = [];
         foreach ($rows as $row) {
             $out[] = [
+                'id' => (int) $row['id'],
                 'slug' => (string) $row['slug'],
                 'title' => (string) $row['title'],
                 'dek' => (string) $row['dek'],
@@ -214,7 +215,7 @@ function most_read_articles(int $limit = 5, int $days = 7): array
                 'category_name' => (string) $row['category_name'],
                 'views' => (int) $row['views'],
                 'hero_image' => function_exists('article_media_url')
-                    ? article_media_url(['hero_image_path' => $row['hero_image_path'], 'category' => $row['category']])
+                    ? article_media_url(['id' => $row['id'], 'hero_image_path' => $row['hero_image_path'], 'category' => $row['category']])
                     : (string) $row['hero_image_path'],
                 'published_at' => $row['published_at'] ? date('Y-m-d', strtotime((string) $row['published_at'])) : '',
                 'published_at_full' => (string) ($row['published_at'] ?? ''), // full timestamp for "N 分钟前" / RSS / JSON-LD

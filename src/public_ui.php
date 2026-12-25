@@ -1,0 +1,248 @@
+<?php
+
+declare(strict_types=1);
+
+/** Building blocks shared by the public pages (never used by the admin). */
+
+function ui_icon(string $name): string
+{
+    $paths = [
+        'save' => '<path d="M6 3h12v18l-6-5-6 5z"/>',
+        'go' => '<path d="M7 17 17 7M8 7h9v9"/>',
+        'down' => '<path d="m6 9 6 6 6-6"/>',
+        'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+        'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+    ];
+    return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+function ui_read_time(string $value): string
+{
+    return preg_match('/\d+/', $value, $m) ? '约 ' . $m[0] . ' 分钟读完' : '';
+}
+
+/** Section title with the double rule. $link = [text, path]. */
+function ui_head(string $title, string $sub = '', array $link = [], string $tag = 'h2'): string
+{
+    return '<div class="head"><div><' . $tag . '>' . e($title) . '</' . $tag . '>' . ($sub !== '' ? '<p>' . e($sub) . '</p>' : '') . '</div>'
+        . ($link ? '<a class="more" href="' . e(url($link[1])) . '">' . e($link[0]) . '</a>' : '') . '</div>';
+}
+
+/** Slugs the signed-in reader has saved. */
+function ui_saved_slugs(): array
+{
+    static $slugs = null;
+    if ($slugs === null) {
+        $reader = function_exists('reader_session') ? reader_session() : null;
+        $slugs = is_array($reader) ? array_fill_keys(array_column(reader_saved_articles((int) $reader['id']), 'slug'), true) : [];
+    }
+    return $slugs;
+}
+
+function ui_save_button(array $article): string
+{
+    $saved = isset(ui_saved_slugs()[$article['slug']]);
+    return '<button class="save" type="button" data-save="' . e($article['slug']) . '" aria-pressed="' . ($saved ? 'true' : 'false')
+        . '" aria-label="收藏：' . e($article['title']) . '">' . ui_icon('save') . '</button>';
+}
+
+/** Three-part scale: the lit part shows 利空, 中性 or 利好. */
+function ui_signal_bar(?int $mood): string
+{
+    return $mood === null ? '' : '<div class="bar s' . $mood . '" aria-hidden="true"><i></i><i></i><i></i></div>';
+}
+
+function ui_picture(string $image, ?int $mood = null, string $caption = '', bool $eager = false): string
+{
+    return '<figure class="pic' . ($mood === null ? '' : ' m' . $mood) . '"><img src="' . e(image_thumb($image)) . '" alt="" width="640" height="360"'
+        . ($eager ? '' : ' loading="lazy"') . ' decoding="async">'
+        . ($caption !== '' || $mood !== null ? '<figcaption><span>' . $caption . '</span><b>' . e(article_mood_label($mood)) . '</b></figcaption>' : '')
+        . '</figure>';
+}
+
+function ui_card(array $article, int $index = 0, bool $withDek = false): string
+{
+    $mood = article_mood((int) ($article['id'] ?? 0));
+    $time = time_ago_html($article['published_at_full'] ?? $article['published_at'] ?? '');
+    return '<article class="card rv" style="--d:' . number_format($index % 3 * 0.08, 2) . 's">'
+        . '<div class="meta"><span>' . e((string) $article['category_name']) . (!empty($article['is_premium']) ? '，会员内容' : '') . '</span>' . ui_save_button($article) . '</div>'
+        . '<h3><a href="' . e(url('article/' . $article['slug'])) . '">' . e($article['title']) . '</a></h3>'
+        . ($withDek && trim((string) ($article['dek'] ?? '')) !== '' ? '<p class="dek">' . e((string) $article['dek']) . '</p>' : '')
+        . ui_signal_bar($mood['mood'])
+        . ui_picture((string) $article['hero_image'], $mood['mood'], $time)
+        . '</article>';
+}
+
+/** Card grid; anything past $show waits behind a "more" button. */
+function ui_grid(array $articles, int $show = 0, bool $withDek = false, string $class = ''): string
+{
+    $html = '<div class="grid ' . e($class) . '">';
+    foreach (array_values($articles) as $i => $article) {
+        if ($show > 0 && $i === $show) {
+            $html .= '</div><div class="grid ' . e($class) . '" data-more hidden>';
+        }
+        $html .= ui_card($article, $i, $withDek);
+    }
+    $html .= '</div>';
+    if ($show > 0 && count($articles) > $show) {
+        $html .= '<p class="center"><button class="btn line" type="button" data-more-button>再看 ' . (count($articles) - $show) . ' 篇' . ui_icon('down') . '</button></p>';
+    }
+    return $html;
+}
+
+function ui_empty(string $title, string $text): string
+{
+    return '<div class="empty"><strong>' . e($title) . '</strong><p>' . e($text) . '</p></div>';
+}
+
+/** Page title block for the simple pages. */
+function ui_page_head(string $title, string $text = ''): string
+{
+    return '<header class="ptop"><h1>' . e($title) . '</h1>' . ($text !== '' ? '<p>' . e($text) . '</p>' : '') . '</header>';
+}
+
+function ui_mood_chip(): string
+{
+    $mood = market_mood();
+    return $mood === null ? '' : '<span class="mood t-' . $mood['tone'] . '"><b>' . $mood['score'] . '</b><span>' . e($mood['label']) . '</span></span>';
+}
+
+/** First sentence, short enough for a bullet. */
+function ui_first_sentence(string $text, int $max = 66): string
+{
+    $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+    if (preg_match('/^.*?[。！？]/u', $text, $m)) {
+        $text = $m[0];
+    }
+    return mb_strlen($text, 'UTF-8') > $max ? rtrim(mb_substr($text, 0, $max - 1, 'UTF-8'), '，、；： ') . '…' : $text;
+}
+
+/** One line per story for today / this week / this month. */
+function home_summary(array $articles): array
+{
+    $today = [];
+    foreach ($articles as $article) {
+        if (!isset($today[$article['category']])) {
+            $today[$article['category']] = $article;
+        }
+        if (count($today) === 3) {
+            break;
+        }
+    }
+    $sets = array_filter([
+        '今天' => array_values($today),
+        '本周' => most_read_articles(3, 7),
+        '本月' => most_read_articles(3, 30),
+    ]);
+    return array_map(static fn (array $rows): array => array_map(static fn (array $a): array => [
+        'slug' => $a['slug'],
+        'text' => ui_first_sentence((string) ($a['brief'] ?: $a['dek'])),
+    ], $rows), $sets);
+}
+
+/** Newest articles per channel (light query: no article bodies). */
+function channel_latest_articles(array $categories, int $per = 3): array
+{
+    $out = [];
+    $pdo = db();
+    if (!$pdo instanceof PDO) {
+        foreach ($categories as $category) {
+            $out[$category['slug']] = array_slice(filter_articles_by_category((string) $category['slug']), 0, $per);
+        }
+        return array_filter($out);
+    }
+    try {
+        $statement = $pdo->prepare("SELECT a.id, a.slug, a.title, a.dek, a.brief, a.published_at, a.hero_image_path, a.is_premium,
+                c.slug AS category, c.name AS category_name
+            FROM articles a INNER JOIN categories c ON c.id = a.category_id
+            WHERE a.status = 'published' AND c.slug = :slug
+            ORDER BY a.published_at DESC, a.id DESC LIMIT " . max(1, $per));
+        foreach ($categories as $category) {
+            $statement->execute(['slug' => $category['slug']]);
+            foreach ($statement->fetchAll() ?: [] as $row) {
+                $row['published_at_full'] = (string) $row['published_at'];
+                $row['hero_image'] = article_media_url($row);
+                $out[$category['slug']][] = $row;
+            }
+        }
+    } catch (Throwable $exception) {
+    }
+    return $out;
+}
+
+/** Give each newsletter the picture of its first article that has one. */
+function newsletter_issues_with_covers(array $issues): array
+{
+    $pdo = db();
+    foreach ($issues as $i => $issue) {
+        $channel = preg_match('/^daily-([a-z-]+)-\d{8}$/', (string) ($issue['slug'] ?? ''), $m) ? $m[1] : 'markets';
+        $cover = ['id' => (int) $issue['id'], 'category' => $channel];
+        if ($pdo instanceof PDO) {
+            try {
+                $statement = $pdo->prepare("SELECT a.id, a.hero_image_path, c.slug AS category
+                    FROM newsletter_issue_articles ia
+                    INNER JOIN articles a ON a.id = ia.article_id
+                    INNER JOIN categories c ON c.id = a.category_id
+                    WHERE ia.issue_id = :id
+                    ORDER BY CASE WHEN a.hero_image_path IS NULL OR a.hero_image_path = '' THEN 1 ELSE 0 END, ia.position LIMIT 1");
+                $statement->execute(['id' => (int) $issue['id']]);
+                $cover = $statement->fetch() ?: $cover;
+            } catch (Throwable $exception) {
+            }
+        }
+        $issues[$i]['cover'] = article_media_url($cover);
+        $issues[$i]['path'] = 'newsletter/' . ($issue['slug'] ?: ('issue-' . $issue['id']));
+        $issues[$i]['time'] = (int) strtotime((string) ($issue['sent_at'] ?: $issue['created_at']));
+    }
+    return $issues;
+}
+
+/** "钱潮·市场早报 · 2026-12-25" without the date, which is shown next to it. */
+function ui_issue_title(array $issue): string
+{
+    return trim((string) preg_replace('/\s*·\s*\d{4}-\d{2}-\d{2}$/u', '', (string) $issue['subject']));
+}
+
+function ui_issue_card(array $issue, int $index = 0): string
+{
+    $subject = ui_issue_title($issue);
+    return '<article class="card news rv" style="--d:' . number_format($index % 4 * 0.07, 2) . 's"><figure class="pic"><img src="' . e(image_thumb($issue['cover']))
+        . '" alt="" width="640" height="360" loading="lazy" decoding="async"><strong>' . e(date('n.j', $issue['time'])) . '</strong></figure>'
+        . '<h3><a href="' . e(url($issue['path'])) . '">' . e($subject) . '</a></h3>'
+        . '<p>' . e(ui_first_sentence((string) ($issue['intro'] ?? ''), 48)) . '</p></article>';
+}
+
+/** Days left until the next US individual tax deadline (15 April). */
+function next_tax_day(): DateTimeImmutable
+{
+    $zone = new DateTimeZone('America/New_York');
+    $now = new DateTimeImmutable('now', $zone);
+    $day = new DateTimeImmutable($now->format('Y') . '-04-15 23:59:59', $zone);
+    return $day < $now ? $day->modify('+1 year') : $day;
+}
+
+/** Moving market strip; app.js refreshes the numbers every minute. */
+function ui_market_strip(): string
+{
+    $market = function_exists('market_snapshot') ? market_snapshot(false) : [];
+    $html = '';
+    foreach (['sp500', 'nasdaq', 'dow', 'hsi', 'gold', 'btc', 'brent', 'vix'] as $key) {
+        $m = is_array($market[$key] ?? null) ? $market[$key] : [];
+        $dir = (int) ($m['dir'] ?? 0);
+        $html .= '<li data-market-item="' . $key . '"><b>' . e((string) ($m['label'] ?? strtoupper($key))) . '</b>'
+            . '<span data-market-price>' . e((string) ($m['price'] ?? '—')) . '</span>'
+            . '<span data-market-change class="' . ($dir > 0 ? 'is-up' : ($dir < 0 ? 'is-down' : '')) . '">'
+            . ($dir !== 0 ? '<span class="ticker-arrow" aria-hidden="true">' . ($dir > 0 ? '▲' : '▼') . '</span>' : '')
+            . e(trim((string) ($m['change'] ?? '') . ' ' . (string) ($m['pct'] ?? ''))) . '</span></li>';
+    }
+    return '<div class="tick" aria-label="市场行情"><ul data-market-strip>' . $html . '</ul></div>';
+}
+
+/** Picture behind text: small for sidebar cards, full size for page headers. */
+function ui_poster_picture(string $path, bool $large = false): string
+{
+    return $large
+        ? '<div class="pic"><img src="' . e(url($path)) . '" alt="" width="1024" height="576" fetchpriority="high"></div>'
+        : '<div class="pic"><img src="' . e(image_thumb(url($path))) . '" alt="" width="640" height="360" loading="lazy" decoding="async"></div>';
+}

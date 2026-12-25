@@ -19,6 +19,11 @@ $currentPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '
 // Cache-busting version strings — update automatically when files change on disk.
 $cssVersion = @filemtime(APP_BASE_PATH . '/public/assets/css/app.css') ?: '1';
 $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
+$isAdminArea = strpos($currentPath, 'admin') === 0;
+$publicVersion = static fn (string $file): string => (string) (@filemtime(APP_BASE_PATH . '/public/assets/' . $file) ?: '1');
+$channels = $categories ?? get_categories();
+$readerNow = !$isAdminArea && function_exists('reader_session') ? reader_session() : null;
+$isActive = static fn (string $path): string => $currentPath === $path || ($path !== '' && strpos($currentPath, $path . '/') === 0) ? ' class="on" aria-current="page"' : '';
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -51,7 +56,7 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
     <meta name="twitter:title" content="<?= e($pageTitle) ?>">
     <meta name="twitter:description" content="<?= e($pageDescription) ?>">
     <meta name="twitter:image" content="<?= e($ogImage) ?>">
-    <meta name="theme-color" content="#dcff00">
+    <meta name="theme-color" content="<?= $isAdminArea ? '#dcff00' : '#f0f0f4' ?>">
     <?php if ($gaMeasurementId !== ''): ?>
         <link rel="dns-prefetch" href="https://www.googletagmanager.com">
         <link rel="preconnect" href="https://www.googletagmanager.com">
@@ -59,7 +64,19 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
     <?php if ($plausibleDomain !== ''): ?>
         <link rel="dns-prefetch" href="https://plausible.io">
     <?php endif; ?>
-    <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=<?= $cssVersion ?>">
+    <?php if ($isAdminArea): ?>
+        <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=<?= $cssVersion ?>">
+    <?php else: // The public site has its own stylesheet; app.css is admin only. ?>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@700;800&display=swap">
+        <link rel="stylesheet" href="<?= e(asset('css/public.css')) ?>?v=<?= e($publicVersion('css/public.css')) ?>">
+        <script>
+            // Cards fade in only while public.js is running; if it never loads, show them anyway.
+            document.documentElement.classList.add('js');
+            setTimeout(function () { if (!window.mtReady) { document.documentElement.classList.remove('js'); } }, 3000);
+        </script>
+    <?php endif; ?>
     <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php // Day 10·6: AdSense loader — PUBLIC pages only, never in the admin console.
     if (strpos($currentPath, 'admin') !== 0 && function_exists('adsense_head_script')): ?>
@@ -78,8 +95,7 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
         </script>
     <?php endif; ?>
 </head>
-<?php $isAdminArea = strpos($currentPath, 'admin') === 0; ?>
-<body class="<?= $isAdminArea ? 'is-admin-area' : '' ?>">
+<body class="<?= $isAdminArea ? 'is-admin-area' : '' ?>"<?= is_array($readerNow) ? ' data-reader="1"' : '' ?>>
     <?php if ($isAdminArea): ?>
         <!-- Admin console bar: no public nav; a clean "view site" guide instead. -->
         <header class="admin-bar">
@@ -98,67 +114,89 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
             </div>
         </header>
     <?php else: ?>
-        <header class="site-header">
-            <a class="brand" href="<?= e(url()) ?>" aria-label="钱潮 Money Tide 首页">
-                <span class="brand-mark">钱潮</span>
-                <span class="brand-name">Money Tide</span>
-            </a>
-            <nav class="top-nav" aria-label="主导航">
-                <?php foreach (array_slice($categories, 0, 10) as $navCategory): ?>
-                    <?php $navPath = 'category/' . $navCategory['slug']; ?>
-                    <a class="<?= $currentPath === $navPath ? 'is-active' : '' ?>" href="<?= e(url($navPath)) ?>"><?= e($navCategory['name']) ?></a>
-                <?php endforeach; ?>
+        <a class="skip" href="#main">跳到正文</a>
+        <header class="top site-header"><div class="wrap">
+            <a class="logo" href="<?= e(url()) ?>" aria-label="钱潮 Money Tide 首页"><img src="<?= e(asset('img/brand-mark.png')) ?>" alt="" width="34" height="34">钱潮 <small>Money Tide</small></a>
+            <nav class="nav" id="nav" aria-label="主导航">
+                <a href="<?= e(url()) ?>"<?= $isActive('') ?>>首页</a>
+                <a href="<?= e(url('latest')) ?>"<?= $isActive('latest') ?>>最新</a>
+                <details class="drop">
+                    <summary>频道<?= ui_icon('down') ?></summary>
+                    <div>
+                        <?php foreach ($channels as $navCategory): ?>
+                            <a href="<?= e(url('category/' . $navCategory['slug'])) ?>"<?= $isActive('category/' . $navCategory['slug']) ?>><?= e($navCategory['name']) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
+                <a href="<?= e(url('newsletter')) ?>"<?= $isActive('newsletter') ?>>早报</a>
+                <a href="<?= e(url('topics')) ?>"<?= $isActive('topics') ?>>话题</a>
+                <a href="<?= e(url('checklist')) ?>?from=nav"<?= $isActive('checklist') ?>>新移民清单</a>
             </nav>
-            <div class="header-actions">
-                <form class="header-search" method="get" action="<?= e(url('search')) ?>" role="search">
-                    <input type="search" name="q" placeholder="搜索" value="<?= e((string) ($_GET['q'] ?? '')) ?>" aria-label="搜索文章">
-                </form>
-                <a class="ghost-link" href="<?= e(url('latest')) ?>">最新</a>
-                <a class="ghost-link" href="<?= e(url('topics')) ?>">话题</a>
-                <a class="ghost-link" href="<?= e(url('newsletter')) ?>">早报</a>
-                <a class="ghost-link header-telegram" href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener" title="加入 Telegram 频道，第一时间收到早报">✈️ Telegram</a>
-                <?php if (function_exists('reader_session') && reader_session() !== null): ?>
-                    <a class="ghost-link" href="<?= e(url('account')) ?>">账号</a>
+            <div class="right">
+                <?= ui_mood_chip() ?>
+                <span class="date" data-now></span>
+                <a class="ic" href="<?= e(url('search')) ?>" data-search aria-label="搜索"><?= ui_icon('search') ?></a>
+                <?php if (is_array($readerNow)): ?>
+                    <a class="ic" href="<?= e(url('account')) ?>" aria-label="我的账号"><?= ui_icon('user') ?></a>
                 <?php else: ?>
-                    <a class="ghost-link" href="<?= e(url('account/login')) ?>">登录</a>
+                    <a class="login" href="<?= e(url('account/login')) ?>">登录</a>
+                    <a class="btn" href="<?= e(url('subscribe')) ?>">免费订阅</a>
                 <?php endif; ?>
-                <a class="button button-small" href="<?= e(url('subscribe')) ?>">免费订阅</a>
+                <button class="ic menu" type="button" aria-label="菜单" aria-controls="nav" aria-expanded="false"><?= ui_icon('menu') ?></button>
             </div>
-        </header>
+        </div></header>
+        <?= strpos($currentPath, 'account') === 0 ? '' : ui_market_strip() ?>
     <?php endif; ?>
 
-    <main>
+    <main<?= $isAdminArea ? '' : ' id="main" class="wrap"' ?>>
         <?= $content ?>
     </main>
 
     <?php if (!$isAdminArea): ?>
-        <footer class="site-footer">
-            <div>
-                <strong class="footer-brand"><img class="brand-logo" src="<?= e(asset('img/brand-mark.png')) ?>" alt="钱潮 Money Tide" width="30" height="30"> 钱潮 Money Tide</strong>
-                <p>面向中文读者的全球财经、科技与商业简报。</p>
-            </div>
-            <nav aria-label="页脚导航">
-                <a href="<?= e(url('about')) ?>">关于</a>
-                <a href="<?= e(url('editorial-standards')) ?>">编辑标准</a>
-                <a href="<?= e(url('disclaimer')) ?>">免责声明</a>
-                <a href="<?= e(url('privacy')) ?>">隐私政策</a>
-                <a href="<?= e(url('contact')) ?>">联系我们</a>
-                <a href="<?= e(url('advertise')) ?>">广告合作</a>
+        <?php if (!in_array(explode('/', $currentPath)[0], ['subscribe', 'checklist', 'account', 'unsubscribe'], true)): ?>
+            <section class="join" id="join"><div class="wrap">
+                <div><h2>每天5分钟，看懂全球市场。</h2><p>免费早报，北京时间每天 <?= e(function_exists('digest_settings') ? (string) digest_settings()['send_time'] : '07:30') ?> 送达。</p></div>
+                <form method="post" action="<?= e(url('api/newsletter/subscribe')) ?>" data-newsletter-form>
+                    <div class="field"><input type="email" name="email" required autocomplete="email" aria-label="邮箱" placeholder="你的邮箱"><button class="btn" type="submit">免费订阅</button></div>
+                    <input type="hidden" name="source" value="footer-band">
+                    <input type="hidden" name="ref" value="" data-referral-input>
+                    <p class="form-message" data-form-message role="status"></p>
+                </form>
+            </div></section>
+        <?php endif; ?>
+        <footer class="site-footer"><div class="wrap">
+            <div><b>钱潮 Money Tide</b><p>面向中文读者的全球财经、科技与商业简报。内容仅供参考，不构成投资建议。</p></div>
+            <nav aria-label="频道"><b>频道</b>
+                <?php foreach ($channels as $navCategory): ?><a href="<?= e(url('category/' . $navCategory['slug'])) ?>"><?= e($navCategory['name']) ?></a><?php endforeach; ?>
+            </nav>
+            <nav aria-label="订阅"><b>订阅</b>
+                <a href="<?= e(url('subscribe')) ?>">免费早报</a>
+                <a href="<?= e(url('newsletter')) ?>">往期早报</a>
                 <a href="<?= e(url('checklist')) ?>">新移民理财清单</a>
-                <a href="<?= e(url('subscribe')) ?>">订阅</a>
-                <a href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener">Telegram</a>
-                <a href="<?= e(url('search')) ?>">搜索</a>
+                <a href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener">Telegram 频道</a>
                 <a href="<?= e(url('feed/all.xml')) ?>">RSS</a>
             </nav>
-        </footer>
+            <nav aria-label="关于"><b>关于</b>
+                <a href="<?= e(url('about')) ?>">关于我们</a>
+                <a href="<?= e(url('editorial-standards')) ?>">编辑标准</a>
+                <a href="<?= e(url('contact')) ?>">联系我们</a>
+                <a href="<?= e(url('advertise')) ?>">广告合作</a>
+                <a href="<?= e(url('privacy')) ?>">隐私政策</a>
+                <a href="<?= e(url('disclaimer')) ?>">免责声明</a>
+            </nav>
+        </div></footer>
+        <dialog class="find" aria-label="搜索">
+            <form method="get" action="<?= e(url('search')) ?>"><input type="search" name="q" placeholder="搜索文章、公司或话题" aria-label="搜索文章" autocomplete="off"></form>
+            <p class="hint">输入公司、话题或关键词</p>
+            <ul></ul>
+        </dialog>
     <?php endif; ?>
-    <?php if (strpos($currentPath, 'admin') !== 0 && $currentPath !== 'subscribe' && strpos($currentPath, 'checklist') !== 0): ?>
+    <?php if (strpos($currentPath, 'admin') !== 0 && $currentPath !== 'subscribe' && strpos($currentPath, 'checklist') !== 0 && strpos($currentPath, 'account') !== 0): ?>
         <aside class="newsletter-slidein" data-newsletter-slidein hidden aria-live="polite">
             <button class="slidein-close" type="button" data-newsletter-slidein-close aria-label="关闭订阅提示">×</button>
-            <p class="eyebrow">钱潮早报</p>
             <h2>每天 5 分钟，看懂全球市场。</h2>
             <form class="slidein-form" method="post" action="<?= e(url('api/newsletter/subscribe')) ?>" data-newsletter-form>
-                <input type="email" name="email" placeholder="你的邮箱" required>
+                <input type="email" name="email" placeholder="你的邮箱" aria-label="邮箱" autocomplete="email" required>
                 <input type="hidden" name="source" value="slidein">
                 <input type="hidden" name="ref" value="" data-referral-input>
                 <div class="slidein-topics">
@@ -168,7 +206,7 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
                 </div>
                 <button class="button button-small" type="submit">订阅</button>
             </form>
-            <a class="slidein-telegram" href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener">✈️ 或在 Telegram 第一时间收到 →</a>
+            <a class="slidein-telegram" href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener">也可以在 Telegram 上收到</a>
         </aside>
     <?php endif; ?>
     <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部">↑</button>
@@ -179,5 +217,8 @@ $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
         <?= monetize_interstitial_html() ?>
     <?php endif; ?>
     <script src="<?= e(asset('js/app.js')) ?>?v=<?= $jsVersion ?>"></script>
+    <?php if (!$isAdminArea): ?>
+        <script src="<?= e(asset('js/public.js')) ?>?v=<?= e($publicVersion('js/public.js')) ?>"></script>
+    <?php endif; ?>
 </body>
 </html>

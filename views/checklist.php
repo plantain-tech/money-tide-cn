@@ -16,6 +16,7 @@ foreach ($sections as $section) {
 }
 ?>
 <section class="nc-hero">
+    <?= ui_poster_picture('assets/img/art/newcomer-1.webp', true) ?>
     <div class="nc-hero-copy">
         <h1>刚到美国，<br>钱的事从哪开始？</h1>
         <p>《新移民理财清单》把 <?= $total ?> 件事按时间排好，从开户、信用到报税和跨境汇款。每件都附官方来源。</p>

@@ -224,7 +224,7 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
             <div>
                 <p class="eyebrow">媒体 / SEO</p>
                 <h2>文章头图与分享卡片</h2>
-                <p>填写外部图片 URL 或站内路径（如 <code>/assets/img/og-money-tide.svg</code>）。留空时系统按栏目自动选用默认图。</p>
+                <p>填写外部图片 URL 或站内路径（如 <code>/assets/img/og-money-tide.svg</code>）。留空时系统会自动生成插图，生成前显示栏目插图。</p>
             </div>
             <div class="media-quality-checklist">
                 <p class="media-quality-title">📐 头图规格建议</p>
@@ -253,6 +253,22 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
                 <input type="text" name="hero_image_alt" value="<?= e((string) ($form['hero_image_alt'] ?? '')) ?>" placeholder="简短描述图片内容，不超过 125 字符">
                 <small>影响搜索引擎抓取和屏幕阅读器用户体验</small>
             </label>
+            <?php if ($mode === 'edit' && $articleId > 0): ?>
+                <?php $signal = article_mood($articleId); ?>
+                <label>
+                    利好 / 利空标记
+                    <select name="market_signal">
+                        <?php foreach (['' => '不标记', 'good' => '利好', 'neutral' => '中性', 'bad' => '利空'] as $value => $label): ?>
+                            <option value="<?= e($value) ?>" <?= $signal['mood'] === article_mood_value($value) ? 'selected' : '' ?>><?= e($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small>由 AI 判断，发现不对可以在这里改。</small>
+                </label>
+                <label>
+                    标记理由
+                    <input type="text" name="signal_reason" maxlength="120" value="<?= e($signal['reason']) ?>">
+                </label>
+            <?php endif; ?>
             <label>
                 SEO 标题
                 <input type="text" name="seo_title" value="<?= e((string) ($form['seo_title'] ?? '')) ?>" placeholder="留空则使用文章标题">

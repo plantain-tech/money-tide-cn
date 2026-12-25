@@ -139,6 +139,13 @@ function publish_one_approved_draft(int $draftId): array
     if (function_exists('record_event')) {
         record_event('draft_published', ['slug' => (string) $draft['section_slug'], 'source' => 'article:' . $articleId]);
     }
+    // Picture + 利好/利空 mark. Drawn before the channel posts so their link
+    // previews already show it; best-effort — it must never fail the publish.
+    try {
+        save_article_media_note($articleId, $payload, $bodyText);
+        draw_article_image_on_publish($articleId, $payload);
+    } catch (Throwable $exception) {
+    }
     // Day 10·2: auto-post the new article to enabled channels (Telegram).
     // Best-effort — a channel failure must never fail the publish.
     if (function_exists('dispatch_article_to_channels')) {

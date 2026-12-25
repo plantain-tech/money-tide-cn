@@ -1,14 +1,13 @@
 <?php
 $pageTitle = '联系我们 Contact - 钱潮 Money Tide';
 ?>
-<section class="page-hero compact">
-    <p class="eyebrow">Contact</p>
+<header class="ptop page-hero">
     <h1>联系我们</h1>
     <p>关于内容、合作、广告、更正或隐私的任何问题，欢迎随时联系钱潮 Money Tide 团队。请使用下方的表单留言，我们会通过你填写的邮箱尽快回复。</p>
-</section>
+</header>
 
 <section class="newsletter-block">
-    <h2>📨 联系方式</h2>
+    <h2>联系方式</h2>
     <p>请直接使用下方表单给我们留言——这是联系我们最快、最可靠的方式。我们会通过你填写的邮箱回复你。</p>
     <ul class="qa-list">
         <li><strong>内容与更正。</strong><small>发现事实错误或需要更正？请附上文章链接与说明。</small></li>
@@ -18,11 +17,11 @@ $pageTitle = '联系我们 Contact - 钱潮 Money Tide';
 </section>
 
 <section class="newsletter-block">
-    <h2>✍️ 给我们留言</h2>
+    <h2>给我们留言</h2>
     <?php $cr = $contactResult ?? null; ?>
     <?php if (is_array($cr)): ?>
-        <div class="status-banner <?= !empty($cr['ok']) ? 'is-ready' : 'is-warning' ?> ap-flash">
-            <strong><?= !empty($cr['ok']) ? '✅ 已发送' : '⚠️ 未发送' ?></strong>
+        <div class="status-banner <?= !empty($cr['ok']) ? 'is-ready' : 'is-warning' ?>">
+            <strong><?= !empty($cr['ok']) ? '已发送' : '未发送' ?></strong>
             <span><?= e((string) ($cr['message'] ?? '')) ?></span>
         </div>
     <?php endif; ?>
@@ -42,7 +41,7 @@ $pageTitle = '联系我们 Contact - 钱潮 Money Tide';
 </section>
 
 <section class="newsletter-block">
-    <h2>🔗 关于本站</h2>
+    <h2>关于本站</h2>
     <p>钱潮 Money Tide 是面向中文读者的全球财经、科技与商业简报。更多请见
         <a href="<?= e(url('about')) ?>">关于</a> ·
         <a href="<?= e(url('editorial-standards')) ?>">编辑标准</a> ·
