@@ -31,7 +31,7 @@ function ensure_pipeline_schema(): void
     try {
         $pdo->exec("CREATE TABLE IF NOT EXISTS pipeline_settings (
             setting_key VARCHAR(60) PRIMARY KEY,
-            setting_value VARCHAR(255) NOT NULL,
+            setting_value TEXT NOT NULL,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     } catch (Throwable $exception) {
@@ -131,6 +131,13 @@ function set_pipeline_setting(string $key, string $value): bool
         return false;
     }
     try {
+        // Older installs created this column as VARCHAR(255): too short for the market prices.
+        if (mb_strlen($value, 'UTF-8') > 255) {
+            $column = $pdo->query("SHOW COLUMNS FROM pipeline_settings LIKE 'setting_value'")->fetch();
+            if (stripos((string) ($column['Type'] ?? ''), 'varchar') === 0) {
+                $pdo->exec('ALTER TABLE pipeline_settings MODIFY setting_value TEXT NOT NULL');
+            }
+        }
         $pdo->prepare('INSERT INTO pipeline_settings (setting_key, setting_value) VALUES (:k, :v)
             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)')
             ->execute(['k' => $key, 'v' => $value]);
