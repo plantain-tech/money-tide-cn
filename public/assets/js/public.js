@@ -104,12 +104,17 @@ document.addEventListener('click', (e) => {
         const more = el.closest('p').previousElementSibling;
         more.hidden = false;
         $$('.rv', more).forEach(show);
-        $('a', more)?.focus({ preventScroll: true });
+        const first = $('a', more);
+        if (first) first.focus({ preventScroll: true });
         el.closest('p').remove();
     }
     if (find && hit('[data-search]')) { e.preventDefault(); find.showModal(); $('input', find).focus(); }
     if (find && e.target === find) find.close();
-    if (menu && hit('.menu')) menu.setAttribute('aria-expanded', nav.classList.toggle('open'));
+    if (menu && hit('.menu')) {
+        const open = nav.classList.toggle('open');
+        menu.setAttribute('aria-expanded', open);
+        document.documentElement.classList.toggle('menu-open', open);
+    }
     $$('.drop[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
 });
 
@@ -120,13 +125,14 @@ if (find) {
     input.addEventListener('input', () => {
         clearTimeout(wait);
         const q = input.value.trim(), run = ++latest;
-        if (!q) { list.replaceChildren(); hint.textContent = '输入公司、话题或关键词'; return; }
+        if (!q) { list.textContent = ''; hint.textContent = '输入公司、话题或关键词'; return; }
         wait = setTimeout(async () => {
             try {
                 const response = await fetch('/api/search?q=' + encodeURIComponent(q));
                 const rows = (await response.json()).items || [];
                 if (run !== latest) return;
-                list.replaceChildren(...rows.map((row) => {
+                list.textContent = '';
+                list.append(...rows.map((row) => {
                     const li = document.createElement('li'), a = document.createElement('a'), img = document.createElement('img'), t = document.createElement('span');
                     a.href = row.url; img.src = row.image; img.alt = ''; t.textContent = row.title;
                     a.append(img, t); li.append(a); return li;

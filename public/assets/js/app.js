@@ -1422,3 +1422,32 @@ document.querySelectorAll('[data-autopilot-toggle]').forEach(function(btn) {
     place();
     window.addEventListener('resize', place);
 })();
+
+// Admin tables: size the columns to fit their content, and give each value its column
+// name, which shows when rows turn into cards on phones and tablets.
+document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area .digest-log thead tr').forEach(function (head) {
+    var names = Array.prototype.map.call(head.children, function (cell) { return cell.textContent.trim(); });
+    var isTable = head.tagName === 'TR', wide = {}, tagged = {};
+    var rows = Array.prototype.filter.call(isTable ? head.closest('table').querySelectorAll('tbody tr') : head.parentElement.children, function (row) {
+        return row !== head && row.children.length === names.length;
+    });
+    rows.forEach(function (row) {
+        Array.prototype.slice.call(row.children).forEach(function (cell, i) {
+            if (cell.textContent.trim().length > 26 && names[i] !== '操作') { cell.classList.add('is-wide'); wide[i] = true; }
+            if (cell.querySelector('mark') && cell.textContent.trim().length > 9) tagged[i] = true;
+            if (i === 0 || names[i] === '操作' || !names[i]) return;
+            if (/^(MARK|A|BUTTON|CODE)$/.test(cell.tagName)) {
+                var box = document.createElement('div');
+                row.replaceChild(box, cell);
+                box.appendChild(cell);
+                cell = box;
+            }
+            cell.setAttribute('data-col', names[i]);
+        });
+    });
+    if (!isTable && rows.length) {
+        head.parentElement.style.setProperty('--cols', names.map(function (name, i) {
+            return i === 0 ? 'minmax(0, 2.4fr)' : (wide[i] ? 'minmax(0, 2fr)' : (name === '操作' || tagged[i] ? '140px' : 'minmax(100px, 0.8fr)'));
+        }).join(' '));
+    }
+});

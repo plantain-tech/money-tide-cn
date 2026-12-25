@@ -571,11 +571,11 @@ HTML;
 
     return <<<HTML
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>{$subjectHtml}</title></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{$subjectHtml}</title></head>
 <body style="margin:0;padding:0;background:#f6f4ee;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;">
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f6f4ee;padding:24px 0;">
 <tr><td align="center">
-<table cellpadding="0" cellspacing="0" border="0" width="600" style="background:#ffffff;border:2px solid #0a0a0a;">
+<table cellpadding="0" cellspacing="0" border="0" width="600" style="width:100%;max-width:600px;background:#ffffff;border:2px solid #0a0a0a;box-sizing:border-box;">
 <tr><td style="padding:24px 28px;border-bottom:2px solid #0a0a0a;">
 <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#666;">钱潮早报 · Money Tide</p>
 <h1 style="margin:6px 0 0;font-size:24px;line-height:1.3;">{$subjectHtml}</h1>

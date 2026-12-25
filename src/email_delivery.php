@@ -127,7 +127,7 @@ function send_email_delivery_test(string $toEmail): array
     $unsubscribeHtml = $unsubscribeUrl !== ''
         ? '<p><a href="' . htmlspecialchars($unsubscribeUrl, ENT_QUOTES, 'UTF-8') . '" style="color:#0a0a0a;">测试退订链接</a></p>'
         : '';
-    $html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' . $subject . '</title></head>'
+    $html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $subject . '</title></head>'
         . '<body style="margin:0;padding:24px;background:#f6f4ee;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif;color:#0a0a0a;">'
         . '<div style="max-width:600px;margin:0 auto;background:#fff;border:2px solid #0a0a0a;padding:24px;">'
         . '<p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#666;">钱潮 Money Tide</p>'

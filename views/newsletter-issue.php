@@ -13,7 +13,7 @@ $ogImage = !empty($first['hero_image_path']) ? article_media_url($first) : defau
 <header class="issue-hero">
     <figure class="pic"><img src="<?= e($cover) ?>" alt="" width="1024" height="576" fetchpriority="high"></figure>
     <div>
-        <h1><?= e((string) $issue['subject']) ?></h1>
+        <h1><?= preg_replace('/\d{4}-\d{2}-\d{2}/', '<span class="nowrap">$0</span>', e((string) $issue['subject'])) ?></h1>
         <?php if (!empty($issue['intro'])): ?><p><?= nl2br(e(ui_issue_text($issue['intro']))) ?></p><?php endif; ?>
     </div>
 </header>

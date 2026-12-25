@@ -17,7 +17,7 @@
         <ul class="schedule-checklist">
             <?php foreach (($qaChecks ?? []) as $item): ?>
                 <li class="<?= !empty($item['ok']) ? 'is-pass' : 'is-warning' ?>">
-                    <strong><?= !empty($item['ok']) ? 'OK' : 'Check' ?></strong>
+                    <strong><?= !empty($item['ok']) ? 'OK' : '待办' ?></strong>
                     <span><?= e((string) $item['label']) ?></span>
                     <small><?= e((string) $item['tip']) ?></small>
                 </li>

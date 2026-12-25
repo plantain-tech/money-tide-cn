@@ -64,12 +64,15 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
     <?php if ($plausibleDomain !== ''): ?>
         <link rel="dns-prefetch" href="https://plausible.io">
     <?php endif; ?>
+    <script>if (/\b(smart-?tv|googletv|appletv|hbbtv|web0s|webos|bravia|aft[a-z]+|crkey|viera|roku)\b|tizen.*tv|android tv/i.test(navigator.userAgent)) { document.documentElement.classList.add('tv'); }</script>
     <?php if ($isAdminArea): ?>
         <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=<?= $cssVersion ?>">
     <?php else: // The public site has its own stylesheet; app.css is admin only. ?>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@700;800&display=swap">
+        <?php /* Fonts load in the background: a slow or blocked font server must never hold up the page. */ ?>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@700;800&display=swap" media="print" onload="this.media='all'">
+        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@700;800&display=swap"></noscript>
         <link rel="stylesheet" href="<?= e(asset('css/public.css')) ?>?v=<?= e($publicVersion('css/public.css')) ?>">
         <script>
             // Cards fade in only while public.js is running; if it never loads, show them anyway.
@@ -110,7 +113,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                     <span class="admin-bar-view-text">查看网站</span>
                     <span class="admin-bar-view-arrow" aria-hidden="true">↗</span>
                 </a>
-                <a class="admin-bar-logout ghost-link" href="<?= e(url('admin/logout')) ?>">退出</a>
+                <?php if (current_user()): ?><a class="admin-bar-logout ghost-link" href="<?= e(url('admin/logout')) ?>">退出</a><?php endif; ?>
             </div>
         </header>
     <?php else: ?>

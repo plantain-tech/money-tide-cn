@@ -14,7 +14,7 @@ $listGroups = [
     <div class="admin-topbar">
         <div>
             <p class="eyebrow">研究简报 #<?= e((string) $brief['id']) ?> · <?= e((string) ($botSections[$brief['section_slug']]['name'] ?? $brief['section_slug'])) ?></p>
-            <h1><?= e((string) ($payload['recommended_title'] ?: $brief['topic_angle'])) ?></h1>
+            <h1><?= e((string) (($payload['recommended_title'] ?? '') ?: $brief['topic_angle'])) ?></h1>
             <?php if (!empty($payload['recommended_dek'])): ?>
                 <p><?= e((string) $payload['recommended_dek']) ?></p>
             <?php endif; ?>
