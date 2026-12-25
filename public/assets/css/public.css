@@ -28,8 +28,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .menu{display:none}
 
 /* market strip */
-.tick{border-bottom:1px solid var(--line);overflow:hidden}.tick:not(:has(.run)){overflow-x:auto}.tick ul{display:flex;width:max-content}.tick ul.run{animation:slide 48s linear infinite}.tick:hover ul{animation-play-state:paused}
-.tick li{display:flex;gap:8px;padding:9px 22px;font-size:13px;border-right:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}.tick b{font-weight:600}
+.tick{border-bottom:1px solid var(--line);overflow:hidden}.tick:not(:has(.run)){overflow-x:auto}.tick ul{display:flex;width:max-content}.tick ul.run{animation:slide 48s linear infinite}.tick:hover ul,.tick:focus-within ul{animation-play-state:paused}
+.tick li{font-size:13px;border-right:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}.tick b{font-weight:600}
 .u{color:var(--up)}.d{color:var(--down)}
 @keyframes slide{to{transform:translateX(-50%)}}
 
@@ -162,7 +162,7 @@ dialog li a{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:cen
 .drop{position:relative}.drop summary{list-style:none;cursor:pointer;padding:8px 11px;display:flex;align-items:center;gap:4px}.drop summary::-webkit-details-marker{display:none}.drop summary svg{width:16px;height:16px;transition:transform .3s var(--ease)}.drop[open] summary svg{transform:rotate(180deg)}
 .drop div{position:absolute;top:44px;left:0;display:grid;grid-template-columns:1fr 1fr;width:260px;background:var(--white);padding:10px;box-shadow:0 24px 50px -24px rgb(8 7 15/.55);animation:in .25s var(--ease)}.drop div a{padding:10px 12px}.drop div a:hover{background:var(--bg)}.drop div a::after{display:none}
 .tick .is-up{color:var(--up)}.tick .is-down{color:var(--down)}.tick .ticker-arrow{margin-right:3px}.market-flash{animation:flash .9s}@keyframes flash{0%{background:var(--upbg)}}
-.tick a{display:contents}
+.tick a{display:flex;align-items:center;gap:8px;padding:9px 22px;transition:background .15s}.tick a:hover{background:var(--ink);color:#fff}.tick a:hover .is-up{color:#7fe3a5}.tick a:hover .is-down{color:#ff9d8a}.tick a:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}.tick i{font-style:normal;font-size:11px;line-height:1;padding:3px 5px;border:1px solid currentColor;opacity:.65}.tick i[hidden]{display:none}
 .empty{background:var(--card);padding:28px}.empty strong{font-size:18px}.empty p{color:var(--mute);margin-top:6px}
 .toast{position:fixed;left:50%;bottom:26px;z-index:60;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 18px;font-size:15px;font-weight:600;display:flex;gap:14px;transition:.35s var(--ease);max-width:calc(100vw - 32px)}.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.toast a{border-bottom:1px solid}
 .skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--ink);color:#fff;padding:10px 16px}

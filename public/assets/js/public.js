@@ -30,10 +30,10 @@ window.mtReady = true; // see the script in layout.php's <head>
 const strip = $('[data-market-strip]');
 if (strip && !calm) {
     const originals = [...strip.children];
-    const copies = originals.map((li) => { const c = li.cloneNode(true); c.removeAttribute('data-market-item'); c.setAttribute('aria-hidden', 'true'); return c; });
+    const copies = originals.map((li) => { const c = li.cloneNode(true); c.removeAttribute('data-market-item'); c.setAttribute('aria-hidden', 'true'); $('a', c).tabIndex = -1; return c; });
     strip.append(...copies);
-    originals.forEach((li, i) => new MutationObserver(() => { copies[i].innerHTML = li.innerHTML; })
-        .observe(li, { childList: true, subtree: true, characterData: true }));
+    originals.forEach((li, i) => new MutationObserver(() => { copies[i].innerHTML = li.innerHTML; $('a', copies[i]).tabIndex = -1; })
+        .observe(li, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'title'] }));
     strip.classList.add('run');
 }
 

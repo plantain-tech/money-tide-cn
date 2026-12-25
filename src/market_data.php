@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /**
  * Live market ticker for the homepage (Yahoo-Finance style): price + absolute
- * change + percent + intraday sparkline. Source: Yahoo Finance public chart
- * endpoint (free, no key). Cached ~60s in pipeline_settings so page loads never
+ * change + percent since the previous trading day, whether the market is closed,
+ * and a link to the live page. Source: Yahoo Finance public chart endpoint (free, no key). Cached ~60s in pipeline_settings so page loads never
  * block on the API, with graceful fallback so the strip never breaks the page.
  *
  *   market_snapshot(false) → cache-only (page render; never fetches)
@@ -31,7 +31,7 @@ function market_snapshot_fallback(): array
 {
     $out = [];
     foreach (market_symbols() as $s) {
-        $out[$s['key']] = ['label' => $s['label'], 'price' => '—', 'change' => '', 'pct' => '', 'dir' => 0, 'spark' => []];
+        $out[$s['key']] = ['label' => $s['label'], 'price' => '—', 'change' => '', 'pct' => '', 'dir' => 0, 'closed' => false, 'asof' => ''];
     }
     return $out;
 }
@@ -64,113 +64,140 @@ function market_snapshot(bool $allowFetch = false): array
     return $data;
 }
 
+/** Live detail page for a price. */
+function market_page_url(string $key): string
+{
+    foreach (market_symbols() as $s) {
+        if ($s['key'] === $key) {
+            return 'https://finance.yahoo.com/quote/' . rawurlencode($s['symbol']) . '/';
+        }
+    }
+    return 'https://finance.yahoo.com/markets/';
+}
+
 function market_fetch_yahoo(): array
 {
     if (!function_exists('curl_init')) {
         return [];
     }
     $out = [];
+    $charts = market_charts(array_column(market_symbols(), 'symbol'));
     foreach (market_symbols() as $s) {
-        $q = market_fetch_one($s['symbol']);
-        if ($q === null) {
+        if (!isset($charts[$s['symbol']])) {
             continue;
         }
-        [$price, $prev, $spark] = $q;
-        $change = $price - $prev;
-        $pct = $prev > 0 ? ($change / $prev * 100) : 0.0;
-        $dir = $pct > 0.01 ? 1 : ($pct < -0.01 ? -1 : 0);
+        $q = market_quote($s['symbol'], $charts[$s['symbol']]);
+        $change = $q['prev'] === null ? null : $q['price'] - $q['prev'];
+        $pct = $change === null ? 0.0 : $change / $q['prev'] * 100;
         $dec = (int) $s['dec'];
         $out[$s['key']] = [
             'label' => $s['label'],
-            'price' => number_format($price, $dec),
-            'change' => ($change >= 0 ? '+' : '') . number_format($change, $dec),
-            'pct' => ($pct >= 0 ? '+' : '') . number_format($pct, 2) . '%',
-            'dir' => $dir,
-            'spark' => $spark,
+            'price' => number_format($q['price'], $dec),
+            'change' => $change === null ? '' : ($change >= 0 ? '+' : '') . number_format($change, $dec),
+            'pct' => $change === null ? '' : ($pct >= 0 ? '+' : '') . number_format($pct, 2) . '%',
+            'dir' => $pct > 0.01 ? 1 : ($pct < -0.01 ? -1 : 0),
+            'closed' => market_is_closed($s['symbol'], $q, time()),
+            'asof' => beijing_time($q['time'], 'n月j日 H:i'),
         ];
     }
     return $out;
 }
 
-function market_fetch_one(string $symbol): ?array
+/** Ten days of daily closes plus the latest trade per symbol, loaded at the same time; failed ones are left out. */
+function market_charts(array $symbols): array
 {
-    $url = 'https://query1.finance.yahoo.com/v8/finance/chart/' . rawurlencode($symbol) . '?interval=5m&range=1d';
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 4,
-        CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; MoneyTideBot/1.0)',
-        CURLOPT_HTTPHEADER => ['Accept: application/json'],
-    ]);
-    $body = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
-    if ($body === false || $code >= 400) {
-        return null;
+    $multi = curl_multi_init();
+    $handles = [];
+    foreach ($symbols as $symbol) {
+        $ch = curl_init('https://query1.finance.yahoo.com/v8/finance/chart/' . rawurlencode($symbol) . '?interval=1d&range=10d');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 6,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; MoneyTideBot/1.0)',
+            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        ]);
+        curl_multi_add_handle($multi, $ch);
+        $handles[$symbol] = $ch;
     }
-    $j = json_decode((string) $body, true);
-    $res = $j['chart']['result'][0] ?? null;
-    if (!is_array($res)) {
-        return null;
+    do {
+        $status = curl_multi_exec($multi, $running);
+        if ($running && curl_multi_select($multi, 1.0) === -1) {
+            usleep(20000);
+        }
+    } while ($running && $status === CURLM_OK);
+    $charts = [];
+    foreach ($handles as $symbol => $ch) {
+        $chart = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200
+            ? (json_decode((string) curl_multi_getcontent($ch), true)['chart']['result'][0] ?? null) : null;
+        if (is_array($chart) && (float) ($chart['meta']['regularMarketPrice'] ?? 0) > 0) {
+            $charts[$symbol] = $chart;
+        }
+        curl_multi_remove_handle($multi, $ch);
+        curl_close($ch);
     }
-    $meta = $res['meta'] ?? [];
-    $price = (float) ($meta['regularMarketPrice'] ?? 0);
-    $prev = (float) ($meta['chartPreviousClose'] ?? ($meta['previousClose'] ?? 0));
-    if ($price <= 0) {
-        return null;
-    }
-    if ($prev <= 0) {
-        $prev = $price;
-    }
-    $closes = $res['indicators']['quote'][0]['close'] ?? [];
-    $pts = [];
-    foreach ((array) $closes as $v) {
-        if ($v !== null && is_numeric($v)) {
-            $pts[] = (float) $v;
+    curl_multi_close($multi);
+    return $charts;
+}
+
+/**
+ * @return array{price:float,prev:?float,time:int,opens:int,closes:int}
+ * prev is the close of the last trading day before the latest trade. Yahoo's own
+ * "previous close" equals the current price once a market has shut, which showed +0.00%.
+ */
+function market_quote(string $symbol, array $chart): array
+{
+    $prev = market_previous_close($chart, str_ends_with($symbol, '=F'));
+    if ($prev === null && $symbol === 'BZ=F') {
+        // Around a contract change Yahoo's price and its history are different months: find the month that has this price.
+        $contracts = array_map(static function (int $ahead): string {
+            $month = strtotime('first day of +' . $ahead . ' months');
+            return 'BZ' . 'FGHJKMNQUVXZ'[(int) date('n', $month) - 1] . date('y', $month) . '.NYM';
+        }, [2, 3]);
+        foreach (market_charts($contracts) as $contract) {
+            if (abs($contract['meta']['regularMarketPrice'] - $chart['meta']['regularMarketPrice']) < 0.1) {
+                $prev = market_previous_close($contract, true);
+                break;
+            }
         }
     }
-    $spark = market_downsample($pts, 32);
-    return [$price, $prev, $spark];
+    $session = $chart['meta']['currentTradingPeriod']['regular'] ?? [];
+    return [
+        'price' => (float) $chart['meta']['regularMarketPrice'],
+        'prev' => $prev,
+        'time' => (int) ($chart['meta']['regularMarketTime'] ?? 0),
+        'opens' => (int) ($session['start'] ?? 0),
+        'closes' => (int) ($session['end'] ?? 0),
+    ];
 }
 
-/** Evenly sample an intraday series down to ~$n points for a compact sparkline. */
-function market_downsample(array $pts, int $n): array
+/** Null when unknown; for futures also when the history belongs to another contract month. */
+function market_previous_close(array $chart, bool $isFuture = false): ?float
 {
-    $c = count($pts);
-    if ($c === 0) {
-        return [];
+    $offset = (int) ($chart['meta']['gmtoffset'] ?? 0);
+    $price = (float) $chart['meta']['regularMarketPrice'];
+    $day = gmdate('Y-m-d', (int) ($chart['meta']['regularMarketTime'] ?? 0) + $offset);
+    $prev = null;
+    foreach ((array) ($chart['timestamp'] ?? []) as $i => $time) {
+        $close = $chart['indicators']['quote'][0]['close'][$i] ?? null;
+        if (!is_numeric($close) || $close <= 0) {
+            continue;
+        }
+        $barDay = gmdate('Y-m-d', (int) $time + $offset);
+        if ($barDay < $day) {
+            $prev = (float) $close;
+        } elseif ($isFuture && $barDay === $day && abs($close - $price) > $price * 0.003) {
+            return null;
+        }
     }
-    if ($c <= $n) {
-        return array_map(static fn ($v) => round((float) $v, 4), $pts);
-    }
-    $out = [];
-    for ($i = 0; $i < $n; $i++) {
-        $idx = (int) floor($i * ($c - 1) / ($n - 1));
-        $out[] = round((float) $pts[$idx], 4);
-    }
-    return $out;
+    return $prev;
 }
 
-/** Build the inner <polyline> for a sparkline SVG (viewBox 0 0 $w $h). */
-function market_spark_svg(array $spark, int $dir): string
+/** Stock indexes keep fixed hours; anything else is closed once it has not traded for 30 minutes. */
+function market_is_closed(string $symbol, array $quote, int $now): bool
 {
-    if (count($spark) < 2) {
-        return '';
+    if (in_array($symbol, ['^GSPC', '^IXIC', '^DJI', '^HSI'], true) && $quote['closes'] > 0 && ($now < $quote['opens'] || $now >= $quote['closes'])) {
+        return true;
     }
-    $w = 64;
-    $h = 22;
-    $pad = 2;
-    $min = min($spark);
-    $max = max($spark);
-    $range = ($max - $min) ?: 1;
-    $n = count($spark);
-    $pts = [];
-    foreach ($spark as $i => $v) {
-        $x = $pad + $i * ($w - 2 * $pad) / ($n - 1);
-        $y = $h - $pad - (($v - $min) / $range) * ($h - 2 * $pad);
-        $pts[] = round($x, 1) . ',' . round($y, 1);
-    }
-    $color = $dir > 0 ? '#3fb950' : ($dir < 0 ? '#ff5c5c' : '#9aa0a6');
-    return '<polyline fill="none" stroke="' . $color . '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="' . implode(' ', $pts) . '"/>';
+    return $quote['time'] > 0 && $now - $quote['time'] > 1800;
 }

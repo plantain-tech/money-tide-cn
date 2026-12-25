@@ -240,6 +240,11 @@ function next_tax_day(): DateTimeImmutable
 }
 
 /** Moving market strip; app.js refreshes the numbers every minute. */
+function market_title(string $asOf): string
+{
+    return ($asOf !== '' ? '数据截至北京时间 ' . $asOf . '，' : '') . '点击查看实时行情（Yahoo Finance）';
+}
+
 function ui_market_strip(): string
 {
     $market = function_exists('market_snapshot') ? market_snapshot(false) : [];
@@ -247,11 +252,13 @@ function ui_market_strip(): string
     foreach (['sp500', 'nasdaq', 'dow', 'hsi', 'gold', 'btc', 'brent', 'vix'] as $key) {
         $m = is_array($market[$key] ?? null) ? $market[$key] : [];
         $dir = (int) ($m['dir'] ?? 0);
-        $html .= '<li data-market-item="' . $key . '"><b>' . e((string) ($m['label'] ?? strtoupper($key))) . '</b>'
+        $html .= '<li data-market-item="' . $key . '"><a href="' . e(market_page_url($key)) . '" target="_blank" rel="noopener" title="' . e(market_title((string) ($m['asof'] ?? ''))) . '">'
+            . '<b>' . e((string) ($m['label'] ?? strtoupper($key))) . '</b>'
             . '<span data-market-price>' . e((string) ($m['price'] ?? '—')) . '</span>'
             . '<span data-market-change class="' . ($dir > 0 ? 'is-up' : ($dir < 0 ? 'is-down' : '')) . '">'
             . ($dir !== 0 ? '<span class="ticker-arrow" aria-hidden="true">' . ($dir > 0 ? '▲' : '▼') . '</span>' : '')
-            . e(trim((string) ($m['change'] ?? '') . ' ' . (string) ($m['pct'] ?? ''))) . '</span></li>';
+            . e(trim((string) ($m['change'] ?? '') . ' ' . (string) ($m['pct'] ?? ''))) . '</span>'
+            . '<i data-market-closed' . (empty($m['closed']) ? ' hidden' : '') . '>休市</i></a></li>';
     }
     return '<div class="tick" aria-label="市场行情"><ul data-market-strip>' . $html . '</ul></div>';
 }
