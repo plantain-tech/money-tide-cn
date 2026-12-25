@@ -198,6 +198,12 @@ function newsletter_issues_with_covers(array $issues): array
     return $issues;
 }
 
+/** Issue intro/outro as readers see it: older issues were saved with an "AI" label. */
+function ui_issue_text(?string $text): string
+{
+    return str_replace(['栏目的 AI 精选', '由 AI 协助整理，'], ['栏目精选', ''], (string) $text);
+}
+
 /** "钱潮·市场早报 · 2026-12-25" without the date, which is shown next to it. */
 function ui_issue_title(array $issue): string
 {
@@ -210,7 +216,7 @@ function ui_issue_card(array $issue, int $index = 0): string
     return '<article class="card news rv" style="--d:' . number_format($index % 4 * 0.07, 2) . 's"><figure class="pic"><img src="' . e(image_thumb($issue['cover']))
         . '" alt="" width="640" height="360" loading="lazy" decoding="async"><strong>' . e(date('n.j', $issue['time'])) . '</strong></figure>'
         . '<h3><a href="' . e(url($issue['path'])) . '">' . e($subject) . '</a></h3>'
-        . '<p>' . e(ui_first_sentence((string) ($issue['intro'] ?? ''), 48)) . '</p></article>';
+        . '<p>' . e(ui_first_sentence(ui_issue_text($issue['intro'] ?? ''), 48)) . '</p></article>';
 }
 
 /** Days left until the next US individual tax deadline (15 April). */

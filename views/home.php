@@ -139,7 +139,7 @@ $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
     <?php endif; ?>
     <?php if ($summaries): ?>
         <div class="ai rv">
-            <h2><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M12 5l1.7 5.3L19 12l-5.3 1.7L12 19l-1.7-5.3L5 12l5.3-1.7z" fill="#fff"/></svg>AI 摘要</h2>
+            <h2><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M12 5l1.7 5.3L19 12l-5.3 1.7L12 19l-1.7-5.3L5 12l5.3-1.7z" fill="#fff"/></svg>摘要</h2>
             <div class="in">
                 <div class="chips" role="tablist" aria-label="时间范围" data-tabs="summary">
                     <?php foreach (array_keys($summaries) as $i => $label): ?><button class="chip" type="button" role="tab" data-tab="s<?= $i ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e($label) ?></button><?php endforeach; ?>

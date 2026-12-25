@@ -67,5 +67,5 @@ foreach ($sections as $section) {
         <?php endforeach; ?>
     </div>
     <p><a class="button" href="#get">领取全部 <?= $total ?> 条</a></p>
-    <p class="nc-fine">清单由 AI 协助整理，数字已在 <?= e(CHECKLIST_CHECKED_ON) ?> 与官方资料核对，未经税务师审阅。内容仅供参考，不构成税务、法律或投资建议。</p>
+    <p class="nc-fine">清单数字已在 <?= e(CHECKLIST_CHECKED_ON) ?> 与官方资料核对，未经税务师审阅。内容仅供参考，不构成税务、法律或投资建议。</p>
 </section>

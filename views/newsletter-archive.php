@@ -11,7 +11,7 @@ $canonicalPath = 'newsletter';
             <div>
                 <small><?= e(date('Y年n月j日', $issue['time'])) ?></small>
                 <h2><a href="<?= e(url($issue['path'])) ?>"><?= e(ui_issue_title($issue)) ?></a></h2>
-                <?php if (!empty($issue['intro'])): ?><p><?= e(ui_first_sentence((string) $issue['intro'], 130)) ?></p><?php endif; ?>
+                <?php if (!empty($issue['intro'])): ?><p><?= e(ui_first_sentence(ui_issue_text($issue['intro']), 130)) ?></p><?php endif; ?>
             </div>
         </article>
     <?php endforeach; ?>

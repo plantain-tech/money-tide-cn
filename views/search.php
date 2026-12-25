@@ -6,7 +6,7 @@ $canonicalPath = 'search';
 <?= ui_page_head('搜索') ?>
 <div class="body-pad">
     <form class="big-search" method="get" action="<?= e(url('search')) ?>">
-        <input type="search" name="q" value="<?= e($query) ?>" placeholder="AI、美联储、比特币、出海" aria-label="搜索文章" autofocus>
+        <input type="search" name="q" value="<?= e($query) ?>" placeholder="英伟达、美联储、比特币、出海" aria-label="搜索文章" autofocus>
         <button class="btn" type="submit">搜索</button>
     </form>
     <?php if ($query !== '' && $results): ?>

@@ -244,8 +244,8 @@ function assemble_category_newsletter(string $categorySlug, ?string $date = null
 
     $slug = 'daily-' . $categorySlug . '-' . str_replace('-', '', $date);
     $subject = '钱潮·' . $catName . '早报 · ' . $date;
-    $intro = '今天「' . $catName . '」栏目的 AI 精选，' . count($articles) . ' 条值得读的信号。';
-    $outro = '本文内容由 AI 协助整理，仅供参考，不构成投资建议。';
+    $intro = '今天「' . $catName . '」栏目精选，' . count($articles) . ' 条值得读的信号。';
+    $outro = '本文内容仅供参考，不构成投资建议。';
 
     // Find existing auto issue for this category+date, else create.
     $issueId = 0;

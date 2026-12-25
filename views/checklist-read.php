@@ -87,5 +87,5 @@ $outdated = date('Y-m-d') > CHECKLIST_VALID_UNTIL;
         <a class="text-link" href="<?= e(url('checklist')) ?>">还没订阅？免费订阅钱潮早报</a>
     </section>
 
-    <p class="nc-fine">清单由 AI 协助整理，数字已在 <?= e(CHECKLIST_CHECKED_ON) ?> 与官方资料核对，未经税务师审阅。各人情况不同，做决定前请咨询 CPA、EA 或律师。内容不构成税务、法律或投资建议。发现错误请<a href="<?= e(url('contact')) ?>">告诉我们</a>。</p>
+    <p class="nc-fine">清单数字已在 <?= e(CHECKLIST_CHECKED_ON) ?> 与官方资料核对，未经税务师审阅。各人情况不同，做决定前请咨询 CPA、EA 或律师。内容不构成税务、法律或投资建议。发现错误请<a href="<?= e(url('contact')) ?>">告诉我们</a>。</p>
 </div>

@@ -1,6 +1,6 @@
 <?php
 $pageTitle = (string) $issue['subject'] . ' - 钱潮早报';
-$pageDescription = (string) ($issue['intro'] ?? '钱潮早报本期内容。');
+$pageDescription = ui_issue_text($issue['intro'] ?? '钱潮早报本期内容。');
 $canonicalPath = 'newsletter/' . (string) ($issue['slug'] ?: ('issue-' . $issue['id']));
 $first = $issue['articles'][0] ?? null;
 $cover = article_media_url($first ?: ['id' => (int) $issue['id'], 'category' => 'markets']);
@@ -11,7 +11,7 @@ $ogImage = !empty($first['hero_image_path']) ? $cover : default_og_image();
     <figure class="pic"><img src="<?= e($cover) ?>" alt="" width="1024" height="576" fetchpriority="high"></figure>
     <div>
         <h1><?= e((string) $issue['subject']) ?></h1>
-        <?php if (!empty($issue['intro'])): ?><p><?= nl2br(e((string) $issue['intro'])) ?></p><?php endif; ?>
+        <?php if (!empty($issue['intro'])): ?><p><?= nl2br(e(ui_issue_text($issue['intro']))) ?></p><?php endif; ?>
     </div>
 </header>
 <div class="body-pad">
@@ -26,6 +26,6 @@ $ogImage = !empty($first['hero_image_path']) ? $cover : default_og_image();
             </div>
         </article>
     <?php endforeach; ?>
-    <?php if (!empty($issue['outro'])): ?><p class="outro"><?= nl2br(e((string) $issue['outro'])) ?></p><?php endif; ?>
+    <?php if (!empty($issue['outro'])): ?><p class="outro"><?= nl2br(e(ui_issue_text($issue['outro']))) ?></p><?php endif; ?>
     <p class="center"><a class="btn line" href="<?= e(url('newsletter')) ?>">往期早报</a></p>
 </div>
