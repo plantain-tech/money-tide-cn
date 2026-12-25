@@ -239,9 +239,9 @@ function article_media_url(array $article): string
         return canonical_url(ltrim($image, '/'));
     }
 
-    return canonical_url(channel_art_path(
-        (string) ($article['category'] ?? $article['category_slug'] ?? ''),
-        (int) ($article['id'] ?? 0)
+    return canonical_url(article_art_path(
+        (int) ($article['id'] ?? 0),
+        (string) ($article['category'] ?? $article['category_slug'] ?? '')
     ));
 }
 

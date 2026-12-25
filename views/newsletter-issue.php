@@ -3,8 +3,11 @@ $pageTitle = (string) $issue['subject'] . ' - 钱潮早报';
 $pageDescription = ui_issue_text($issue['intro'] ?? '钱潮早报本期内容。');
 $canonicalPath = 'newsletter/' . (string) ($issue['slug'] ?: ('issue-' . $issue['id']));
 $first = $issue['articles'][0] ?? null;
-$cover = article_media_url($first ?: ['id' => (int) $issue['id'], 'category' => 'markets']);
-$ogImage = !empty($first['hero_image_path']) ? $cover : default_og_image();
+foreach ($issue['articles'] as $article) {
+    page_pictures(article_media_url($article)); // the header must not repeat a picture from the list
+}
+$cover = unused_picture([], newsletter_issue_channel($issue), intdiv((int) strtotime((string) ($issue['sent_at'] ?: $issue['created_at'])), 86400));
+$ogImage = !empty($first['hero_image_path']) ? article_media_url($first) : default_og_image();
 ?>
 <nav class="crumb" aria-label="位置"><a href="<?= e(url()) ?>">首页</a> / <a href="<?= e(url('newsletter')) ?>">早报</a></nav>
 <header class="issue-hero">

@@ -45,6 +45,7 @@ $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
     <?php if ($lead): ?>
         <div class="grid">
             <article class="card lead rv">
+                <?php page_pictures((string) $lead['hero_image']); ?>
                 <figure class="pic"><img src="<?= e((string) $lead['hero_image']) ?>" alt="" width="1024" height="576" fetchpriority="high"></figure>
                 <div class="tx">
                     <div class="meta"><span><?= e($lead['category_name']) ?>，<?= time_ago_html($lead['published_at_full'] ?? $lead['published_at']) ?></span><?= ui_save_button($lead) ?></div>

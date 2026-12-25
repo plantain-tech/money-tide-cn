@@ -55,6 +55,7 @@ function ui_signal_bar(?int $mood): string
 
 function ui_picture(string $image, ?int $mood = null, string $caption = '', bool $eager = false): string
 {
+    page_pictures($image);
     return '<figure class="pic' . ($mood === null ? '' : ' m' . $mood) . '"><img src="' . e(image_thumb($image)) . '" alt="" width="640" height="360"'
         . ($eager ? '' : ' loading="lazy"') . ' decoding="async">'
         . ($caption !== '' || $mood !== null ? '<figcaption><span>' . $caption . '</span><b>' . e(article_mood_label($mood)) . '</b></figcaption>' : '')
@@ -171,31 +172,41 @@ function channel_latest_articles(array $categories, int $per = 3): array
     return $out;
 }
 
-/** Give each newsletter the picture of its first article that has one. */
+/** Channel of a daily issue, from its address. */
+function newsletter_issue_channel(array $issue): string
+{
+    return preg_match('/^daily-([a-z-]+)-\d{8}$/', (string) ($issue['slug'] ?? ''), $m) ? $m[1] : 'markets';
+}
+
+/** Collect the pictures of each newsletter's articles; the card shows one that is not on the page yet. */
 function newsletter_issues_with_covers(array $issues): array
 {
     $pdo = db();
     foreach ($issues as $i => $issue) {
-        $channel = preg_match('/^daily-([a-z-]+)-\d{8}$/', (string) ($issue['slug'] ?? ''), $m) ? $m[1] : 'markets';
-        $cover = ['id' => (int) $issue['id'], 'category' => $channel];
+        $covers = [];
         if ($pdo instanceof PDO) {
             try {
                 $statement = $pdo->prepare("SELECT a.id, a.hero_image_path, c.slug AS category
                     FROM newsletter_issue_articles ia
                     INNER JOIN articles a ON a.id = ia.article_id
                     INNER JOIN categories c ON c.id = a.category_id
-                    WHERE ia.issue_id = :id
-                    ORDER BY CASE WHEN a.hero_image_path IS NULL OR a.hero_image_path = '' THEN 1 ELSE 0 END, ia.position LIMIT 1");
+                    WHERE ia.issue_id = :id AND a.hero_image_path <> ''
+                    ORDER BY ia.position");
                 $statement->execute(['id' => (int) $issue['id']]);
-                $cover = $statement->fetch() ?: $cover;
+                $covers = array_map('article_media_url', $statement->fetchAll() ?: []);
             } catch (Throwable $exception) {
             }
         }
-        $issues[$i]['cover'] = article_media_url($cover);
+        $issues[$i]['covers'] = $covers;
         $issues[$i]['path'] = 'newsletter/' . ($issue['slug'] ?: ('issue-' . $issue['id']));
         $issues[$i]['time'] = (int) strtotime((string) ($issue['sent_at'] ?: $issue['created_at']));
     }
     return $issues;
+}
+
+function ui_issue_cover(array $issue): string
+{
+    return unused_picture($issue['covers'], newsletter_issue_channel($issue), intdiv($issue['time'], 86400));
 }
 
 /** Issue intro/outro as readers see it: older issues were saved with an "AI" label. */
@@ -213,7 +224,7 @@ function ui_issue_title(array $issue): string
 function ui_issue_card(array $issue, int $index = 0): string
 {
     $subject = ui_issue_title($issue);
-    return '<article class="card news rv" style="--d:' . number_format($index % 4 * 0.07, 2) . 's"><figure class="pic"><img src="' . e(image_thumb($issue['cover']))
+    return '<article class="card news rv" style="--d:' . number_format($index % 4 * 0.07, 2) . 's"><figure class="pic"><img src="' . e(image_thumb(ui_issue_cover($issue)))
         . '" alt="" width="640" height="360" loading="lazy" decoding="async"><strong>' . e(date('n.j', $issue['time'])) . '</strong></figure>'
         . '<h3><a href="' . e(url($issue['path'])) . '">' . e($subject) . '</a></h3>'
         . '<p>' . e(ui_first_sentence(ui_issue_text($issue['intro'] ?? ''), 48)) . '</p></article>';

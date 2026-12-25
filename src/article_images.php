@@ -33,6 +33,23 @@ const ARTICLE_IMAGE_PALETTES = [
     'pink dusk sky with cyan city lights',
 ];
 
+/** Camera per picture. Seven views against six palettes: 42 pictures before a pairing returns. */
+const ARTICLE_IMAGE_VIEWS = [
+    'wide establishing shot from eye level',
+    'dramatic low angle looking up',
+    'high aerial view looking down',
+    'close-up of the main object with the setting blurred behind it',
+    'three-quarter view with strong foreground framing',
+    'distant view across water or open ground',
+    'view through a doorway, window or archway',
+];
+
+/** Drawings per channel in public/assets/img/art. */
+const CHANNEL_ART_COUNT = 18;
+
+/** Of the daily pictures, how many are kept for new articles while old ones catch up. */
+const ARTICLE_IMAGE_RESERVE = 40;
+
 function article_images_settings(): array
 {
     $account = trim((string) app_config('images.cloudflare_account_id', ''));
@@ -104,10 +121,36 @@ function article_media_prompt_rule(): string
     return "Also return `image_scene`: ONE English sentence (max 45 words) describing an illustration for this story: "
         . "a concrete place with objects and scenery that tell the story at a glance. No people's faces or named people, no brand names, "
         . "no logos, no flags, no written words or numbers, nothing violent. For tragic or sensitive news use a calm symbolic scene. "
+        . "Every scene must look different from the others, even for the same company or topic: choose a new place AND a new main object "
+        . "taken from what is specific to this story, and avoid stock choices such as a glowing chip, server racks, a robot arm, a pile of coins or a skyline. "
+        . recent_scenes_prompt()
         . "Also return `market_signal`: exactly one of \"good\", \"neutral\" or \"bad\", judging whether the news itself is favourable for the "
         . "companies, market or economy it covers; use \"neutral\" when mixed or unclear. "
         . "Also return `signal_reason`: one plain Simplified-Chinese sentence (max 40 characters) saying why, based only on the facts in "
         . "the article, with no advice to buy or sell. ";
+}
+
+/** The latest scenes, so the next one is not drawn again in another article. */
+function recent_scenes_prompt(int $max = 16): string
+{
+    $scenes = [];
+    try {
+        $pdo = db();
+        if ($pdo instanceof PDO && ensure_article_media_schema()) {
+            // Drafts first: those from the same run are not published yet.
+            foreach ($pdo->query('SELECT draft_payload FROM ai_drafts ORDER BY id DESC LIMIT 12')->fetchAll(PDO::FETCH_COLUMN) ?: [] as $json) {
+                $payload = json_decode((string) $json, true);
+                $scenes[] = article_scene_clean(is_array($payload) ? ($payload['image_scene'] ?? '') : '');
+            }
+            array_push($scenes, ...($pdo->query('SELECT scene FROM article_media WHERE scene IS NOT NULL ORDER BY article_id DESC LIMIT 16')->fetchAll(PDO::FETCH_COLUMN) ?: []));
+        }
+    } catch (Throwable $exception) {
+    }
+    $scenes = array_slice(array_unique(array_filter(array_map(
+        static fn ($scene): string => implode(' ', array_slice(explode(' ', (string) $scene), 0, 14)),
+        $scenes
+    ))), 0, $max);
+    return $scenes ? 'Already used recently, do not repeat or closely resemble: ' . implode(' | ', $scenes) . '. ' : '';
 }
 
 /** Extra for newly written articles only: the numbers strip needs the full text. */
@@ -203,7 +246,7 @@ function save_article_media_note(int $articleId, array $payload, string $body = 
  * Scenes + signals for older articles that were written before this existed:
  * ten per request on the light (Flash-Lite) tier.
  */
-function fill_article_media_notes(int $newest = 50, int $batch = 10): int
+function fill_article_media_notes(int $newest = 400, int $batch = 10): int
 {
     if (!ensure_article_media_schema()
         || (function_exists('ai_usage_allowed') && !ai_usage_allowed())
@@ -212,8 +255,8 @@ function fill_article_media_notes(int $newest = 50, int $batch = 10): int
     }
     try {
         $rows = db()->query("SELECT a.id, a.title, a.brief, m.article_id
-            FROM (SELECT id, title, brief FROM articles WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT " . max(1, $newest) . ") a
-            LEFT JOIN article_media m ON m.article_id = a.id ORDER BY a.id DESC")->fetchAll() ?: [];
+            FROM (SELECT id, title, brief, published_at FROM articles WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT " . max(1, $newest) . ") a
+            LEFT JOIN article_media m ON m.article_id = a.id ORDER BY a.published_at DESC, a.id DESC")->fetchAll() ?: [];
     } catch (Throwable $exception) {
         return 0;
     }
@@ -361,7 +404,8 @@ function draw_article_image(int $articleId, string $scene): array
         return ['ok' => false, 'error' => '今日图片额度已用完', 'stop' => true];
     }
     $palette = ARTICLE_IMAGE_PALETTES[$articleId % count(ARTICLE_IMAGE_PALETTES)];
-    $result = cloudflare_draw(ARTICLE_IMAGE_STYLE . rtrim($scene, '. ') . '. Colours: ' . $palette . '.', $articleId);
+    $view = ARTICLE_IMAGE_VIEWS[$articleId % count(ARTICLE_IMAGE_VIEWS)];
+    $result = cloudflare_draw(ARTICLE_IMAGE_STYLE . rtrim($scene, '. ') . '. Camera: ' . $view . '. Colours: ' . $palette . '.', $articleId);
     db_live();
     if (!$result['ok']) {
         if (!empty($result['spent'])) {
@@ -412,7 +456,7 @@ function draw_article_image_on_publish(int $articleId, array $payload): void
  * Catch-up run for scheduled jobs: newest articles without a picture first.
  * @return array{made:int,noted:int,left:int,message:string}
  */
-function run_article_images(int $max = 12, int $seconds = 100, int $newest = 60): array
+function run_article_images(int $max = 12, int $seconds = 100, int $newest = 400): array
 {
     $out = ['made' => 0, 'noted' => 0, 'left' => 0, 'message' => ''];
     if (!ensure_article_media_schema()) {
@@ -429,7 +473,8 @@ function run_article_images(int $max = 12, int $seconds = 100, int $newest = 60)
     try {
         $out['noted'] = fill_article_media_notes();
         $settings = article_images_settings();
-        $rows = db()->query("SELECT a.id, m.scene FROM (
+        $recent = (string) db()->query("SELECT published_at FROM articles WHERE status = 'published' ORDER BY published_at DESC LIMIT 1 OFFSET 59")->fetchColumn();
+        $rows = db()->query("SELECT a.id, a.published_at, m.scene FROM (
                 SELECT id, hero_image_path, published_at FROM articles WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT " . max(1, $newest) . "
             ) a INNER JOIN article_media m ON m.article_id = a.id
             WHERE (a.hero_image_path IS NULL OR a.hero_image_path = '') AND m.scene IS NOT NULL AND m.attempts < " . ARTICLE_IMAGE_MAX_ATTEMPTS . '
@@ -441,6 +486,9 @@ function run_article_images(int $max = 12, int $seconds = 100, int $newest = 60)
             foreach (array_slice($rows, 0, $max) as $row) {
                 if (microtime(true) - $start > $seconds) {
                     break;
+                }
+                if ((string) $row['published_at'] < $recent && article_images_used_today() >= $settings['daily_limit'] - ARTICLE_IMAGE_RESERVE) {
+                    break; // older articles wait for tomorrow
                 }
                 $result = draw_article_image((int) $row['id'], (string) $row['scene']);
                 if ($result['ok']) {
@@ -492,18 +540,63 @@ function serve_article_media(string $file): void
     }
 }
 
-/** Channel drawing used until an article has its own picture. */
-function channel_art_path(string $categorySlug, int $seed = 0): string
+/** Channel drawing number $n (any integer; it wraps around). */
+function channel_art_path(string $categorySlug, int $n = 0): string
 {
-    $drawings = ['markets' => 4, 'business' => 4, 'tech' => 4, 'crypto' => 3, 'policy' => 3, 'world' => 4, 'wealth' => 4, 'global-china' => 3];
-    $slug = isset($drawings[$categorySlug]) ? $categorySlug : 'world';
-    return 'assets/img/art/' . $slug . '-' . (abs($seed) % $drawings[$slug] + 1) . '.webp';
+    $slug = in_array($categorySlug, ['markets', 'business', 'tech', 'crypto', 'policy', 'world', 'wealth', 'global-china'], true) ? $categorySlug : 'world';
+    return 'assets/img/art/' . $slug . '-' . (abs($n) % CHANNEL_ART_COUNT + 1) . '.webp';
+}
+
+/**
+ * Drawing used until an article has its own picture. A channel's drawings are
+ * dealt out in publishing order, so neighbouring stories never share one and an
+ * article keeps the same drawing on every page.
+ */
+function article_art_path(int $articleId, string $categorySlug): string
+{
+    static $turn = null;
+    if ($turn === null) {
+        $turn = $count = [];
+        try {
+            $pdo = db();
+            foreach ($pdo instanceof PDO ? ($pdo->query("SELECT id, category_id FROM articles WHERE status = 'published' ORDER BY published_at, id")->fetchAll() ?: []) : [] as $row) {
+                $turn[(int) $row['id']] = $count[$row['category_id']] = ($count[$row['category_id']] ?? -1) + 1;
+            }
+        } catch (Throwable $exception) {
+        }
+    }
+    return channel_art_path($categorySlug, $turn[$articleId] ?? $articleId);
+}
+
+/** Pictures already on this page; pass one to add it. */
+function page_pictures(string $add = ''): array
+{
+    static $shown = [];
+    if ($add !== '') {
+        $shown[$add] = true;
+    }
+    return $shown;
+}
+
+/** The first of these pictures that is not on the page yet, else a channel drawing that is not. */
+function unused_picture(array $pictures, string $categorySlug, int $start = 0): string
+{
+    for ($i = 0; $i < CHANNEL_ART_COUNT; $i++) {
+        $pictures[] = canonical_url(channel_art_path($categorySlug, $start + $i));
+    }
+    foreach ($pictures as $picture) {
+        if (!isset(page_pictures()[$picture])) {
+            page_pictures($picture);
+            return $picture;
+        }
+    }
+    return $pictures[0];
 }
 
 /** Small version of a picture for cards; other addresses come back unchanged. */
 function image_thumb(string $url): string
 {
-    return (string) preg_replace('#(/media/a\d+-[0-9a-f]{8}|/assets/img/art/[a-z-]+-\d)\.webp$#', '$1-s.webp', $url);
+    return (string) preg_replace('#(/media/a\d+-[0-9a-f]{8}|/assets/img/art/[a-z-]+-\d+)\.webp$#', '$1-s.webp', $url);
 }
 
 /* ── Signals on the public site ───────────────────────────────────────────── */
