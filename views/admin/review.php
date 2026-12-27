@@ -70,7 +70,7 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
             <h2>新闻来源</h2>
             <?php if ($sources): ?>
                 <ul class="review-sources"><?php foreach ($sources as $s): ?><li><a href="<?= e($s['url']) ?>" target="_blank" rel="noopener"><b><?= e($s['site']) ?></b><?php if ($s['title'] !== ''): ?><span><?= e($s['title']) ?></span><?php endif; ?></a></li><?php endforeach; ?></ul>
-                <p class="news-action-hint">在新标签页打开。这些来源会显示在文章末尾。</p>
+                <p class="news-action-hint">在新标签页打开。只在后台显示，读者看不到。</p>
             <?php else: ?>
                 <p>这篇没有来源，建议退回。</p>
             <?php endif; ?>

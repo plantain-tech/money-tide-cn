@@ -282,10 +282,8 @@ dialog li img{height:47px}
 @media(max-width:1180px){.nav.open{max-height:calc(100vh - 64px);overflow-y:auto}}
 @media print{.top,.tick,.site-footer,.join,.back-to-top,.nc-banner,.nc-tools,.nc-progress,.nc-share,.adsbygoogle,.toast,.newsletter-slidein{display:none!important}body{background:#fff}.rv{opacity:1!important;transform:none!important}.nc-read{max-width:none;padding:0;font-size:11pt}.nc-item,.nc-dates,.nc-table tr{break-inside:avoid}.nc-item{padding:10px 0}.nc-item>input:checked+div{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}.tick{overflow-x:auto}}
-/* Reviewed mark, news sources, services page */
+/* Reviewed mark, services page */
 .by .checked{display:inline-block;padding:4px 0;color:var(--up);font-weight:700;border-bottom:1px solid;margin-top:3px}
-.sources{border-top:1px solid var(--line);margin-top:34px;padding-top:20px;line-height:1.55}.sources h2{font-size:18px;font-weight:800;margin-bottom:6px}
-.sources li a{display:block;padding:9px 0;font-size:15px;transition:color .2s}.sources li b{margin-right:10px;border-bottom:1px solid}.sources li span{color:var(--mute);overflow-wrap:anywhere}.sources li a:hover span{color:var(--ink)}
 .svc-top{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:end;padding:52px 0 40px;border-bottom:4px solid var(--ink)}
 .svc-top h1{font-size:46px;font-size:clamp(33px,4.8vw,62px);line-height:1.18;font-weight:800;letter-spacing:-.03em;text-wrap:balance}.svc-top div>p{font-size:18px;line-height:1.8;max-width:36em;margin-top:16px}
 .svc-top .svc-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}

@@ -15,7 +15,7 @@ $editorName = editor_name();
 
 <section class="newsletter-block">
     <h2>内容怎么写出来</h2>
-    <p>智能体从公开的财经新闻源收集报道并起草中文解读，人工编辑读完全文、对照来源核对后批准，文章才会发布。每篇文章末尾列出新闻来源。完整做法见<a href="<?= e(url('editorial-standards')) ?>">编辑标准</a>。</p>
+    <p>智能体从公开的财经新闻源收集报道并起草中文解读，人工编辑读完全文、对照来源核对后批准，文章才会发布。完整做法见<a href="<?= e(url('editorial-standards')) ?>">编辑标准</a>。</p>
     <?php if ($editorName !== ''): ?><p><strong>负责编辑：</strong><?= e($editorName) ?></p><?php endif; ?>
 </section>
 

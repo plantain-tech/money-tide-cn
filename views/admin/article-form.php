@@ -70,6 +70,13 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
                 <button class="button button-small<?= $isReviewed ? ' button-ghost' : '' ?>" type="submit"><?= $isReviewed ? '取消标记' : '我已读完并核对过' ?></button>
             </form>
         </div>
+        <?php if ($articleSources = article_sources($articleId)): ?>
+            <details class="desk-more">
+                <summary>新闻来源 <?= count($articleSources) ?> 个，核对用</summary>
+                <p class="news-action-hint">在新标签页打开。只在后台显示，读者看不到。</p>
+                <ul class="review-sources"><?php foreach ($articleSources as $s): ?><li><a href="<?= e((string) $s['url']) ?>" target="_blank" rel="noopener"><b><?= e((string) $s['site']) ?></b><?php if (($s['title'] ?? '') !== ''): ?><span><?= e((string) $s['title']) ?></span><?php endif; ?></a></li><?php endforeach; ?></ul>
+            </details>
+        <?php endif; ?>
     <?php endif; ?>
 
     <?php if ($mode === 'edit'): ?>

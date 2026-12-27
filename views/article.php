@@ -30,7 +30,6 @@ $newsArticleSchema = [
 $isReviewed = article_is_reviewed((int) ($articleDbId ?? ($article['id'] ?? 0)));
 $noindex = !$isReviewed;
 $editorName = $isReviewed ? editor_name() : '';
-$sources = article_sources((int) ($articleDbId ?? ($article['id'] ?? 0)));
 if ($editorName !== '') {
     $newsArticleSchema['editor'] = ['@type' => 'Person', 'name' => $editorName];
 }
@@ -146,12 +145,6 @@ $tags = $tags ?? [];
             <?php foreach ($article['body'] as $paragraph): ?>
                 <p><?= function_exists('monetize_render_paragraph') ? monetize_render_paragraph((string) $paragraph, $monetizeState) : e($paragraph) ?></p>
             <?php endforeach; ?>
-            <?php if ($sources): ?>
-                <section class="sources">
-                    <h2>新闻来源</h2>
-                    <ul><?php foreach ($sources as $source): ?><li><a href="<?= e((string) $source['url']) ?>" target="_blank" rel="noopener"><b><?= e((string) $source['site']) ?></b><?php if (($source['title'] ?? '') !== ''): ?><span lang="en"><?= e((string) $source['title']) ?></span><?php endif; ?></a></li><?php endforeach; ?></ul>
-                </section>
-            <?php endif; ?>
             <?= function_exists('monetize_sponsor_html') ? monetize_sponsor_html('article') : '' ?>
             <?= $isReviewed && function_exists('adsense_slot_html') ? adsense_slot_html('article') : '' ?>
             <?php if (!empty($article['is_premium'])): ?>
