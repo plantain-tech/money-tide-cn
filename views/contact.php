@@ -12,6 +12,7 @@ $pageTitle = '联系我们 Contact - 钱潮 Money Tide';
     <ul class="qa-list">
         <li><strong>内容与更正。</strong><small>发现事实错误或需要更正？请附上文章链接与说明。</small></li>
         <li><strong>广告与合作。</strong><small>赞助、联盟与品牌合作咨询，详见 <a href="<?= e(url('advertise')) ?>">广告合作</a>。</small></li>
+        <li><strong>企业服务。</strong><small>想要给华人客户看的中文文章，详见 <a href="<?= e(url('services')) ?>">企业服务</a>，可以先免费要一篇样稿。</small></li>
         <li><strong>隐私与数据。</strong><small>查询、更正或删除与你相关的信息，详见 <a href="<?= e(url('privacy')) ?>">隐私政策</a>。</small></li>
     </ul>
 </section>

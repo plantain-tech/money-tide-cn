@@ -136,6 +136,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 <a href="<?= e(url('newsletter')) ?>"<?= $isActive('newsletter') ?>>早报</a>
                 <a href="<?= e(url('topics')) ?>"<?= $isActive('topics') ?>>话题</a>
                 <a href="<?= e(url('checklist')) ?>?from=nav"<?= $isActive('checklist') ?>>新移民清单</a>
+                <a href="<?= e(url('services')) ?>"<?= $isActive('services') ?>>企业服务</a>
             </nav>
             <div class="right">
                 <?= ui_mood_chip() ?>
@@ -186,7 +187,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 <a href="<?= e(url('editorial-standards')) ?>">编辑标准</a>
                 <a href="<?= e(url('contact')) ?>">联系我们</a>
                 <a href="<?= e(url('advertise')) ?>">广告合作</a>
-                <a href="<?= e(url('services')) ?>">企业中文内容</a>
+                <a href="<?= e(url('services')) ?>">企业服务</a>
                 <a href="<?= e(url('privacy')) ?>">隐私政策</a>
                 <a href="<?= e(url('disclaimer')) ?>">免责声明</a>
             </nav>
