@@ -14,7 +14,7 @@ $row = static function (array $item) use ($catName): string {
         . ($item['dek'] !== '' ? '<span>' . e($item['dek']) . '</span>' : '')
         . '<em' . ($item['high_flags'] > 0 ? ' class="is-high"' : '') . '>' . e(implode('，', $facts)) . '</em></a>'
         . '<form method="post" action="' . e(url('admin/review-queue')) . '"><input type="hidden" name="action" value="reject"><input type="hidden" name="id" value="' . $item['draft_id'] . '">'
-        . '<button class="button button-small button-ghost" type="submit" data-confirm="退回这篇？" data-confirm-sub="它不会发布。" data-confirm-title="退回稿件" data-confirm-confirm="退回" aria-label="退回：' . e($item['title']) . '">退回</button></form></li>';
+        . '<button class="button button-small button-ghost" type="submit" data-confirm="退回这篇？" data-confirm-sub="它不会发布。以后可以在「已退回」里恢复。" data-confirm-title="退回稿件" data-confirm-confirm="退回" aria-label="退回：' . e($item['title']) . '">退回</button></form></li>';
 };
 ?>
 <section class="admin-shell desk">
@@ -30,7 +30,7 @@ $row = static function (array $item) use ($catName): string {
     </div>
 
     <?php if ($flash !== ''): ?>
-        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span></div>
+        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span><?php if ($undo > 0): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $undo ?>"><button class="button button-small button-ghost" type="submit">撤销退回</button></form><?php endif; ?></div>
     <?php endif; ?>
     <?php if (empty($aiReady['ready'])): ?>
         <div class="status-banner is-warning"><strong>写稿已停</strong><span><?= e((string) ($aiReady['message'] ?? '请检查 AI 配置。')) ?></span></div>
@@ -53,6 +53,23 @@ $row = static function (array $item) use ($catName): string {
         <details class="desk-more">
             <summary>其余 <?= count($others) ?> 篇</summary>
             <ul class="desk-list"><?= implode('', array_map($row, $others)) ?></ul>
+        </details>
+    <?php endif; ?>
+
+    <?php if ($rejected): ?>
+        <details class="desk-more" id="rejected">
+            <summary>已退回 <?= count($rejected) ?> 篇，可以恢复</summary>
+            <p class="news-action-hint">最近 30 天退回的稿件，你自己退回的排在前面。恢复后会回到待审，不会直接发布。</p>
+            <ul class="desk-list"><?php foreach ($rejected as $item): ?>
+                <li class="desk-item">
+                    <a class="desk-link" href="<?= e(url('admin/review/' . $item['draft_id'])) ?>">
+                        <small><?= e((string) ($catName[$item['section_slug']] ?? $item['section_slug'])) ?>，<?= time_ago_html($item['created_at']) ?>写好</small>
+                        <strong><?= e($item['title']) ?></strong>
+                        <span><?= $item['by_person'] ? '你' : '超过 3 天没处理，自动' ?>退回，<?= time_ago_html($item['rejected_at']) ?></span>
+                    </a>
+                    <form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $item['draft_id'] ?>"><button class="button button-small" type="submit" aria-label="恢复：<?= e($item['title']) ?>">恢复</button></form>
+                </li>
+            <?php endforeach; ?></ul>
         </details>
     <?php endif; ?>
 

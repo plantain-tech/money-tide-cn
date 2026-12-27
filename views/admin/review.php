@@ -24,10 +24,10 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
     <?php if ($error !== ''): ?>
         <div class="status-banner is-error" role="alert"><strong>还没发布</strong><span><?= e($error) ?></span></div>
     <?php elseif ($flash !== ''): ?>
-        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span></div>
+        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span><?php if ($undo > 0): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $undo ?>"><button class="button button-small button-ghost" type="submit">撤销退回</button></form><?php endif; ?></div>
     <?php endif; ?>
     <?php if (!$isOpen): ?>
-        <div class="status-banner is-warning"><strong>这篇已经处理过了</strong><span><?= (string) $draft['status'] === 'rejected' ? '已退回，不会发布。' : '已发布或转为文章，请在文章管理里修改。' ?></span></div>
+        <div class="status-banner is-warning"><strong>这篇已经处理过了</strong><span><?= (string) $draft['status'] === 'rejected' ? '已退回，不会发布。' : '已发布或转为文章，请在文章管理里修改。' ?></span><?php if ((string) $draft['status'] === 'rejected'): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $id ?>"><button class="button button-small" type="submit">恢复到审稿台</button></form><?php endif; ?></div>
     <?php endif; ?>
 
     <div class="review-page">
@@ -82,7 +82,7 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
         <div class="review-bar">
             <label><input type="checkbox" name="checked" value="1" form="review-form" required>我已读完全文，并对照来源核对过</label>
             <div>
-                <form method="post" action="<?= e(url('admin/review/' . $id)) ?>"><input type="hidden" name="op" value="reject"><button class="button button-ghost" type="submit" data-confirm="退回这篇？" data-confirm-sub="它不会发布。" data-confirm-title="退回稿件" data-confirm-confirm="退回">退回</button></form>
+                <form method="post" action="<?= e(url('admin/review/' . $id)) ?>"><input type="hidden" name="op" value="reject"><button class="button button-ghost" type="submit" data-confirm="退回这篇？" data-confirm-sub="它不会发布。以后可以在审稿台的「已退回」里恢复。" data-confirm-title="退回稿件" data-confirm-confirm="退回">退回</button></form>
                 <button class="button button-ghost" type="submit" form="review-form" name="op" value="save" formnovalidate>保存改动</button>
                 <button class="button" type="submit" form="review-form" name="op" value="publish">批准并发布</button>
             </div>

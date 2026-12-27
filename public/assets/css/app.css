@@ -7782,6 +7782,8 @@ main:has(.nc-read) { overflow: visible; } /* the site-wide clip would stop the p
 
 /* ── Review desk (审稿台) ──────────────────────────────────────────────────── */
 .status-banner.is-error { background: #ffd9d2; }
+.desk .status-banner { flex-wrap: wrap; align-items: center; }
+.status-banner form { margin: 0; }
 .review-call { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding: 16px 18px; margin: 16px 0; border: 2px solid var(--ink); background: var(--lime); color: var(--ink); transition: transform .15s, box-shadow .15s; }
 .review-call:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 .review-call > strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }

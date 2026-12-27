@@ -694,10 +694,17 @@ function pipeline_cleanup(): array
     try {
         // 3) Stale review drafts: auto-retire drafts stuck in the human queue past the
         //    TTL so they don't pile up as garbage. Mark rejected + close their review row.
-        $ids = $pdo->prepare("SELECT id FROM ai_drafts WHERE status = 'needs_review' AND created_at < DATE_SUB(NOW(), INTERVAL :d DAY)");
+        $ids = $pdo->prepare("SELECT id, draft_payload FROM ai_drafts WHERE status = 'needs_review' AND created_at < DATE_SUB(NOW(), INTERVAL :d DAY)");
         $ids->bindValue('d', $draftTtl, PDO::PARAM_INT);
         $ids->execute();
-        $list = array_map('intval', array_column($ids->fetchAll(PDO::FETCH_ASSOC) ?: [], 'id'));
+        $list = [];
+        foreach ($ids->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+            // One the editor brought back gets the full time again.
+            $restored = (int) ((json_decode((string) $row['draft_payload'], true) ?: [])['_restored_at'] ?? 0);
+            if ($restored < time() - $draftTtl * 86400) {
+                $list[] = (int) $row['id'];
+            }
+        }
         if ($list) {
             $in = implode(',', $list);
             $pdo->exec("UPDATE ai_drafts SET status = 'rejected' WHERE id IN ({$in})");

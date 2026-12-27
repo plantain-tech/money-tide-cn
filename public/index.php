@@ -2055,10 +2055,16 @@ if ($route === 'admin/review-queue') {
         $action = (string) ($_POST['action'] ?? '');
         if ($action === 'reject') {
             $flash = (string) record_human_decision((int) ($_POST['id'] ?? 0), 'rejected')['message'];
+            $undo = (int) ($_POST['id'] ?? 0);
+        } elseif ($action === 'restore') {
+            $id = (int) ($_POST['id'] ?? 0);
+            $result = restore_rejected_draft($id);
+            header('Location: ' . url($result['ok'] ? 'admin/review/' . $id : 'admin/review-queue') . '?flash=' . rawurlencode($result['message']));
+            exit;
         } elseif ($action === 'settings') {
             $flash = save_review_settings($_POST);
         }
-        header('Location: ' . url('admin/review-queue') . '?flash=' . rawurlencode($flash));
+        header('Location: ' . url('admin/review-queue') . '?flash=' . rawurlencode($flash) . (empty($undo) ? '' : '&undo=' . $undo));
         exit;
     }
     $desk = review_desk();
@@ -2069,6 +2075,8 @@ if ($route === 'admin/review-queue') {
         'adminCategories' => admin_categories(),
         'picks' => $picks,
         'others' => $others,
+        'rejected' => rejected_drafts(),
+        'undo' => (int) ($_GET['undo'] ?? 0),
         'approvedToday' => reviewed_today_count(),
         'summary' => auto_review_summary(),
         'reviewMail' => review_mail_settings(),
@@ -2099,7 +2107,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         if ($op === 'reject') {
             $result = record_human_decision($draftId, 'rejected');
             if ($result['ok']) {
-                header('Location: ' . url($nextDraft()) . '?flash=' . rawurlencode('已退回上一篇。'));
+                header('Location: ' . url($nextDraft()) . '?flash=' . rawurlencode('已退回上一篇。') . '&undo=' . $draftId);
                 exit;
             }
         } else {
@@ -2140,6 +2148,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         'waiting' => count(review_desk()),
         'approvedToday' => reviewed_today_count(),
         'nextUrl' => url($nextDraft()),
+        'undo' => (int) ($_GET['undo'] ?? 0),
         'flash' => $flash,
         'error' => $error,
     ]);

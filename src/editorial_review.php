@@ -394,6 +394,66 @@ function approve_and_publish_draft(int $draftId): array
     return $result;
 }
 
+/**
+ * Drafts sent back in the last 30 days, the editor's own rejections first.
+ * Nothing is deleted, so any of them can return to the desk.
+ */
+function rejected_drafts(int $limit = 40): array
+{
+    ensure_auto_review_schema();
+    $pdo = db();
+    if (!$pdo instanceof PDO) {
+        return [];
+    }
+    try {
+        $rows = $pdo->query("SELECT d.id, d.section_slug, d.draft_payload, d.created_at, ar.decided_by, ar.decided_at
+            FROM ai_drafts d LEFT JOIN auto_reviews ar ON ar.draft_id = d.id
+            WHERE d.status = 'rejected' AND COALESCE(ar.decided_at, d.created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+            ORDER BY CASE WHEN COALESCE(ar.decided_by, 'auto_ttl') = 'auto_ttl' THEN 1 ELSE 0 END,
+                COALESCE(ar.decided_at, d.created_at) DESC, d.id DESC LIMIT " . max(1, $limit))->fetchAll() ?: [];
+    } catch (Throwable $exception) {
+        return [];
+    }
+    return array_map(static function (array $row): array {
+        $payload = json_decode((string) $row['draft_payload'], true) ?: [];
+        return [
+            'draft_id' => (int) $row['id'],
+            'section_slug' => (string) $row['section_slug'],
+            'title' => draft_field_text($payload, 'title') ?: ('草稿 #' . (int) $row['id']),
+            'created_at' => (string) $row['created_at'],
+            'rejected_at' => (string) ($row['decided_at'] ?: $row['created_at']),
+            'by_person' => !in_array((string) $row['decided_by'], system_reviewers(), true),
+        ];
+    }, $rows);
+}
+
+/** Put a rejected draft back on the desk, with a fresh 3 days before it expires. It is not published. */
+function restore_rejected_draft(int $draftId): array
+{
+    ensure_auto_review_schema();
+    $pdo = db();
+    $draft = ai_draft_by_id($draftId);
+    if (!$pdo instanceof PDO || !$draft) {
+        return ['ok' => false, 'message' => '草稿不存在。'];
+    }
+    if ((string) $draft['status'] !== 'rejected') {
+        return ['ok' => false, 'message' => '这篇不在「已退回」里。'];
+    }
+    $payload = (array) $draft['draft_payload'];
+    $payload['_restored_at'] = time();
+    try {
+        $pdo->prepare('INSERT IGNORE INTO auto_reviews (draft_id) VALUES (:d)')->execute(['d' => $draftId]);
+        $pdo->prepare("UPDATE auto_reviews SET decision = 'pending', decided_by = NULL, decided_at = NULL WHERE draft_id = :d")->execute(['d' => $draftId]);
+        if (!persist_ai_draft_payload($draftId, $payload)) {
+            return ['ok' => false, 'message' => '没有恢复，请再试一次。'];
+        }
+        $pdo->prepare("UPDATE ai_drafts SET status = 'needs_review' WHERE id = :d AND status = 'rejected'")->execute(['d' => $draftId]);
+    } catch (Throwable $exception) {
+        return ['ok' => false, 'message' => '没有恢复，请再试一次。'];
+    }
+    return ['ok' => true, 'message' => '已恢复「' . (draft_field_text($payload, 'title') ?: ('草稿 #' . $draftId)) . '」，还没有发布。'];
+}
+
 function reopen_draft_review(int $draftId): void
 {
     $pdo = db();
