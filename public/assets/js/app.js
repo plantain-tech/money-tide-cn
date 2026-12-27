@@ -1485,6 +1485,48 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     window.addEventListener('beforeunload', function (event) {
         if (!leaving && areas.map(function (a) { return a.value; }).join('\u0000') !== start) { event.preventDefault(); event.returnValue = ''; }
     });
+    // 利好 / 利空: fill in what the AI left out, never over the editor's own choice.
+    var signalBox = form.querySelector('.review-signal'), note = form.querySelector('[data-signal-note]'), reason = form.querySelector('#f-signal_reason');
+    var chosen = function () { return form.querySelector('[name="market_signal"]:checked'); };
+    var pickedByHand = false, reasonFor = chosen();
+    function fillSignal() {
+        signalBox.classList.add('is-filling');
+        note.textContent = 'AI 正在填写…';
+        var quota = false;
+        fetch(signalBox.getAttribute('data-signal-url'), { method: 'POST', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (data) {
+            quota = data.quota;
+            var radio = data.signal && form.querySelector('[name="market_signal"][value="' + data.signal + '"]');
+            if (radio && !pickedByHand) radio.checked = true;
+            if (data.reason && !reason.value.trim() && chosen() === radio) {
+                reason.defaultValue = reason.value = data.reason;
+                reasonFor = radio;
+                reason.classList.add('just-filled');
+                start = areas.map(function (a) { return a.defaultValue; }).join('\u0000');
+            }
+            if (pickedByHand && chosen() !== radio) {
+                note.textContent = reason.value.trim() ? '已保留你的选择。' : '已保留你的选择。点「保存改动」，AI 会按它写理由。';
+                return;
+            }
+            if (!chosen() || !reason.value.trim()) throw new Error('empty');
+            note.textContent = '已填好，请核对，可以改。';
+        }).catch(function () {
+            if (quota) { note.textContent = '今天的 AI 额度用完了，请自己填。'; return; }
+            note.textContent = 'AI 这次没填好，可以自己填，或 ';
+            var again = document.createElement('button');
+            again.type = 'button'; again.className = 'find-in-text'; again.textContent = '再试一次';
+            again.addEventListener('click', fillSignal);
+            note.appendChild(again);
+        }).then(function () { signalBox.classList.remove('is-filling'); });
+    }
+    if (signalBox && note && reason) {
+        signalBox.addEventListener('change', function () {
+            pickedByHand = true;
+            var now = chosen();
+            note.textContent = reasonFor && now !== reasonFor && reason.value.trim() && reason.value === reason.defaultValue
+                ? '下面的理由是按「' + reasonFor.parentNode.textContent.trim() + '」写的，记得一起改。' : '';
+        });
+        if (signalBox.hasAttribute('data-signal-url')) fillSignal();
+    }
     document.addEventListener('submit', function (event) {
         leaving = true;
         var button = event.submitter;

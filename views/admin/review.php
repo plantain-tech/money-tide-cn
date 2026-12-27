@@ -6,7 +6,8 @@ $isOpen = !in_array((string) $draft['status'], ['converted', 'accepted', 'reject
 $flags = (array) ($review['flags'] ?? []);
 $order = ['high' => 0, 'medium' => 1, 'low' => 2];
 usort($flags, static fn (array $a, array $b): int => ($order[$a['severity'] ?? ''] ?? 1) <=> ($order[$b['severity'] ?? ''] ?? 1));
-$signal = (string) ($payload['market_signal'] ?? '');
+$signal = draft_signal($payload);
+$fillSignal = $isOpen && draft_needs_signal($payload);
 ?>
 <section class="admin-shell desk">
     <div class="admin-topbar">
@@ -33,11 +34,12 @@ $signal = (string) ($payload['market_signal'] ?? '');
         <form class="review-form" id="review-form" method="post" action="<?= e(url('admin/review/' . $id)) ?>" data-review-form>
             <?php foreach ($fields as $key => [$label, $rows, $max]): ?>
                 <?php if ($key === 'signal_reason'): ?>
-                    <fieldset class="review-signal"><legend>对市场的影响</legend>
+                    <fieldset class="review-signal"<?= $fillSignal ? ' data-signal-url="' . e(url('admin/review/' . $id . '/signal')) . '"' : '' ?>><legend>对市场的影响</legend>
                         <?php foreach (['good' => '利好', 'neutral' => '中性', 'bad' => '利空'] as $value => $name): ?>
                             <label><input type="radio" name="market_signal" value="<?= $value ?>"<?= $signal === $value ? ' checked' : '' ?><?= $isOpen ? '' : ' disabled' ?>><?= $name ?></label>
                         <?php endforeach; ?>
                     </fieldset>
+                    <p class="signal-note" data-signal-note role="status"><?= !$isOpen ? '' : ($fillSignal ? 'AI 正在填写…' : (draft_field_text($payload, 'signal_reason') !== '' ? '已填好，请核对，可以改。' : '')) ?></p>
                 <?php endif; ?>
                 <label for="f-<?= e($key) ?>"><?= e($label) ?><?php if ($key === 'body'): ?> <small>空一行就是新的一段</small><?php endif; ?></label>
                 <textarea id="f-<?= e($key) ?>" name="<?= e($key) ?>" rows="<?= (int) $rows ?>" maxlength="<?= (int) $max ?>"<?= $isOpen ? '' : ' readonly' ?>><?= e(draft_field_text($payload, $key)) ?></textarea>

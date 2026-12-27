@@ -195,7 +195,8 @@ function article_key_numbers(int $articleId): array
 
 function article_mood_value($signal): ?int
 {
-    $map = ['good' => 1, 'neutral' => 0, 'bad' => -1];
+    $map = ['good' => 1, 'neutral' => 0, 'bad' => -1, 'positive' => 1, 'negative' => -1, 'bullish' => 1, 'bearish' => -1, 'mixed' => 0,
+        '利好' => 1, '中性' => 0, '利空' => -1];
     $signal = strtolower(trim(is_scalar($signal) ? (string) $signal : ''));
     return $map[$signal] ?? null;
 }

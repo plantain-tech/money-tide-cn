@@ -202,7 +202,7 @@ function assess_pending_drafts(int $limit = 8, int $pauseSec = 2, int $maxTries 
     }
     ensure_auto_review_schema();
     $pdo = db();
-    $summary = ['total' => 0, 'auto' => 0, 'review' => 0, 'failed' => 0, 'details' => []];
+    $summary = ['total' => 0, 'auto' => 0, 'review' => 0, 'failed' => 0, 'signals' => 0, 'details' => []];
     if (!$pdo instanceof PDO) {
         return $summary;
     }
@@ -252,6 +252,9 @@ function assess_pending_drafts(int $limit = 8, int $pauseSec = 2, int $maxTries 
             sleep($pauseSec);
         }
     }
+
+    // Impact (利好 / 利空) and its reason must be there when the editor opens a draft.
+    $summary['signals'] = fill_draft_signals();
 
     if (function_exists('record_event')) {
         record_event('draft_assess_batch', ['source' => $summary['auto'] . ' auto / ' . $summary['review'] . ' review']);

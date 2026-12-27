@@ -85,6 +85,122 @@ function draft_field_text(array $payload, string $field): string
         : trim((string) $value);
 }
 
+/* ── 利好 / 利空 and its reason, filled in before the editor opens a draft ── */
+
+/** 'good', 'neutral' or 'bad'; '' when the AI left it out. */
+function draft_signal(array $payload): string
+{
+    return [1 => 'good', 0 => 'neutral', -1 => 'bad'][article_mood_value($payload['market_signal'] ?? '') ?? 9] ?? '';
+}
+
+function draft_needs_signal(array $payload): bool
+{
+    return draft_signal($payload) === ''
+        || (draft_field_text($payload, 'signal_reason') === '' && empty($payload['_no_reason']));
+}
+
+/** The AI's reason if it is safe to show: Chinese, short, no trading advice, no figure the draft doesn't contain. */
+function clean_signal_reason($reason, string $articleText): string
+{
+    $reason = trim((string) preg_replace('/\s+/u', ' ', is_scalar($reason) ? (string) $reason : ''));
+    if (!preg_match('/\p{Han}/u', $reason) || mb_strlen($reason, 'UTF-8') > 120
+        || preg_match('/(?:建议|应该|应当|可以|适合|值得)[^，。]{0,6}(?:买入|卖出|买进|抛售|加仓|减仓|抄底|持有)/u', $reason)) {
+        return '';
+    }
+    preg_match_all('/\d+(?:[.,]\d+)*/', $reason, $figures);
+    preg_match_all('/\d+(?:[.,]\d+)*/', $articleText, $known);
+    $plain = static fn (array $list): array => array_map(static fn (string $n): string => str_replace(',', '', $n), $list);
+    return array_diff($plain($figures[0]), $plain($known[0])) ? '' : $reason;
+}
+
+/**
+ * Ask the AI for the impact and reason of waiting drafts that lack them, several
+ * per call, $firstId first. Only empty fields are filled. Returns how many drafts changed.
+ */
+function fill_draft_signals(int $firstId = 0, int $batch = 8): int
+{
+    $pdo = db();
+    if (!$pdo instanceof PDO || !ai_provider_status()['ready'] || !ai_usage_allowed() || gemini_all_exhausted()) {
+        return 0;
+    }
+    $open = "status IN ('generated', 'needs_review', 'reviewed', 'approved')";
+    try {
+        $rows = $pdo->query("SELECT id, draft_payload FROM ai_drafts WHERE {$open}
+            ORDER BY CASE WHEN id = {$firstId} THEN 0 ELSE 1 END, id DESC LIMIT 200")->fetchAll() ?: [];
+    } catch (Throwable $exception) {
+        return 0;
+    }
+    $names = ['good' => '利好', 'neutral' => '中性', 'bad' => '利空'];
+    $texts = [];
+    $list = '';
+    foreach ($rows as $row) {
+        $payload = json_decode((string) $row['draft_payload'], true) ?: [];
+        if (count($texts) >= $batch || !draft_needs_signal($payload)) {
+            continue;
+        }
+        $text = '';
+        foreach (['title', 'dek', 'brief', 'why_it_matters', 'body'] as $key) {
+            $text .= draft_field_text($payload, $key) . "\n";
+        }
+        $texts[(int) $row['id']] = $text;
+        $signal = draft_signal($payload);
+        $list .= '[' . (int) $row['id'] . ']' . ($signal !== '' ? '（已判断为' . $names[$signal] . '，只需写理由）' : '') . "\n"
+            . mb_substr($text, 0, 1200, 'UTF-8') . "\n";
+    }
+    if (!$texts) {
+        return 0;
+    }
+    $prompt = "下面是等待人工审稿的中文财经文章，每篇以 [id] 开头。\n\n" . $list
+        . "\n请为每篇文章给出：\n"
+        . "1) market_signal：这条新闻对它报道的公司、市场或经济是有利还是不利。只能填 good（利好）、neutral（中性）或 bad（利空）；好坏参半或看不清时填 neutral。已判断过的照原样返回。\n"
+        . "2) signal_reason：一句通俗的简体中文，最多 40 个字，说明为什么这样判断。必须填写，中性也要写。只依据该篇文章里的事实，不要出现文章里没有的数字，不要给买卖建议。\n"
+        . '严格只返回 JSON：{"items":[{"id":123,"market_signal":"good","signal_reason":"…"}]}';
+    ai_task_tier('light');
+    $resp = call_simple_json_api($prompt, ['items']);
+    $provider = ai_provider_status();
+    log_ai_usage($provider['provider'], $provider['model'], 'draft-signal', strlen($prompt), $resp['ok'] ? 'ok' : 'error', $resp['ok'] ? '' : (string) ($resp['message'] ?? ''));
+    if (!$resp['ok']) {
+        return 0;
+    }
+    db_live();
+    $filled = 0;
+    foreach ((array) $resp['payload']['items'] as $item) {
+        $id = is_array($item) ? (int) ($item['id'] ?? 0) : 0;
+        if (!isset($texts[$id])) {
+            continue;
+        }
+        try {
+            // Read again: the editor may have saved while the AI was thinking.
+            $st = db()->prepare("SELECT draft_payload FROM ai_drafts WHERE id = :id AND {$open}");
+            $st->execute(['id' => $id]);
+            $json = (string) $st->fetchColumn();
+            $payload = json_decode($json, true) ?: [];
+            if (!$payload || !draft_needs_signal($payload)) {
+                continue;
+            }
+            $new = $payload;
+            $suggested = draft_signal($item);
+            $signal = draft_signal($payload) ?: $suggested;
+            if ($signal === '') {
+                continue;
+            }
+            $new['market_signal'] = $signal;
+            // A reason written for 利好 must not end up under 利空.
+            if (draft_field_text($payload, 'signal_reason') === '' && ($suggested === '' || $suggested === $signal)) {
+                $new['signal_reason'] = clean_signal_reason($item['signal_reason'] ?? '', $texts[$id]);
+            }
+            if ($new === $payload) {
+                continue;
+            }
+            $st = db()->prepare("UPDATE ai_drafts SET draft_payload = :new WHERE id = :id AND draft_payload = :old AND {$open}");
+            $st->execute(['new' => json_encode($new, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), 'id' => $id, 'old' => $json]);
+            $filled += $st->rowCount();
+        } catch (Throwable $exception) {
+        }
+    }
+    return $filled;
+}
+
 /**
  * Things that must not reach readers. 'block' stops publishing: notes the AI
  * left for the editor. 'warn' is worth a look: bracketed notes, stray English.
@@ -226,6 +342,10 @@ function save_reviewed_draft(int $draftId, array $input): array
     }
     if (in_array($input['market_signal'] ?? null, ['good', 'neutral', 'bad'], true)) {
         $new['market_signal'] = $input['market_signal'];
+    }
+    // Deleted on purpose: don't fill it in again, unless the impact changed and needs a new reason.
+    if (draft_field_text($payload, 'signal_reason') !== '' && draft_field_text($new, 'signal_reason') === '') {
+        $new['_no_reason'] = draft_signal($new) === draft_signal($payload);
     }
     if ($new === $payload) {
         return ['ok' => true, 'message' => '没有改动。'];

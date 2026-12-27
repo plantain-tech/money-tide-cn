@@ -2146,6 +2146,29 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
     exit;
 }
 
+// Fill in a missing 利好 / 利空 and its reason while the editor reads.
+if (preg_match('#^admin/review/(\d+)/signal$#', $route, $matches) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_admin();
+    session_write_close(); // the AI takes a few seconds; don't hold up the editor's other clicks
+    @set_time_limit(120);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $draftId = (int) $matches[1];
+    $draft = ai_draft_by_id($draftId);
+    if ($draft && draft_needs_signal((array) $draft['draft_payload'])) {
+        fill_draft_signals($draftId);
+        $draft = ai_draft_by_id($draftId);
+    }
+    $payload = (array) ($draft['draft_payload'] ?? []);
+    echo json_encode([
+        'ok' => $draft && !draft_needs_signal($payload),
+        'signal' => draft_signal($payload),
+        'reason' => draft_field_text($payload, 'signal_reason'),
+        'quota' => !ai_usage_allowed(),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 // Vouch for an older article (or take that back), so search engines may list it.
 if (preg_match('#^admin/articles/(\d+)/reviewed$#', $route, $matches) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     require_admin();
