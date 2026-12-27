@@ -639,6 +639,10 @@ function save_article(array $input, ?int $id = null): array
                 set_article_tags($articleId, $tagList);
             }
         }
+        // Published by hand: the person who pressed the button is the reviewer.
+        if ($data['status'] === 'published' && (string) ($existing['status'] ?? '') !== 'published') {
+            mark_article_reviewed($articleId);
+        }
         return ['ok' => true, 'errors' => [], 'id' => $articleId];
     } catch (Throwable $exception) {
         return ['ok' => false, 'errors' => ['保存失败：标题别名可能重复，或数据库暂时不可用。'], 'id' => $id, 'data' => $data];
@@ -995,6 +999,7 @@ function transition_article_status(int $id, string $status): array
                     'id' => $id,
                 ]);
             record_article_audit($id, 'status_change', (string) $article['status'], 'published', 'Published through workflow.');
+            mark_article_reviewed($id);
             return ['ok' => true, 'errors' => []];
         } catch (Throwable $exception) {
             return ['ok' => false, 'errors' => ['更新状态失败。']];

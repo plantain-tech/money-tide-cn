@@ -136,7 +136,7 @@ $scoreClass = static function (int $s): string {
             <?php if (!empty($synthRun['drafts'])): ?>
                 <p class="news-action-hint">已生成草稿：
                     <?php foreach ($synthRun['drafts'] as $did): ?>
-                        <a class="link-button" href="<?= e(url('admin/ai-drafts/' . (int) $did)) ?>">#<?= e((string) (int) $did) ?></a>
+                        <a class="link-button" href="<?= e(url('admin/review/' . (int) $did)) ?>">#<?= e((string) (int) $did) ?></a>
                     <?php endforeach; ?>
                     · <a class="link-button" href="<?= e(url('admin/ai-drafts')) ?>">查看草稿队列 →</a>
                 </p>
@@ -195,7 +195,7 @@ $scoreClass = static function (int $s): string {
                 </div>
                 <div class="cluster-actions">
                     <?php if (!empty($cl['draft_id'])): ?>
-                        <a class="button button-small" href="<?= e(url('admin/ai-drafts/' . (int) $cl['draft_id'])) ?>">📄 查看草稿 #<?= e((string) (int) $cl['draft_id']) ?> →</a>
+                        <a class="button button-small" href="<?= e(url('admin/review/' . (int) $cl['draft_id'])) ?>">📄 查看草稿 #<?= e((string) (int) $cl['draft_id']) ?> →</a>
                     <?php elseif ($cl['status'] !== 'skipped'): ?>
                         <form method="post" action="<?= e(url('admin/story-clusters')) ?>" class="inline-action news-fetch-form" data-news-fetch>
                             <input type="hidden" name="action" value="synthesize">

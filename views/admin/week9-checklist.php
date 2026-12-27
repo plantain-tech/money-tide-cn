@@ -80,15 +80,15 @@ $days = [
         </section>
 
         <section class="newsletter-block">
-            <h2>🎚 调自动通过阈值</h2>
-            <p>AI 置信度 ≥ 阈值的草稿自动通过；低于阈值的留给你人工核查。阈值越高 = 越谨慎、转人工越多；越低 = 越自动、越大胆。</p>
+            <h2>🎚 调推荐分数线</h2>
+            <p>AI 置信度 ≥ 分数线的草稿标为「推荐」；低于的标为「需细看」。两种都要你批准后才发布。分数线越高，推荐越少、越严。</p>
             <form method="post" action="<?= e(url('admin/week9-checklist')) ?>" class="cms-form" data-threshold-form>
                 <input type="hidden" name="action" value="save_threshold">
                 <div class="threshold-control">
                     <output class="threshold-bubble" data-threshold-bubble><?= e((string) $threshold) ?></output>
                     <input type="range" name="review_threshold" min="30" max="100" step="1"
                         value="<?= e((string) $threshold) ?>" data-threshold-range>
-                    <div class="threshold-scale"><span>30 最激进</span><span>65 平衡</span><span>100 谨慎</span></div>
+                    <div class="threshold-scale"><span>30 最松</span><span>65 平衡</span><span>100 最严</span></div>
                 </div>
                 <div class="cms-form-actions"><button class="button button-small" type="submit">保存阈值</button></div>
                 <p class="news-action-hint">当前生效阈值 <strong><?= e((string) $threshold) ?></strong> 分。越低发布越多、但质量风险越高：30–40 = 最大产量（适合冲量/测试），50–65 = 平衡，75–85 = 稳健。低阈值时建议多留意 AI 审核台与已发布文章质量。</p>

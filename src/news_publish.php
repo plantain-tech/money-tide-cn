@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Sprint 1 · Day 9·5 — Auto-publish + assemble daily category newsletters.
  *
- * Approved AI drafts (status 'approved' from the D9·4 gate) become PUBLISHED
+ * Drafts a person approved (editorial_review.php) become PUBLISHED
  * articles; then the day's published articles are auto-assembled into one
  * newsletter issue PER CATEGORY (status 'ready'). Assembling is NOT sending —
  * broadcast stays a separate manual/Sprint-2 step (no auto-send here).
@@ -60,9 +60,32 @@ function publish_one_approved_draft(int $draftId): array
     if ((string) $draft['status'] === 'converted') {
         return ['ok' => true, 'code' => 'exists', 'article_id' => (int) ($draft['article_id'] ?? 0), 'message' => '该草稿已发布。'];
     }
+    // The one gate every publishing path goes through: a person approved this draft.
+    $approvedBy = draft_approved_by($draftId);
+    if ($approvedBy === '') {
+        return ['ok' => false, 'code' => 'approval', 'message' => '还没有人工批准。'];
+    }
     $categoryId = category_id_by_slug((string) $draft['section_slug']);
     if ($categoryId <= 0) {
         return ['ok' => false, 'code' => 'category', 'message' => '找不到对应栏目。'];
+    }
+    // Claim it first, so a double click or the scheduled run can't publish it twice.
+    $release = static function (): void {
+    };
+    $pdo = db();
+    if ($pdo instanceof PDO) {
+        try {
+            $claim = $pdo->prepare("UPDATE ai_drafts SET status = 'converted' WHERE id = :id AND status <> 'converted'");
+            $claim->execute(['id' => $draftId]);
+            if ($claim->rowCount() < 1) {
+                return ['ok' => true, 'code' => 'exists', 'article_id' => 0, 'message' => '该草稿正在发布。'];
+            }
+            $release = static function () use ($draftId): void {
+                update_ai_draft_status($draftId, 'needs_review');
+            };
+        } catch (Throwable $exception) {
+            return ['ok' => false, 'code' => 'db', 'message' => '数据库暂时不可用。'];
+        }
     }
 
     $payload = is_array($draft['draft_payload'] ?? null) ? $draft['draft_payload'] : [];
@@ -124,6 +147,7 @@ function publish_one_approved_draft(int $draftId): array
     ]);
 
     if (empty($result['ok'])) {
+        $release();
         return ['ok' => false, 'code' => 'save', 'message' => implode(' ', (array) ($result['errors'] ?? ['发布失败。']))];
     }
 
@@ -136,6 +160,7 @@ function publish_one_approved_draft(int $draftId): array
         } catch (Throwable $exception) {
         }
     }
+    save_article_review($articleId, $approvedBy, describe_sources((array) ($draft['source_links'] ?? [])));
     if (function_exists('record_event')) {
         record_event('draft_published', ['slug' => (string) $draft['section_slug'], 'source' => 'article:' . $articleId]);
     }
@@ -174,6 +199,7 @@ function publish_approved_drafts(int $limit = 12): array
     if (!$pdo instanceof PDO) {
         return $summary;
     }
+    return_ai_approved_drafts();
     try {
         $rows = $pdo->query("SELECT id FROM ai_drafts WHERE status = 'approved' ORDER BY id ASC LIMIT " . max(1, min(50, $limit)))->fetchAll() ?: [];
     } catch (Throwable $exception) {

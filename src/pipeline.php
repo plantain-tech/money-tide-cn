@@ -298,7 +298,7 @@ function run_daily_pipeline(string $trigger = 'cron', array $opts = []): array
     $status = empty($errors) ? 'ok' : 'error';
     $duration = (int) round(microtime(true) - $started);
     $summary = sprintf(
-        '抓取 %d · 聚类 %d · 草稿 %d · 自动通过 %d/转人工 %d · 发布 %d · 早报 %d',
+        '抓取 %d · 聚类 %d · 草稿 %d · 推荐 %d/需细看 %d · 发布 %d · 早报 %d',
         $stages['ingest']['new_items'] ?? 0,
         $stages['cluster']['clusters'] ?? 0,
         $stages['synthesize']['drafts'] ?? 0,

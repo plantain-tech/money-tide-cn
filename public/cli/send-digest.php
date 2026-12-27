@@ -76,6 +76,15 @@ if (!$dry && function_exists('set_pipeline_setting')) {
     set_pipeline_setting('digest_lock', '');
 }
 
+// Once a day: tell the editor what is waiting for approval.
+if (!$dry) {
+    try {
+        digest_out(send_review_reminder());
+    } catch (Throwable $exception) {
+        digest_out('审稿提醒：' . $exception->getMessage());
+    }
+}
+
 // This job runs every hour, so it also catches up on article pictures.
 if (!$dry) {
     try {

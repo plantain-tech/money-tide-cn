@@ -3,15 +3,13 @@
 declare(strict_types=1);
 
 /**
- * Sprint 1 · Day 9·4 — Fact-check gate (the human 5%).
+ * Sprint 1 · Day 9·4 — Fact-check before human review.
  *
  * After synthesis, an AI "fact-check editor" scores each draft's confidence
- * (0-100) and flags risky / unverifiable claims. Routing:
- *   confidence >= threshold AND no HIGH-severity flag  -> auto-approve
- *   otherwise                                          -> human review queue
- *
- * The human queue is the 5%: one-click 批准 / 退回. Builds on the existing
- * ai_drafts statuses (generated -> needs_review -> approved/rejected).
+ * (0-100) and flags risky / unverifiable claims. The score only advises:
+ * every draft goes to the review desk, and a person approves or rejects it
+ * (see editorial_review.php). recommendation 'auto_approve' now means
+ * "looks solid", not "publish".
  */
 
 function ensure_auto_review_schema(): void
@@ -46,7 +44,7 @@ function ensure_auto_review_schema(): void
 }
 
 /**
- * Confidence threshold for auto-approval. Configurable via secret
+ * Confidence from which a draft counts as "looks solid". Configurable via secret
  * AI_REVIEW_THRESHOLD (config ai.review_threshold), default 80.
  */
 function auto_review_threshold(): int
@@ -70,7 +68,7 @@ function auto_review_severity_labels(): array
 }
 
 /**
- * AI fact-check assessment of one draft. Stores result + auto-routes status.
+ * AI fact-check of one draft. Stores the result and puts the draft on the review desk.
  */
 function assess_draft(int $draftId): array
 {
@@ -78,6 +76,9 @@ function assess_draft(int $draftId): array
     $draft = ai_draft_by_id($draftId);
     if (!$draft) {
         return ['ok' => false, 'code' => 'missing', 'message' => '草稿不存在。'];
+    }
+    if (in_array((string) $draft['status'], ['converted', 'accepted', 'rejected'], true)) {
+        return ['ok' => false, 'code' => 'closed', 'message' => '这篇已经处理过了。'];
     }
     $provider = ai_provider_status();
     if (!$provider['ready']) {
@@ -138,27 +139,18 @@ function assess_draft(int $draftId): array
     }
     $assessment = mb_substr(trim((string) ($payload['assessment'] ?? '')), 0, 500, 'UTF-8');
 
-    // HIGH-severity flags are still recorded and surfaced on the review screen,
-    // but are ADVISORY only — they no longer veto auto-approval. Auto-approval is
-    // governed purely by the confidence threshold (the slider on the control room).
-    $hasHigh = false;
-    foreach ($normFlags as $f) {
-        if ($f['severity'] === 'high') {
-            $hasHigh = true;
-            break;
-        }
-    }
     // Deterministic number check (news_synthesize.php): unresolved money/magnitude
-    // mismatches or a dropped "in talks" hedge always go to a human editor.
+    // mismatches or a dropped "in talks" hedge are shown first to the editor.
     $numberIssues = (array) (($p['_number_check']['unresolved'] ?? []) ?: []);
     foreach ($numberIssues as $issue) {
         $normFlags[] = ['claim' => mb_substr((string) $issue, 0, 300, 'UTF-8'), 'severity' => 'high', 'note' => '数字/金额自动核对未通过，请对照原文确认后再发布。'];
     }
     $threshold = auto_review_threshold();
     $recommendation = ($confidence >= $threshold && !$numberIssues) ? 'auto_approve' : 'needs_review';
-    $decision = $recommendation === 'auto_approve' ? 'approved' : 'pending';
-    $decidedBy = $recommendation === 'auto_approve' ? 'ai' : null;
-    $decidedAt = $recommendation === 'auto_approve' ? date('Y-m-d H:i:s') : null;
+    // The AI never decides: only a person can approve (record_human_decision).
+    $decision = 'pending';
+    $decidedBy = null;
+    $decidedAt = null;
 
     $pdo = db();
     if ($pdo instanceof PDO) {
@@ -183,8 +175,7 @@ function assess_draft(int $draftId): array
         }
     }
 
-    // Auto-route the draft status.
-    update_ai_draft_status($draftId, $recommendation === 'auto_approve' ? 'approved' : 'needs_review');
+    update_ai_draft_status($draftId, 'needs_review');
 
     if (function_exists('record_event')) {
         record_event('draft_assessed', ['slug' => (string) ($draft['section_slug'] ?? ''), 'source' => $recommendation . ':' . $confidence]);
@@ -196,7 +187,7 @@ function assess_draft(int $draftId): array
         'recommendation' => $recommendation,
         'confidence' => $confidence,
         'flags' => count($normFlags),
-        'message' => ($recommendation === 'auto_approve' ? '✅ 自动通过' : '🔎 转人工审核') . '（置信度 ' . $confidence . '，' . count($normFlags) . ' 个标记）',
+        'message' => ($recommendation === 'auto_approve' ? '✅ 推荐，等你批准' : '🔎 需细看') . '（置信度 ' . $confidence . '，' . count($normFlags) . ' 个标记）',
     ];
 }
 
@@ -353,8 +344,7 @@ function assess_queue_ids(string $mode = 'new'): array
             $sql = "SELECT ar.draft_id AS id
                 FROM auto_reviews ar
                 INNER JOIN ai_drafts d ON d.id = ar.draft_id
-                WHERE ar.recommendation = 'needs_review' AND ar.decision = 'pending'
-                  AND d.status <> 'converted'
+                WHERE ar.decision = 'pending' AND d.status IN ('needs_review', 'reviewed')
                 ORDER BY ar.draft_id DESC LIMIT 20";
         } else {
             $sql = "SELECT d.id
@@ -391,42 +381,6 @@ function auto_review_for_draft(int $draftId): ?array
 }
 
 /**
- * The human queue: drafts the AI routed to needs_review, still pending.
- */
-function review_queue(array $filters = []): array
-{
-    ensure_auto_review_schema();
-    $pdo = db();
-    if (!$pdo instanceof PDO) {
-        return [];
-    }
-    $sql = "SELECT ar.*, d.section_slug, d.draft_payload, d.status AS draft_status
-            FROM auto_reviews ar
-            INNER JOIN ai_drafts d ON d.id = ar.draft_id
-            WHERE ar.recommendation = 'needs_review' AND ar.decision = 'pending'";
-    $params = [];
-    if (!empty($filters['section_slug'])) {
-        $sql .= ' AND d.section_slug = :slug';
-        $params['slug'] = $filters['section_slug'];
-    }
-    $sql .= ' ORDER BY ar.confidence ASC, ar.id DESC LIMIT 100';
-    try {
-        $st = $pdo->prepare($sql);
-        $st->execute($params);
-        $rows = $st->fetchAll() ?: [];
-    } catch (Throwable $exception) {
-        return [];
-    }
-    foreach ($rows as &$row) {
-        $payload = json_decode((string) ($row['draft_payload'] ?? '{}'), true) ?: [];
-        $row['title'] = (string) ($payload['title'] ?? ('草稿 #' . (int) $row['draft_id']));
-        $row['dek'] = (string) ($payload['dek'] ?? '');
-        $row['flags'] = json_decode((string) ($row['flags'] ?? '[]'), true) ?: [];
-    }
-    return $rows;
-}
-
-/**
  * One-click human decision: approve -> draft approved; reject -> draft rejected.
  */
 function record_human_decision(int $draftId, string $decision, string $note = ''): array
@@ -441,13 +395,24 @@ function record_human_decision(int $draftId, string $decision, string $note = ''
     }
     $user = function_exists('current_user') ? current_user() : null;
     $by = is_array($user) ? (string) ($user['email'] ?? 'admin') : 'admin';
+    if (in_array($by, system_reviewers(), true)) {
+        return ['ok' => false, 'message' => '必须由登录的编辑审稿。'];
+    }
     try {
+        // Never reopen one that is already published (or being published right now).
+        $claim = $pdo->prepare("UPDATE ai_drafts SET status = :s WHERE id = :id AND status NOT IN ('converted', 'accepted')");
+        $claim->execute(['s' => $decision, 'id' => $draftId]);
+        $status = (string) ($pdo->query('SELECT status FROM ai_drafts WHERE id = ' . $draftId)->fetchColumn() ?: '');
+        if ($status !== $decision) {
+            return ['ok' => false, 'message' => $status === '' ? '草稿不存在。' : '这篇已经发布了。'];
+        }
+        // A draft written by hand may not have been scored yet.
+        $pdo->prepare('INSERT IGNORE INTO auto_reviews (draft_id) VALUES (:d)')->execute(['d' => $draftId]);
         $pdo->prepare('UPDATE auto_reviews SET decision = :dec, decided_by = :by, decided_at = NOW() WHERE draft_id = :d')
             ->execute(['dec' => $decision, 'by' => $by, 'd' => $draftId]);
     } catch (Throwable $exception) {
         return ['ok' => false, 'message' => '保存失败：' . $exception->getMessage()];
     }
-    update_ai_draft_status($draftId, $decision === 'approved' ? 'approved' : 'rejected');
     if (function_exists('record_event')) {
         record_event('draft_human_decision', ['source' => $decision]);
     }
@@ -463,9 +428,9 @@ function auto_review_summary(): array
         return $out;
     }
     try {
-        $out['pending_review'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE recommendation='needs_review' AND decision='pending'")->fetchColumn();
+        $out['pending_review'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews ar INNER JOIN ai_drafts d ON d.id = ar.draft_id WHERE ar.decision='pending' AND d.status IN ('needs_review','generated','reviewed','approved')")->fetchColumn();
         $out['auto_approved'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE recommendation='auto_approve'")->fetchColumn();
-        $out['human_approved'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE recommendation='needs_review' AND decision='approved'")->fetchColumn();
+        $out['human_approved'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE decision='approved' AND decided_by IS NOT NULL AND decided_by NOT IN ('', 'ai', 'auto_ttl')")->fetchColumn();
         $out['rejected'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE decision='rejected'")->fetchColumn();
         $out['unassessed'] = (int) $pdo->query("SELECT COUNT(*) FROM ai_drafts d LEFT JOIN auto_reviews ar ON ar.draft_id=d.id WHERE d.status='generated' AND ar.id IS NULL")->fetchColumn();
         $avg = $pdo->query('SELECT AVG(confidence) FROM auto_reviews')->fetchColumn();

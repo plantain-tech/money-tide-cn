@@ -3,6 +3,7 @@ $pageTitle = (string) $issue['subject'] . ' - 钱潮早报';
 $pageDescription = ui_issue_text($issue['intro'] ?? '钱潮早报本期内容。');
 $canonicalPath = 'newsletter/' . (string) ($issue['slug'] ?: ('issue-' . $issue['id']));
 $first = $issue['articles'][0] ?? null;
+$noindex = !articles_all_reviewed(array_column($issue['articles'], 'id'));
 foreach ($issue['articles'] as $article) {
     page_pictures(article_media_url($article)); // the header must not repeat a picture from the list
 }

@@ -201,7 +201,7 @@ try {
 // Logging tail (reconnect-safe) — always reached so a row is written.
 $duration = (int) round($elapsed());
 $summary = sprintf(
-    '[%s] 抓取 %d · 聚类 %d · 草稿 %d · 自动通过 %d/转人工 %d · 发布 %d · 早报 %d',
+    '[%s] 抓取 %d · 聚类 %d · 草稿 %d · 推荐 %d/需细看 %d · 发布 %d · 早报 %d',
     $stage,
     $stages['ingest']['new_items'],
     $stages['cluster']['clusters'],

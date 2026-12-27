@@ -9,7 +9,7 @@ $pageTitle = '发布与早报组装 - 钱潮 Money Tide';
             <p>把「已批准」的草稿一键发布为正式文章，再按栏目把今天发布的文章自动组装成每个栏目一份早报（状态「可发送」）。组装不等于发送——广播仍是单独的人工步骤。</p>
         </div>
         <div class="admin-actions">
-            <a class="ghost-link" href="<?= e(url('admin/review-queue')) ?>">AI 审核台</a>
+            <a class="ghost-link" href="<?= e(url('admin/review-queue')) ?>">审稿台</a>
             <a class="ghost-link" href="<?= e(url('admin/newsletter')) ?>">早报期号</a>
             <a class="ghost-link" href="<?= e(url('admin/articles')) ?>">文章管理</a>
             <a class="ghost-link" href="<?= e(url('admin')) ?>">工作台</a>

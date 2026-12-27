@@ -7779,3 +7779,82 @@ main:has(.nc-read) { overflow: visible; } /* the site-wide clip would stop the p
     .is-admin-area :is(.admin-row-actions a, .inline-action .link-button, .link-button, .calendar-event-actions a, .admin-table-row > a, .admin-bar-logout) { min-height: 44px; display: inline-flex; align-items: center; }
     .is-admin-area .link-button { min-width: 36px; justify-content: center; }
 }
+
+/* ── Review desk (审稿台) ──────────────────────────────────────────────────── */
+.status-banner.is-error { background: #ffd9d2; }
+.review-call { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding: 16px 18px; margin: 16px 0; border: 2px solid var(--ink); background: var(--lime); color: var(--ink); transition: transform .15s, box-shadow .15s; }
+.review-call:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.review-call > strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.review-call > span { flex: 1 1 240px; }
+.review-call > b { border-bottom: 2px solid var(--ink); }
+.review-mark form { margin: 0 0 0 auto; }
+.review-mark > span { flex: 1 1 260px; }
+
+.desk h2 { margin: 28px 0 12px; font-size: 1.25rem; }
+.desk-today { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; padding: 18px 20px; border: 2px solid var(--ink); background: var(--paper-strong); margin-top: 16px; }
+.desk-today p { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.desk-today p strong { font-size: 1.25rem; }
+.desk-today p span { color: var(--muted); }
+.desk-today i { grid-column: 1 / -1; grid-row: 2; height: 10px; border: 2px solid var(--ink); background: linear-gradient(var(--lime), var(--lime)) left / calc(var(--done) * 20%) 100% no-repeat, var(--white); animation: desk-fill .7s cubic-bezier(.2, .8, .2, 1); }
+@keyframes desk-fill { from { background-size: 0 100%, auto; } }
+.desk-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.desk-item { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #cfc6b6; }
+.desk-item form { margin: 0; flex-shrink: 0; }
+.desk-link { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 16px 10px; color: var(--ink); transition: background .15s, padding .15s; }
+.desk-link:hover, .desk-link:focus-visible { background: var(--paper-strong); padding-left: 16px; }
+.desk-link small, .desk-link span { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.desk-link strong { font-size: 1.12rem; line-height: 1.45; }
+.desk-link em { font-style: normal; font-size: .88rem; font-weight: 700; }
+.desk-link em.is-high { color: #b3261a; }
+.desk-more { margin-top: 22px; border-top: 2px solid var(--ink); }
+.desk-more > summary { cursor: pointer; font-weight: 800; padding: 14px 0; min-height: 44px; }
+.desk-more .cms-form { margin-bottom: 18px; }
+.desk-more .desk-list { border-top: 0; }
+.desk-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; align-items: start; }
+.desk-fields small { font-weight: 400; color: var(--muted); line-height: 1.5; }
+.desk-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
+
+main:has(.review-page) { overflow: visible; } /* lets the approve bar and side notes stay on screen */
+.review-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 34px; align-items: start; margin-top: 18px; padding-bottom: 30px; }
+.review-form { display: grid; }
+.review-form > label, .review-signal legend { font-weight: 800; margin: 16px 0 6px; padding: 0; }
+.review-form > label:first-child { margin-top: 0; }
+.review-form label small { font-weight: 400; color: var(--muted); }
+.review-form textarea { width: 100%; border: 1px solid #8d8678; background: var(--white); padding: 12px 14px; font: inherit; font-size: 17px; line-height: 1.75; resize: vertical; transition: border-color .15s, box-shadow .15s; }
+.review-form textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 2px var(--lime); outline: 2px solid var(--ink); }
+.review-form textarea::selection { background: #ffe14a; color: #111; }
+#f-title { font-weight: 800; font-size: 20px; }
+.review-signal { border: 0; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.review-signal label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.review-signal input, .review-bar input { width: 20px; height: 20px; accent-color: var(--ink); flex-shrink: 0; }
+.review-side { position: sticky; top: 16px; max-height: calc(100vh - 130px); overflow: auto; }
+.review-side h2 { margin: 0 0 10px; }
+.review-side h2:not(:first-child) { margin-top: 26px; }
+.review-side a { border-bottom: 1px solid; }
+.review-flag-text { overflow-wrap: anywhere; }
+.find-in-text { justify-self: start; align-self: flex-start; border: 0; background: none; padding: 6px 0; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink); }
+.review-sources { list-style: none; margin: 0; padding: 0; }
+.review-sources a { display: grid; gap: 2px; padding: 10px 0; line-height: 1.45; border-bottom: 1px solid #cfc6b6; }
+.review-sources a:hover { background: var(--paper-strong); }
+.review-sources span { color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+.review-bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 12px 16px; border: 2px solid var(--ink); background: var(--paper-strong); }
+.review-bar > label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.review-bar > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.review-bar form { margin: 0; }
+.review-bar .button[aria-busy=true] { opacity: .75; pointer-events: none; }
+@media (max-width: 980px) {
+    .review-page { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .review-side { position: static; max-height: none; }
+}
+@media (max-width: 560px) {
+    .desk-today { grid-template-columns: 1fr; }
+    .desk-today i { grid-row: auto; }
+    .desk-item { align-items: flex-start; gap: 6px; }
+    .desk-item form { padding-top: 16px; }
+    .review-bar { margin-inline: -4px; padding: 8px 10px; gap: 4px 8px; }
+    .review-bar > label { font-size: .92rem; }
+    .review-bar > div { width: 100%; gap: 6px; }
+    .review-bar > div > .button:last-child { flex: 1; }
+    .review-bar .button { padding-inline: 10px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .desk-today i { animation: none; } .desk-link, .review-call { transition: none; } }

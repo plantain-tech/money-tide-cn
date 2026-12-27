@@ -316,6 +316,8 @@ function build_ai_draft_prompt(array $form, array $sources, array $template): st
         . "Write in Simplified Chinese. Do not invent facts, numbers, quotes, or source details. "
         . "Keep editor verification reminders, source concerns, and risk notes in source_notes or risk_notes only. "
         . "Do not add editor notes, AI-assisted labels, or disclaimers at the end of the article body. "
+        . "Never mention the material you were given (no 「素材」, no 「（注：…）」) in any reader-facing field, and leave no "
+        . "untranslated English words except names, tickers and common abbreviations. "
         . "Also return `tags`: 3-6 short topic tags for this article, no duplicates. Use the common ENGLISH "
         . "name for proper nouns (e.g. Apple, Nvidia, Bitcoin, Fed) and concise Simplified Chinese for themes "
         . "(e.g. 人工智能, 关税, 财报). Tags must be specific to THIS article; only lean into the trending "
@@ -828,6 +830,7 @@ function convert_ai_draft_to_article(int $id): array
 
     if ($result['ok']) {
         update_ai_draft_status($id, 'accepted');
+        save_article_review((int) $result['id'], null, describe_sources((array) $draft['source_links']));
         return ['ok' => true, 'article_id' => $result['id']];
     }
     return ['ok' => false, 'message' => implode(' ', $result['errors'] ?? ['Conversion failed.'])];

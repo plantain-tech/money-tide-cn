@@ -201,13 +201,13 @@ function pipeline_analytics_insights(array $summary): array
         $out[] = [
             'level' => 'info',
             'icon' => '🎚',
-            'text' => '自动通过率高达 ' . $summary['auto_rate'] . '%。若想多一层人工把关，可在签收台把阈值调高几分。',
+            'text' => 'AI 推荐率高达 ' . $summary['auto_rate'] . '%。若想推荐得更严，可在签收台把分数线调高几分。',
         ];
     } elseif ($summary['auto_rate'] > 0 && $summary['auto_rate'] < 40) {
         $out[] = [
             'level' => 'info',
             'icon' => '🎚',
-            'text' => '自动通过率偏低（' . $summary['auto_rate'] . '%），转人工较多。跑顺后可适当下调阈值提升自动化。',
+            'text' => 'AI 推荐率偏低（' . $summary['auto_rate'] . '%），多数稿件需要细看。',
         ];
     }
     if ($summary['avg_duration'] > 240) {
@@ -219,7 +219,7 @@ function pipeline_analytics_insights(array $summary): array
     }
 
     if (empty($out)) {
-        $out[] = ['level' => 'ok', 'icon' => '✅', 'text' => '一切正常：成功率 ' . $summary['success_rate'] . '%，自动通过率 ' . $summary['auto_rate'] . '%，无限流迹象。引擎运行健康。'];
+        $out[] = ['level' => 'ok', 'icon' => '✅', 'text' => '一切正常：成功率 ' . $summary['success_rate'] . '%，AI 推荐率 ' . $summary['auto_rate'] . '%，无限流迹象。引擎运行健康。'];
     }
     return $out;
 }

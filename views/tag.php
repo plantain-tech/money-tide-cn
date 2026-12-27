@@ -2,6 +2,7 @@
 $pageTitle = '标签：' . $tag['name'] . ' - 钱潮 Money Tide';
 $pageDescription = '钱潮 Money Tide 中关于 #' . $tag['name'] . ' 的最新文章。';
 $canonicalPath = 'tag/' . $tag['slug'];
+$noindex = reviewed_article_ids(array_column($articles, 'id')) === [];
 ?>
 <?= ui_page_head((string) $tag['name'], '共 ' . count($articles) . ' 篇文章') ?>
 <div class="body-pad">

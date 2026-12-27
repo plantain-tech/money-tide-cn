@@ -1,0 +1,89 @@
+<?php
+$pageTitle = '审稿 - 钱潮 Money Tide';
+$payload = (array) $draft['draft_payload'];
+$id = (int) $draft['id'];
+$isOpen = !in_array((string) $draft['status'], ['converted', 'accepted', 'rejected'], true);
+$flags = (array) ($review['flags'] ?? []);
+$order = ['high' => 0, 'medium' => 1, 'low' => 2];
+usort($flags, static fn (array $a, array $b): int => ($order[$a['severity'] ?? ''] ?? 1) <=> ($order[$b['severity'] ?? ''] ?? 1));
+$signal = (string) ($payload['market_signal'] ?? '');
+?>
+<section class="admin-shell desk">
+    <div class="admin-topbar">
+        <div>
+            <h1>审稿</h1>
+            <p><?= e($categoryName) ?>，<?= time_ago_html($draft['created_at']) ?>写好。今天已批准 <?= $approvedToday ?> 篇，还有 <?= $waiting ?> 篇待审。</p>
+        </div>
+        <div class="admin-actions">
+            <a class="ghost-link" href="<?= e(url('admin/review-queue')) ?>">返回审稿台</a>
+            <?php if ($isOpen): ?><a class="ghost-link" href="<?= e($nextUrl) ?>">先看下一篇</a><?php endif; ?>
+        </div>
+    </div>
+
+    <?php if ($error !== ''): ?>
+        <div class="status-banner is-error" role="alert"><strong>还没发布</strong><span><?= e($error) ?></span></div>
+    <?php elseif ($flash !== ''): ?>
+        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span></div>
+    <?php endif; ?>
+    <?php if (!$isOpen): ?>
+        <div class="status-banner is-warning"><strong>这篇已经处理过了</strong><span><?= (string) $draft['status'] === 'rejected' ? '已退回，不会发布。' : '已发布或转为文章，请在文章管理里修改。' ?></span></div>
+    <?php endif; ?>
+
+    <div class="review-page">
+        <form class="review-form" id="review-form" method="post" action="<?= e(url('admin/review/' . $id)) ?>" data-review-form>
+            <?php foreach ($fields as $key => [$label, $rows, $max]): ?>
+                <?php if ($key === 'signal_reason'): ?>
+                    <fieldset class="review-signal"><legend>对市场的影响</legend>
+                        <?php foreach (['good' => '利好', 'neutral' => '中性', 'bad' => '利空'] as $value => $name): ?>
+                            <label><input type="radio" name="market_signal" value="<?= $value ?>"<?= $signal === $value ? ' checked' : '' ?><?= $isOpen ? '' : ' disabled' ?>><?= $name ?></label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                <?php endif; ?>
+                <label for="f-<?= e($key) ?>"><?= e($label) ?><?php if ($key === 'body'): ?> <small>空一行就是新的一段</small><?php endif; ?></label>
+                <textarea id="f-<?= e($key) ?>" name="<?= e($key) ?>" rows="<?= (int) $rows ?>" maxlength="<?= (int) $max ?>"<?= $isOpen ? '' : ' readonly' ?>><?= e(draft_field_text($payload, $key)) ?></textarea>
+            <?php endforeach; ?>
+        </form>
+
+        <aside class="review-side">
+            <h2>要核对的地方</h2>
+            <?php if ($problems || $flags): ?>
+                <ul class="review-flags">
+                    <?php foreach ($problems as $p): ?>
+                        <li class="review-flag <?= $p['level'] === 'block' ? 'sev-high' : 'sev-low' ?>">
+                            <span class="review-flag-badge"><?= $p['level'] === 'block' ? '必须改' : '看一下' ?></span>
+                            <span class="review-flag-text"><strong><?= e($p['find']) ?></strong><small><?= e($p['text']) ?></small><button type="button" class="find-in-text" data-find="<?= e($p['find']) ?>">在稿件里找到它</button></span>
+                        </li>
+                    <?php endforeach; ?>
+                    <?php foreach ($flags as $f): ?>
+                        <li class="review-flag sev-<?= e((string) ($f['severity'] ?? 'medium')) ?>">
+                            <span class="review-flag-badge"><?= e($severityLabels[$f['severity'] ?? 'medium'] ?? '中等') ?></span>
+                            <span class="review-flag-text"><strong><?= e((string) ($f['claim'] ?? '')) ?></strong><?php if (!empty($f['note'])): ?><small><?= e((string) $f['note']) ?></small><?php endif; ?><button type="button" class="find-in-text" data-find="<?= e((string) ($f['claim'] ?? '')) ?>">在稿件里找到它</button></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p>AI 没有标出疑点。它不能发现所有错误，数字仍要对照来源看一遍。</p>
+            <?php endif; ?>
+
+            <h2>新闻来源</h2>
+            <?php if ($sources): ?>
+                <ul class="review-sources"><?php foreach ($sources as $s): ?><li><a href="<?= e($s['url']) ?>" target="_blank" rel="noopener"><b><?= e($s['site']) ?></b><?php if ($s['title'] !== ''): ?><span><?= e($s['title']) ?></span><?php endif; ?></a></li><?php endforeach; ?></ul>
+                <p class="news-action-hint">在新标签页打开。这些来源会显示在文章末尾。</p>
+            <?php else: ?>
+                <p>这篇没有来源，建议退回。</p>
+            <?php endif; ?>
+            <p><a href="<?= e(url('admin/ai-drafts/' . $id)) ?>">让 AI 重写某一段，或恢复旧版本</a></p>
+        </aside>
+    </div>
+
+    <?php if ($isOpen): ?>
+        <div class="review-bar">
+            <label><input type="checkbox" name="checked" value="1" form="review-form" required>我已读完全文，并对照来源核对过</label>
+            <div>
+                <form method="post" action="<?= e(url('admin/review/' . $id)) ?>"><input type="hidden" name="op" value="reject"><button class="button button-ghost" type="submit" data-confirm="退回这篇？" data-confirm-sub="它不会发布。" data-confirm-title="退回稿件" data-confirm-confirm="退回">退回</button></form>
+                <button class="button button-ghost" type="submit" form="review-form" name="op" value="save" formnovalidate>保存改动</button>
+                <button class="button" type="submit" form="review-form" name="op" value="publish">批准并发布</button>
+            </div>
+        </div>
+    <?php endif; ?>
+</section>

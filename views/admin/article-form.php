@@ -60,6 +60,18 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
         </div>
     <?php endif; ?>
 
+    <?php if ($mode === 'edit' && $currentStatus === 'published'): ?>
+        <?php $reviewRow = article_review_row($articleId); $isReviewed = !empty($reviewRow['reviewed_at']); ?>
+        <div class="status-banner <?= $isReviewed ? 'is-ready' : 'is-warning' ?> review-mark">
+            <strong><?= $isReviewed ? '已人工审核' : '未人工审核' ?></strong>
+            <span><?= $isReviewed ? '由 ' . e((string) $reviewRow['reviewed_by']) . ' 审核。Google 可以收录，也可以放广告。' : '这篇没有经过人工审核，所以 Google 不收录，也不放广告。读完并核对来源后，可以标记为已审核。' ?></span>
+            <form method="post" action="<?= e(url('admin/articles/' . $articleId . '/reviewed')) ?>">
+                <input type="hidden" name="reviewed" value="<?= $isReviewed ? '0' : '1' ?>">
+                <button class="button button-small<?= $isReviewed ? ' button-ghost' : '' ?>" type="submit"><?= $isReviewed ? '取消标记' : '我已读完并核对过' ?></button>
+            </form>
+        </div>
+    <?php endif; ?>
+
     <?php if ($mode === 'edit'): ?>
         <div class="workflow-panel">
             <div>

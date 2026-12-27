@@ -1063,7 +1063,7 @@ document.querySelectorAll('[data-autopilot-toggle]').forEach(function(btn) {
                     if (titleEl) titleEl.textContent = '没有需要处理的草稿';
                     if (sparkEl) sparkEl.textContent = '👍';
                     if (subEl) subEl.textContent = ' ';
-                    if (detailEl) detailEl.textContent = mode === 'requeue' ? '人工队列里没有待重新评估的草稿。' : '没有「已起草未审核」的草稿。';
+                    if (detailEl) detailEl.textContent = mode === 'requeue' ? '没有待重新检查的草稿。' : '没有「已起草未审核」的草稿。';
                     if (summaryEl) summaryEl.textContent = '无需处理。';
                     if (footEl) footEl.hidden = false;
                     return;
@@ -1075,7 +1075,7 @@ document.querySelectorAll('[data-autopilot-toggle]').forEach(function(btn) {
                     catch (e) { r = { ok: false, detail: e.message }; }
                     if (r.ok) { (r.recommendation === 'auto_approve') ? auto++ : review++; }
                     else { failed++; }
-                    if (detailEl) detailEl.textContent = '#' + ids[i] + '：' + (r.detail || '') + ' · 累计 自动通过 ' + auto + ' / 转人工 ' + review;
+                    if (detailEl) detailEl.textContent = '#' + ids[i] + '：' + (r.detail || '') + ' · 累计 推荐 ' + auto + ' / 需细看 ' + review;
                     setBar(i + 1, total);
                     if (i < ids.length - 1) await sleep(1500);
                 }
@@ -1083,7 +1083,7 @@ document.querySelectorAll('[data-autopilot-toggle]').forEach(function(btn) {
                 if (titleEl) titleEl.textContent = '✅ 评估完成';
                 if (subEl) subEl.textContent = '结果已写入审核台。';
                 if (sparkEl) sparkEl.textContent = '✅';
-                if (summaryEl) summaryEl.textContent = '自动通过 ' + auto + ' · 转人工 ' + review + (failed ? (' · 失败 ' + failed) : '') + ' · 用时 ' + elapsed + ' 秒';
+                if (summaryEl) summaryEl.textContent = '推荐 ' + auto + ' · 需细看 ' + review + (failed ? (' · 失败 ' + failed) : '') + ' · 用时 ' + elapsed + ' 秒';
                 if (footEl) footEl.hidden = false;
             } catch (err) {
                 if (titleEl) titleEl.textContent = '⚠️ 评估中断';
@@ -1451,3 +1451,47 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         }).join(' '));
     }
 });
+
+/* Review page: jump to a flagged sentence, protect unsaved edits, show progress while publishing. */
+(function () {
+    var form = document.querySelector('[data-review-form]');
+    if (!form) return;
+    var areas = Array.prototype.slice.call(form.querySelectorAll('textarea'));
+    function locate(text) {
+        text = (text || '').trim();
+        // The check sometimes shortens a sentence, so fall back to its first part.
+        var tries = [text, text.split(/[，。；：,;…]/)[0]].filter(function (t) { return t.length > 1; });
+        for (var t = 0; t < tries.length; t++) {
+            for (var i = 0; i < areas.length; i++) {
+                var at = areas[i].value.indexOf(tries[t]);
+                if (at >= 0) return { area: areas[i], at: at, length: tries[t].length };
+            }
+        }
+        return null;
+    }
+    document.querySelectorAll('[data-find]').forEach(function (button) {
+        if (!locate(button.getAttribute('data-find'))) { button.hidden = true; return; }
+        button.addEventListener('click', function () {
+            var hit = locate(button.getAttribute('data-find'));
+            if (!hit) { button.textContent = '已改掉'; return; }
+            var a = hit.area;
+            a.focus({ preventScroll: true });
+            a.setSelectionRange(hit.at, hit.at + hit.length);
+            a.scrollTop = Math.max(0, a.scrollHeight * (hit.at / Math.max(1, a.value.length)) - a.clientHeight / 2);
+            a.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
+    });
+    var start = areas.map(function (a) { return a.value; }).join('\u0000'), leaving = false;
+    window.addEventListener('beforeunload', function (event) {
+        if (!leaving && areas.map(function (a) { return a.value; }).join('\u0000') !== start) { event.preventDefault(); event.returnValue = ''; }
+    });
+    document.addEventListener('submit', function (event) {
+        leaving = true;
+        var button = event.submitter;
+        if (event.target === form && button) {
+            button.setAttribute('aria-busy', 'true');
+            button.textContent = button.value === 'publish' ? '正在发布，约半分钟…' : '正在保存…';
+        }
+    });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) location.reload(); });
+})();

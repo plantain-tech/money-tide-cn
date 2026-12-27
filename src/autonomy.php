@@ -105,11 +105,11 @@ function autonomy_health_checks(): array
         $pendingReview = (int) ($rev['pending_review'] ?? 0);
         $checks[] = [
             'key' => 'gate',
-            'label' => 'AI 审核闸门',
+            'label' => '审稿台',
             'icon' => '🔍',
             'state' => 'ok',
-            'value' => '阈值 ' . autonomy_review_threshold(),
-            'detail' => (int) ($rev['auto_approved'] ?? 0) . ' 自动通过 · ' . $pendingReview . ' 待人工核查（你的 5%）',
+            'value' => $pendingReview . ' 篇待审',
+            'detail' => (int) ($rev['auto_approved'] ?? 0) . ' 篇推荐 · ' . $pendingReview . ' 篇等你审稿',
             'url' => 'admin/review-queue',
         ];
     }
@@ -119,7 +119,7 @@ function autonomy_health_checks(): array
         $pub = auto_publish_summary();
         $checks[] = [
             'key' => 'publish',
-            'label' => '自动发布',
+            'label' => '发布',
             'icon' => '🚀',
             'state' => 'ok',
             'value' => (int) ($pub['published_today'] ?? 0) . ' 篇今日',
@@ -214,7 +214,7 @@ function autonomy_dry_run(): array
         ['key' => 'ingest', 'icon' => '🛰', 'label' => '摄取', 'value' => (int) ($stages['ingest']['new_items'] ?? 0), 'unit' => '条新素材'],
         ['key' => 'cluster', 'icon' => '🧩', 'label' => '聚类', 'value' => (int) ($stages['cluster']['clusters'] ?? 0), 'unit' => '个 cluster'],
         ['key' => 'synthesize', 'icon' => '✍️', 'label' => '写稿', 'value' => (int) ($stages['synthesize']['drafts'] ?? 0), 'unit' => '篇草稿'],
-        ['key' => 'assess', 'icon' => '🔍', 'label' => '审核', 'value' => (int) ($stages['assess']['auto'] ?? 0), 'unit' => '自动通过', 'extra' => (int) ($stages['assess']['review'] ?? 0) . ' 转人工'],
+        ['key' => 'assess', 'icon' => '🔍', 'label' => '审核', 'value' => (int) ($stages['assess']['auto'] ?? 0), 'unit' => '篇推荐', 'extra' => (int) ($stages['assess']['review'] ?? 0) . ' 需细看'],
         ['key' => 'publish', 'icon' => '🚀', 'label' => '发布', 'value' => (int) ($stages['publish']['articles'] ?? 0), 'unit' => '篇文章'],
         ['key' => 'assemble', 'icon' => '📰', 'label' => '早报', 'value' => (int) ($stages['assemble']['issues'] ?? 0), 'unit' => '份早报'],
     ];
@@ -238,11 +238,11 @@ function sprint_one_signoff_checklist(): array
         ['label' => '新闻摄取可用：RSS 源可配置，定时 Cron 每数小时抓取新标题/摘要作为合成素材。', 'tip' => '/admin/news-sources — 确认有启用的源、"待处理"数 > 0，且 cli/fetch-news.php Cron 已设。'],
         ['label' => '选题聚类可用：AI 把原始新闻去重、聚类、打分，挑出每栏目值得写的选题。', 'tip' => '/admin/story-clusters — 点「AI 聚类」后能看到 cluster 卡片与「✍️ 生成草稿」按钮。'],
         ['label' => 'AI 写稿可用：从 cluster 合成原创中文草稿，专有名词中英对照，绝不照搬原文。', 'tip' => '/admin/story-clusters — 「批量生成」后到 /admin/ai-drafts 检查草稿正文为原创改写并署来源。'],
-        ['label' => 'AI 审核闸门可用：强草稿按阈值自动通过，可疑的留人工一键批准/退回（你的 5%）。', 'tip' => '/admin/review-queue — 确认有「自动通过 / 待人工」分流，阈值可在本页调。'],
+        ['label' => 'AI 审核闸门可用：AI 打分并标出疑点，每篇都由人工批准或退回。', 'tip' => '/admin/review-queue — 确认有「自动通过 / 待人工」分流，阈值可在本页调。'],
         ['label' => '自动发布 + 早报组装可用：已批准草稿发布为正式文章，再按栏目组装当日早报。', 'tip' => '/admin/auto-publish — 运行后 /admin/articles 有新发布文章，/admin/newsletter 有当日早报。'],
         ['label' => '自动驾驶编排可用：一条流水线串起全部六个阶段，总开关 + 实时监控 + 运行记录。', 'tip' => '/admin/autopilot — 「立即运行一次」六个阶段都有产出；开关可一键开/关并即时动画反馈。'],
         ['label' => 'AI 阶段间隔（节流）已配置，免费额度下不会因连续调用被限流导致「草稿 0」。', 'tip' => '/admin/autopilot — 「AI 阶段间隔」建议 8–15 秒；本页「写稿」灯应为绿。'],
-        ['label' => '5% 人工底线成立：AI 标记需核查的草稿绝不自动发布，必须人工批准。', 'tip' => '/admin/diagnostics 或本页安全灯 — 确认「无自动发布需审草稿」保障通过。'],
+        ['label' => '5% 人工底线成立：所有草稿都必须人工批准后才发布。', 'tip' => '/admin/diagnostics 或本页安全灯 — 确认「无自动发布需审草稿」保障通过。'],
         ['label' => 'CLI 脚本仅命令行可运行，网页访问 cli/run-daily.php、cli/fetch-news.php 返回 403。', 'tip' => '浏览器直接访问 /cli/run-daily.php 应为 403。'],
         ['label' => '部署可靠：GitHub Actions 经 SSH 密钥自动部署到生产，约 30 秒、稳定不再因 FTP 失败。', 'tip' => 'push 后 /health.php 的 release 会更新；本次为 week-9-autonomous-content。'],
         ['label' => '一次完整 dry run 全绿：六阶段端到端跑通，本页健康灯全绿或仅余正常提醒。', 'tip' => '本页「运行一次完整 dry run」后查看阶段卡片与健康灯。'],

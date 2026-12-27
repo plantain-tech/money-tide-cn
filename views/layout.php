@@ -26,7 +26,7 @@ $readerNow = !$isAdminArea && function_exists('reader_session') ? reader_session
 $isActive = static fn (string $path): string => $currentPath === $path || ($path !== '' && strpos($currentPath, $path . '/') === 0) ? ' class="on" aria-current="page"' : '';
 ?>
 <!doctype html>
-<html lang="zh-CN">
+<html lang="<?= e($htmlLang ?? 'zh-CN') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,6 +35,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
     <meta name="description" content="<?= e($pageDescription) ?>">
     <link rel="icon" type="image/png" href="<?= e(asset('img/brand-mark.png')) ?>">
     <link rel="apple-touch-icon" href="<?= e(asset('img/brand-mark.png')) ?>">
+    <?php if (!empty($noindex)): // not reviewed by a person: readers can open it, search engines should not list it ?><meta name="robots" content="noindex, follow"><?php endif; ?>
     <link rel="canonical" href="<?= e($canonicalUrl) ?>">
     <link rel="alternate" type="application/rss+xml" title="钱潮 Money Tide 最新文章" href="<?= e(canonical_url('feed/all.xml')) ?>">
     <?php if (!empty($category['slug'])): ?>
@@ -82,7 +83,8 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
     <?php endif; ?>
     <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php // Day 10·6: AdSense loader — PUBLIC pages only, never in the admin console.
-    if (strpos($currentPath, 'admin') !== 0 && function_exists('adsense_head_script')): ?>
+    // No ads on pages nobody has reviewed: AdSense requires manual review of automated content.
+    if (strpos($currentPath, 'admin') !== 0 && empty($noindex) && function_exists('adsense_head_script')): ?>
         <?= adsense_head_script() ?>
     <?php endif; ?>
     <?php if ($plausibleDomain !== ''): ?>
@@ -156,7 +158,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
     </main>
 
     <?php if (!$isAdminArea): ?>
-        <?php if (!in_array(explode('/', $currentPath)[0], ['subscribe', 'checklist', 'account', 'unsubscribe'], true)): ?>
+        <?php if (!in_array(explode('/', $currentPath)[0], ['subscribe', 'checklist', 'account', 'unsubscribe', 'services'], true)): ?>
             <section class="join" id="join"><div class="wrap">
                 <div><h2>每天5分钟，看懂全球市场。</h2><p>免费早报，北京时间每天 <?= e(function_exists('digest_settings') ? (string) digest_settings()['send_time'] : '07:30') ?> 送达。</p></div>
                 <form method="post" action="<?= e(url('api/newsletter/subscribe')) ?>" data-newsletter-form>
@@ -184,6 +186,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 <a href="<?= e(url('editorial-standards')) ?>">编辑标准</a>
                 <a href="<?= e(url('contact')) ?>">联系我们</a>
                 <a href="<?= e(url('advertise')) ?>">广告合作</a>
+                <a href="<?= e(url('services')) ?>">企业中文内容</a>
                 <a href="<?= e(url('privacy')) ?>">隐私政策</a>
                 <a href="<?= e(url('disclaimer')) ?>">免责声明</a>
             </nav>
@@ -194,7 +197,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
             <ul></ul>
         </dialog>
     <?php endif; ?>
-    <?php if (strpos($currentPath, 'admin') !== 0 && $currentPath !== 'subscribe' && strpos($currentPath, 'checklist') !== 0 && strpos($currentPath, 'account') !== 0): ?>
+    <?php if (strpos($currentPath, 'admin') !== 0 && $currentPath !== 'subscribe' && strpos($currentPath, 'checklist') !== 0 && strpos($currentPath, 'account') !== 0 && strpos($currentPath, 'services') !== 0): ?>
         <aside class="newsletter-slidein" data-newsletter-slidein hidden aria-live="polite">
             <button class="slidein-close" type="button" data-newsletter-slidein-close aria-label="关闭订阅提示">×</button>
             <h2>每天 5 分钟，看懂全球市场。</h2>

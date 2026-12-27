@@ -17,7 +17,7 @@ $levelClass = ['ok' => 'is-ok', 'warn' => 'is-warn', 'info' => 'is-info'];
         <div>
             <p class="eyebrow">Sprint 2 · 可观测性</p>
             <h1>流水线分析 <span class="pa-live-dot" title="实时数据"></span></h1>
-            <p>把每日自动运行变成可读的趋势：各阶段产出、转化漏斗、自动通过率与限流迹象，让你用数据调阈值和节流，而不是凭感觉。</p>
+            <p>把每日自动运行变成可读的趋势：各阶段产出、转化漏斗、AI 推荐率与限流迹象，让你用数据调阈值和节流，而不是凭感觉。</p>
         </div>
         <div class="admin-actions">
             <a class="ghost-link" href="<?= e(url('admin/pipeline-alerts')) ?>">告警台<?php if (!empty($alertSummary['open'])): ?> <span class="pa-alert-count pa-alert-count-sm"><?= e((string) $alertSummary['open']) ?></span><?php endif; ?></a>
@@ -83,7 +83,7 @@ $levelClass = ['ok' => 'is-ok', 'warn' => 'is-warn', 'info' => 'is-info'];
         <article class="pa-kpi pa-kpi-accent">
             <span class="pa-kpi-icon">🎚</span>
             <strong><span data-countup="<?= e((string) $s['auto_rate']) ?>">0</span>%</strong>
-            <small>自动通过率</small>
+            <small>AI 推荐率</small>
         </article>
         <article class="pa-kpi">
             <span class="pa-kpi-icon">⏱</span>
@@ -166,7 +166,7 @@ $levelClass = ['ok' => 'is-ok', 'warn' => 'is-warn', 'info' => 'is-info'];
         <div class="pa-yield">
             <span>聚类→草稿 <strong><?= e((string) $s['draft_yield']) ?>%</strong></span>
             <span>草稿→发布 <strong><?= e((string) $s['publish_yield']) ?>%</strong></span>
-            <span>自动通过 <strong><?= e((string) $s['auto_rate']) ?>%</strong></span>
+            <span>AI 推荐 <strong><?= e((string) $s['auto_rate']) ?>%</strong></span>
         </div>
     </section>
 

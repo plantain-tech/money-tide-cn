@@ -19,6 +19,13 @@
         <span><?= e($aiProvider['message']) ?> 今日 AI：<?= e((string) $aiUsage['used_today']) ?>/<?= e((string) $aiUsage['daily_limit']) ?></span>
     </div>
 
+    <?php $deskCount = count(review_desk()); ?>
+    <a class="review-call" href="<?= e(url('admin/review-queue')) ?>">
+        <strong><?= $deskCount ?></strong>
+        <span><?= $deskCount > 0 ? '篇新稿等你审。没有你的批准，它们不会发布。' : '篇待审。新稿写好后会出现在审稿台。' ?></span>
+        <b>打开审稿台</b>
+    </a>
+
     <div class="admin-stat-grid">
         <div><span>订阅用户</span><strong><?= e((string) $stats['subscribers']) ?></strong></div>
         <div><span>全部文章</span><strong><?= e((string) $stats['articles']) ?></strong></div>
@@ -117,8 +124,8 @@
             <span>AI 把抓取的新闻去重、聚类、按价值打分排序，挑出每个栏目当天值得写的选题。</span>
         </a>
         <a class="admin-module admin-module-feature" href="<?= e(url('admin/review-queue')) ?>">
-            <strong>🔍 AI 审核台</strong>
-            <span>AI 给草稿打置信度分、标记需核查点；强草稿自动通过，可疑的留给你一键批准/退回（你的 5%）。</span>
+            <strong>🔍 审稿台</strong>
+            <span>每篇新稿都在这里等你：读全文、对照来源、改好后批准发布，或退回。</span>
         </a>
         <a class="admin-module admin-module-feature" href="<?= e(url('admin/auto-publish')) ?>">
             <strong>🚀 发布与早报组装</strong>
@@ -126,11 +133,11 @@
         </a>
         <a class="admin-module admin-module-feature" href="<?= e(url('admin/week9-checklist')) ?>">
             <strong>🚦 自主引擎控制室</strong>
-            <span>Sprint 1 签收台：流水线健康灯、一键端到端 dry run、调自动通过阈值、完成定义与第 10 周 backlog。</span>
+            <span>Sprint 1 签收台：流水线健康灯、一键端到端 dry run、调推荐分数线、完成定义与第 10 周 backlog。</span>
         </a>
         <a class="admin-module admin-module-feature" href="<?= e(url('admin/pipeline-analytics')) ?>">
             <strong>📈 流水线分析</strong>
-            <span>自动运行的趋势与转化漏斗：产出曲线、自动通过率、限流迹象与智能洞察，用数据调阈值和节流。</span>
+            <span>自动运行的趋势与转化漏斗：产出曲线、推荐率、限流迹象与智能洞察，用数据调阈值和节流。</span>
         </a>
         <a class="admin-module admin-module-feature" href="<?= e(url('admin/pipeline-alerts')) ?>">
             <strong>🔔 流水线告警与自愈</strong>

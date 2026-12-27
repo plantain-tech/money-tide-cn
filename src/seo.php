@@ -117,13 +117,20 @@ function emit_sitemap(array $categories, array $articles, array $tags = []): voi
         ['loc' => canonical_url('disclaimer'), 'priority' => '0.3'],
         ['loc' => canonical_url('checklist'), 'priority' => '0.8'],
         ['loc' => canonical_url('advertise'), 'priority' => '0.4'],
+        ['loc' => canonical_url('services'), 'priority' => '0.6'],
+        ['loc' => canonical_url('services/en'), 'priority' => '0.6'],
     ];
 
     foreach ($categories as $category) {
         $urls[] = ['loc' => canonical_url('category/' . $category['slug']), 'priority' => '0.7'];
         $urls[] = ['loc' => canonical_url('feed/category/' . $category['slug'] . '.xml'), 'priority' => '0.3'];
     }
+    // Only pages a person has reviewed: the rest carry noindex (see layout.php).
+    $reviewedTags = array_flip(reviewed_tag_names());
     foreach ($tags as $tag) {
+        if (!isset($reviewedTags[(string) $tag['name']])) {
+            continue;
+        }
         $urls[] = ['loc' => canonical_url('tag/' . $tag['slug']), 'priority' => '0.6'];
     }
     foreach ($articles as $article) {
@@ -134,8 +141,9 @@ function emit_sitemap(array $categories, array $articles, array $tags = []): voi
         ];
     }
     if (function_exists('public_newsletter_archive')) {
+        $reviewedIssues = array_flip(reviewed_issue_ids());
         foreach (public_newsletter_archive(100) as $issue) {
-            if (!empty($issue['slug'])) {
+            if (!empty($issue['slug']) && isset($reviewedIssues[(int) $issue['id']])) {
                 $urls[] = [
                     'loc' => canonical_url('newsletter/' . $issue['slug']),
                     'priority' => '0.5',

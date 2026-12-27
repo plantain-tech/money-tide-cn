@@ -48,6 +48,7 @@ require_once __DIR__ . '/channels/wechat.php';
 require_once __DIR__ . '/assisted_export.php';
 require_once __DIR__ . '/social_publish.php';
 require_once __DIR__ . '/news_publish.php';
+require_once __DIR__ . '/editorial_review.php';
 require_once __DIR__ . '/pipeline.php';
 require_once __DIR__ . '/pipeline_analytics.php';
 require_once __DIR__ . '/pipeline_alerts.php';

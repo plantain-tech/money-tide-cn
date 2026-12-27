@@ -28,7 +28,7 @@ $totalChecks = count($factChecks);
 
     <div class="status-banner is-ready">
         <strong>状态：<?= e($draft['status']) ?> · 核查 <?= e((string) $passCount) ?>/<?= e((string) $totalChecks) ?></strong>
-        <span>AI 草稿不能直接发布，必须先转成 CMS 草稿。</span>
+        <span>批准和发布在<a href="<?= e(url('admin/review/' . $draft['id'])) ?>">审稿页</a>进行。</span>
     </div>
 
     <?php if (!empty($tonePresets)): ?>

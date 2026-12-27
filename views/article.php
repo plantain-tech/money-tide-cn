@@ -21,12 +21,19 @@ $newsArticleSchema = [
     'description' => $pageDescription,
     'datePublished' => $article['published_at'],
     'dateModified' => ($article['updated_at'] ?? '') ?: $article['published_at'],
-    'author' => ['@type' => 'Person', 'name' => $article['author_name'] ?? '钱潮编辑部'],
+    'author' => ['@type' => 'Organization', 'name' => ($article['author_name'] ?? '') ?: '钱潮编辑部'],
     'publisher' => ['@type' => 'Organization', 'name' => '钱潮 Money Tide'],
     'image' => $ogImage,
     'mainEntityOfPage' => $canonicalUrl,
     'inLanguage' => 'zh-CN',
 ];
+$isReviewed = article_is_reviewed((int) ($articleDbId ?? ($article['id'] ?? 0)));
+$noindex = !$isReviewed;
+$editorName = $isReviewed ? editor_name() : '';
+$sources = article_sources((int) ($articleDbId ?? ($article['id'] ?? 0)));
+if ($editorName !== '') {
+    $newsArticleSchema['editor'] = ['@type' => 'Person', 'name' => $editorName];
+}
 $schema = [
     '@context' => 'https://schema.org',
     '@graph' => [
@@ -66,7 +73,7 @@ $tags = $tags ?? [];
 </header>
 <figure class="hero"><img src="<?= e($heroImage) ?>" alt="<?= $heroIsDrawing ? '' : e((string) ($article['hero_image_alt'] ?? '')) ?>" width="1024" height="576" fetchpriority="high"></figure>
 <div class="by">
-    <span><?= e($authorName) ?>，<?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?><?= $readTime !== '' ? '，' . e($readTime) : '' ?></span>
+    <span><?= e($authorName) ?>，<?= time_ago_html($article['published_at_full'] ?? $article['published_at']) ?><?= $readTime !== '' ? '，' . e($readTime) : '' ?><?php if ($isReviewed): ?><br><a class="checked" href="<?= e(url('editorial-standards')) ?>"><?= $editorName !== '' ? '人工审核：' . e($editorName) : '已由人工审核' ?></a><?php endif; ?></span>
     <div>
         <button class="btn line" type="button" data-save="<?= e($article['slug']) ?>" aria-pressed="<?= $saveState ?>"><?= ui_icon('save') ?><span data-save-text><?= $isSaved ? '已收藏' : '收藏' ?></span></button>
         <button class="btn line" type="button" data-share-copy="<?= e($shareUrl('copy')) ?>" data-share-slug="<?= e($article['slug']) ?>">复制链接</button>
@@ -139,8 +146,14 @@ $tags = $tags ?? [];
             <?php foreach ($article['body'] as $paragraph): ?>
                 <p><?= function_exists('monetize_render_paragraph') ? monetize_render_paragraph((string) $paragraph, $monetizeState) : e($paragraph) ?></p>
             <?php endforeach; ?>
+            <?php if ($sources): ?>
+                <section class="sources">
+                    <h2>新闻来源</h2>
+                    <ul><?php foreach ($sources as $source): ?><li><a href="<?= e((string) $source['url']) ?>" target="_blank" rel="noopener"><b><?= e((string) $source['site']) ?></b><?php if (($source['title'] ?? '') !== ''): ?><span lang="en"><?= e((string) $source['title']) ?></span><?php endif; ?></a></li><?php endforeach; ?></ul>
+                </section>
+            <?php endif; ?>
             <?= function_exists('monetize_sponsor_html') ? monetize_sponsor_html('article') : '' ?>
-            <?= function_exists('adsense_slot_html') ? adsense_slot_html('article') : '' ?>
+            <?= $isReviewed && function_exists('adsense_slot_html') ? adsense_slot_html('article') : '' ?>
             <?php if (!empty($article['is_premium'])): ?>
                 <aside class="sponsor-slot"><strong><?= e((string) ($monetization['premium_label'] ?? '会员内容')) ?></strong><p><?= e((string) ($article['premium_excerpt'] ?: ($monetization['member_price_note'] ?? '当前仍对所有读者开放阅读。'))) ?></p></aside>
             <?php endif; ?>

@@ -667,7 +667,7 @@ function pipeline_cleanup(): array
     };
     $newsTtl = $ttl('news_ttl_days', 10, 2, 60);
     $clusterTtl = $ttl('cluster_ttl_days', 4, 1, 30);
-    $draftTtl = $ttl('draft_ttl_days', 7, 1, 60);
+    $draftTtl = $ttl('draft_ttl_days', 3, 1, 60);
 
     try {
         // 1) Stale raw news: unprocessed 'new'/'clustered' past the news TTL, plus

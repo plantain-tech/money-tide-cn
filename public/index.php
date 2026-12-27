@@ -116,7 +116,7 @@ $articles = get_articles();
 $featured = $articles[0] ?? null;
 
 if ($route === 'sitemap.xml') {
-    emit_sitemap($categories, $articles, all_tags());
+    emit_sitemap($categories, reviewed_article_links(), all_tags());
     exit;
 }
 
@@ -1839,7 +1839,7 @@ if ($route === 'admin/autopilot/step') {
         } elseif ($op === 'assess') {
             $r = assess_pending_drafts((int) $cfg['assess_limit']);
             $resp = ['ok' => true, 'auto' => (int) ($r['auto'] ?? 0), 'review' => (int) ($r['review'] ?? 0),
-                'detail' => '自动通过 ' . (int) ($r['auto'] ?? 0) . ' · 转人工 ' . (int) ($r['review'] ?? 0)];
+                'detail' => '推荐 ' . (int) ($r['auto'] ?? 0) . ' · 需细看 ' . (int) ($r['review'] ?? 0)];
         } elseif ($op === 'publish') {
             $r = run_auto_publish_and_assemble((int) $cfg['publish_limit']);
             $resp = ['ok' => true, 'articles' => (int) ($r['publish']['ok'] ?? 0), 'issues' => (int) ($r['assemble']['issues'] ?? 0),
@@ -1848,7 +1848,7 @@ if ($route === 'admin/autopilot/step') {
             $stages = (array) ($in['stages'] ?? []);
             $elapsed = max(0, (int) ($in['elapsed'] ?? 0));
             $summary = sprintf(
-                '抓取 %d · 聚类 %d · 草稿 %d · 自动通过 %d/转人工 %d · 发布 %d · 早报 %d',
+                '抓取 %d · 聚类 %d · 草稿 %d · 推荐 %d/需细看 %d · 发布 %d · 早报 %d',
                 (int) ($stages['ingest']['new_items'] ?? 0),
                 (int) ($stages['cluster']['clusters'] ?? 0),
                 (int) ($stages['synthesize']['drafts'] ?? 0),
@@ -2047,44 +2047,112 @@ if ($route === 'admin/auto-publish') {
     exit;
 }
 
+// The review desk: what is waiting for a person, best first.
 if ($route === 'admin/review-queue') {
     require_admin();
     $flash = (string) ($_GET['flash'] ?? '');
-    $assessRun = null;
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $action = (string) ($_POST['action'] ?? '');
-        if ($action === 'assess_all') {
-            @set_time_limit(720);
-            $assessRun = assess_pending_drafts(8);
-            $flash = 'AI 审核完成：' . $assessRun['auto'] . ' 自动通过 / ' . $assessRun['review'] . ' 转人工 / ' . $assessRun['failed'] . ' 失败。';
-        } elseif ($action === 'reassess') {
-            @set_time_limit(720);
-            $assessRun = reassess_review_queue(20);
-            $flash = '重新评估完成：' . $assessRun['auto'] . ' 自动通过 / ' . $assessRun['review'] . ' 仍转人工 / ' . $assessRun['failed'] . ' 失败。自动通过的草稿将在下次发布阶段发布。';
-        } elseif ($action === 'assess') {
-            @set_time_limit(120);
-            $r = assess_draft((int) ($_POST['id'] ?? 0));
-            $flash = ($r['ok'] ? '' : '⚠️ ') . $r['message'];
-        } elseif ($action === 'approve') {
-            $r = record_human_decision((int) ($_POST['id'] ?? 0), 'approved');
-            $flash = ($r['ok'] ? '✅ ' : '⚠️ ') . $r['message'];
-        } elseif ($action === 'reject') {
-            $r = record_human_decision((int) ($_POST['id'] ?? 0), 'rejected');
-            $flash = ($r['ok'] ? '↩️ ' : '⚠️ ') . $r['message'];
+        if ($action === 'reject') {
+            $flash = (string) record_human_decision((int) ($_POST['id'] ?? 0), 'rejected')['message'];
+        } elseif ($action === 'settings') {
+            $flash = save_review_settings($_POST);
         }
+        header('Location: ' . url('admin/review-queue') . '?flash=' . rawurlencode($flash));
+        exit;
     }
+    $desk = review_desk();
+    [$picks, $others] = review_desk_split($desk);
     render_page('admin/review-queue', [
         'site' => $site,
         'categories' => $categories,
         'adminCategories' => admin_categories(),
-        'queue' => review_queue(['section_slug' => (string) ($_GET['section_slug'] ?? '')]),
+        'picks' => $picks,
+        'others' => $others,
+        'approvedToday' => reviewed_today_count(),
         'summary' => auto_review_summary(),
-        'assessRun' => $assessRun,
-        'severityLabels' => auto_review_severity_labels(),
-        'filters' => ['section_slug' => (string) ($_GET['section_slug'] ?? '')],
+        'reviewMail' => review_mail_settings(),
+        'editorName' => editor_name(),
         'flash' => $flash,
         'aiReady' => ai_provider_status(),
     ]);
+    exit;
+}
+
+// One draft: read it, fix it, then approve or reject.
+if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
+    require_admin();
+    $draftId = (int) $matches[1];
+    $flash = (string) ($_GET['flash'] ?? '');
+    $error = '';
+    $nextDraft = static function () use ($draftId): string {
+        foreach (array_merge(...review_desk_split(review_desk())) as $row) {
+            if ($row['draft_id'] !== $draftId) {
+                return 'admin/review/' . $row['draft_id'];
+            }
+        }
+        return 'admin/review-queue';
+    };
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        @set_time_limit(180);
+        $op = (string) ($_POST['op'] ?? 'save');
+        if ($op === 'reject') {
+            $result = record_human_decision($draftId, 'rejected');
+            if ($result['ok']) {
+                header('Location: ' . url($nextDraft()) . '?flash=' . rawurlencode('已退回上一篇。'));
+                exit;
+            }
+        } else {
+            $result = save_reviewed_draft($draftId, $_POST);
+            if ($result['ok'] && $op === 'publish') {
+                if (empty($_POST['checked'])) {
+                    $result = ['ok' => false, 'message' => '改动已保存。发布前请先勾选「我已读完全文，并对照来源核对过」。'];
+                } else {
+                    $result = approve_and_publish_draft($draftId);
+                    if ($result['ok']) {
+                        header('Location: ' . url($nextDraft()) . '?flash=' . rawurlencode('已发布「' . (string) ($result['title'] ?? '上一篇') . '」。下面是下一篇。'));
+                        exit;
+                    }
+                }
+            } elseif ($result['ok']) {
+                header('Location: ' . url('admin/review/' . $draftId) . '?flash=' . rawurlencode($result['message']));
+                exit;
+            }
+        }
+        $error = (string) $result['message'];
+    }
+    $draft = ai_draft_by_id($draftId);
+    if (!$draft) {
+        http_response_code(404);
+        render_page('404', compact('site', 'categories'));
+        exit;
+    }
+    render_page('admin/review', [
+        'site' => $site,
+        'categories' => $categories,
+        'draft' => $draft,
+        'categoryName' => category_name_by_slug((string) $draft['section_slug']) ?: (string) $draft['section_slug'],
+        'fields' => review_draft_fields(),
+        'problems' => draft_text_problems((array) $draft['draft_payload']),
+        'review' => auto_review_for_draft($draftId),
+        'severityLabels' => auto_review_severity_labels(),
+        'sources' => describe_sources((array) $draft['source_links']),
+        'waiting' => count(review_desk()),
+        'approvedToday' => reviewed_today_count(),
+        'nextUrl' => url($nextDraft()),
+        'flash' => $flash,
+        'error' => $error,
+    ]);
+    exit;
+}
+
+// Vouch for an older article (or take that back), so search engines may list it.
+if (preg_match('#^admin/articles/(\d+)/reviewed$#', $route, $matches) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_admin();
+    $reviewed = ($_POST['reviewed'] ?? '') === '1';
+    $ok = mark_article_reviewed((int) $matches[1], $reviewed);
+    $flash = !$ok ? '没有保存：只有编辑和管理员可以操作。' : ($reviewed ? '已标记为人工审核，Google 可以收录这篇了。' : '已取消人工审核标记，Google 不再收录这篇。');
+    header('Location: ' . url('admin/articles/' . (int) $matches[1] . '/edit') . '?flash=' . rawurlencode($flash));
     exit;
 }
 
@@ -2745,7 +2813,7 @@ if ($route === 'admin/week9-checklist') {
         } elseif ($action === 'save_threshold') {
             $value = max(30, min(100, (int) ($_POST['review_threshold'] ?? 80)));
             set_pipeline_setting('review_threshold', (string) $value);
-            $flash = '已保存自动通过阈值：' . $value . ' 分。';
+            $flash = '已保存推荐分数线：' . $value . ' 分。';
         }
     }
     $checks = autonomy_health_checks();
@@ -2961,6 +3029,22 @@ if ($route === 'advertise') {
         'categories' => $categories,
         'inquiryResult' => $inquiryResult,
         'priceNote' => monetize_config()['advertise_price_note'],
+    ]);
+    exit;
+}
+
+// Chinese content service for businesses; /services/en is the English version.
+if ($route === 'services' || $route === 'services/en') {
+    $inquiryResult = null;
+    $lang = $route === 'services/en' ? 'en' : 'zh';
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $inquiryResult = send_contact_message(['subject' => $lang === 'en' ? '中文内容服务咨询（英文页）' : '中文内容服务咨询'] + $_POST);
+    }
+    render_page('services', [
+        'site' => $site,
+        'categories' => $categories,
+        'lang' => $lang,
+        'inquiryResult' => $inquiryResult,
     ]);
     exit;
 }

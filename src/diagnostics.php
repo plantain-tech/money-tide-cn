@@ -302,7 +302,7 @@ function admin_smoke_checks(): array
         $checks[] = [
             'name' => 'AI 审核闸门',
             'ok' => function_exists('assess_draft') && is_array($rev),
-            'detail' => '阈值 ' . $rev['threshold'] . ' · ' . $rev['auto_approved'] . ' 自动通过 · ' . $rev['pending_review'] . ' 待人工',
+            'detail' => '阈值 ' . $rev['threshold'] . ' · ' . $rev['auto_approved'] . ' 篇推荐 · ' . $rev['pending_review'] . ' 篇待审',
             'group' => 'content',
         ];
     }
