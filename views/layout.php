@@ -82,10 +82,9 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
         </script>
     <?php endif; ?>
     <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-    <?php // Day 10·6: AdSense loader — PUBLIC pages only, never in the admin console.
-    // No ads on pages nobody has reviewed: AdSense requires manual review of automated content.
-    if (strpos($currentPath, 'admin') !== 0 && empty($noindex) && function_exists('adsense_head_script')): ?>
-        <?= adsense_head_script() ?>
+    <?php if (!$isAdminArea && adsense_enabled()): // the tag only shows Google who owns the site; it places no ads ?>
+        <meta name="google-adsense-account" content="<?= e(monetize_config()['adsense_client']) ?>">
+        <?= adsense_page_allowed($currentPath, !empty($noindex)) ? adsense_head_script() : '' ?>
     <?php endif; ?>
     <?php if ($plausibleDomain !== ''): ?>
         <script defer data-domain="<?= e($plausibleDomain) ?>" src="https://plausible.io/js/script.js"></script>

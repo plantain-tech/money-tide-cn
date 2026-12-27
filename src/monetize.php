@@ -112,7 +112,17 @@ function adsense_enabled(): bool
     return $c['adsense_enabled'] && strncmp($c['adsense_client'], 'ca-pub-', 7) === 0;
 }
 
-/** The loader script — injected in <head> on PUBLIC pages only (see layout). */
+/**
+ * Ads may load only on an article or newsletter issue that a person has reviewed.
+ * AdSense forbids ads on pages without real content (login, sign-up, contact,
+ * search, errors) and on automated content nobody checked.
+ */
+function adsense_page_allowed(string $path, bool $noindex): bool
+{
+    return !$noindex && http_response_code() === 200 && preg_match('#^(article|newsletter)/[^/]+$#', $path) === 1;
+}
+
+/** The loader script — only on pages adsense_page_allowed() accepts (see layout). */
 function adsense_head_script(): string
 {
     if (!adsense_enabled()) {
