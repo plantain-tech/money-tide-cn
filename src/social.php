@@ -380,7 +380,7 @@ function generate_social_caption(int $articleId, string $channel): array
     $meta = $channels[$channel];
     $bodyParagraphs = json_decode((string) ($article['body'] ?? '[]'), true);
     if (!is_array($bodyParagraphs)) {
-        $bodyParagraphs = preg_split('/\R{2,}/', trim((string) ($article['body'] ?? ''))) ?: [];
+        $bodyParagraphs = preg_split('/\R{2,}/u', trim((string) ($article['body'] ?? ''))) ?: [];
     }
     $bodyText = implode("\n\n", array_slice(array_map('strval', $bodyParagraphs), 0, 4));
 
@@ -460,7 +460,7 @@ function render_wechat_article_html(array $article): string
     $urlSafe = htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8');
 
     $body = $article['body'] ?? '';
-    $paragraphs = is_array($body) ? $body : (json_decode((string) $body, true) ?: preg_split('/\R{2,}/', trim((string) $body)) ?: []);
+    $paragraphs = is_array($body) ? $body : (json_decode((string) $body, true) ?: preg_split('/\R{2,}/u', trim((string) $body)) ?: []);
     if (!is_array($paragraphs)) {
         $paragraphs = [(string) $paragraphs];
     }

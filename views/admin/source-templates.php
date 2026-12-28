@@ -58,7 +58,7 @@
         <?php foreach ($templates as $tpl): ?>
             <?php
                 $links = trim((string) ($tpl['source_links'] ?? ''));
-                $linkCount = $links === '' ? 0 : count(array_filter(preg_split('/\R+/', $links)));
+                $linkCount = $links === '' ? 0 : count(array_filter(preg_split('/\R+/u', $links)));
             ?>
             <div class="admin-table-row">
                 <div>

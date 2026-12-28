@@ -256,7 +256,7 @@ function ai_draft_warnings(array $draft): array
 function article_warnings(array $article): array
 {
     $body = $article['body'] ?? '';
-    $paragraphs = is_array($body) ? $body : (json_decode((string) $body, true) ?: preg_split('/\R{2,}/', trim((string) $body)) ?: []);
+    $paragraphs = is_array($body) ? $body : (json_decode((string) $body, true) ?: preg_split('/\R{2,}/u', trim((string) $body)) ?: []);
     if (!is_array($paragraphs)) {
         $paragraphs = [(string) $paragraphs];
     }
@@ -343,7 +343,7 @@ function extract_article_claims_locally(array $article): array
 {
     // Local heuristic — no AI quota burned. Returns proposed claims grouped by type.
     $body = $article['body'] ?? '';
-    $paragraphs = is_array($body) ? $body : (json_decode((string) $body, true) ?: preg_split('/\R{2,}/', trim((string) $body)) ?: []);
+    $paragraphs = is_array($body) ? $body : (json_decode((string) $body, true) ?: preg_split('/\R{2,}/u', trim((string) $body)) ?: []);
     if (!is_array($paragraphs)) {
         $paragraphs = [(string) $paragraphs];
     }

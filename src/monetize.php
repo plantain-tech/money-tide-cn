@@ -409,7 +409,7 @@ function save_monetize_config(array $input): void
         ensure_monetization_schema();
     }
     $rules = [];
-    foreach (preg_split('/\R/', (string) ($input['affiliate_rules'] ?? '')) ?: [] as $line) {
+    foreach (preg_split('/\R/u', (string) ($input['affiliate_rules'] ?? '')) ?: [] as $line) {
         $line = trim($line);
         if ($line === '') {
             continue;

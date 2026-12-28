@@ -388,7 +388,7 @@ function map_article_row(array $row): array
 {
     $body = json_decode((string) $row['body'], true);
     if (!is_array($body)) {
-        $body = preg_split('/\R{2,}/', trim((string) $row['body'])) ?: [];
+        $body = preg_split('/\R{2,}/u', trim((string) $row['body'])) ?: [];
     }
 
     $article = [
@@ -672,7 +672,7 @@ function normalize_article_input(array $input): array
     }
 
     $body = trim((string) ($input['body'] ?? ''));
-    $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', $body) ?: [])));
+    $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/u', $body) ?: [])));
     if ($status === 'published') {
         $paragraphs = append_article_publish_disclaimer($paragraphs ?: [$body]);
     }
@@ -893,7 +893,7 @@ function publish_checklist(array $article): array
     $body = $article['body'] ?? '';
     $paragraphs = is_array($body) ? $body : json_decode((string) $body, true);
     if (!is_array($paragraphs)) {
-        $paragraphs = preg_split('/\R{2,}/', trim((string) $body)) ?: [];
+        $paragraphs = preg_split('/\R{2,}/u', trim((string) $body)) ?: [];
     }
     $paragraphs = array_values(array_filter(array_map('strval', $paragraphs)));
     $bodyText = implode("\n\n", $paragraphs);
@@ -981,7 +981,7 @@ function transition_article_status(int $id, string $status): array
         }
         $bodyParagraphs = json_decode((string) ($article['body'] ?? '[]'), true);
         if (!is_array($bodyParagraphs)) {
-            $bodyParagraphs = preg_split('/\R{2,}/', trim((string) ($article['body'] ?? ''))) ?: [];
+            $bodyParagraphs = preg_split('/\R{2,}/u', trim((string) ($article['body'] ?? ''))) ?: [];
         }
         $bodyParagraphs = append_article_publish_disclaimer($bodyParagraphs);
         $checklistData['body'] = json_encode($bodyParagraphs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -1171,7 +1171,7 @@ function admin_article_preview(int $id): ?array
 
     $body = json_decode((string) $article['body'], true);
     if (!is_array($body)) {
-        $body = preg_split('/\R{2,}/', trim((string) $article['body'])) ?: [];
+        $body = preg_split('/\R{2,}/u', trim((string) $article['body'])) ?: [];
     }
 
     $preview = [

@@ -72,7 +72,7 @@ function save_short_format(int $articleId, array $input): array
     }
     $bullets = $input['bullets'] ?? [];
     if (!is_array($bullets)) {
-        $bullets = preg_split('/\R+/', (string) $bullets) ?: [];
+        $bullets = preg_split('/\R+/u', (string) $bullets) ?: [];
     }
     $bullets = array_values(array_filter(array_map(static fn ($b) => trim((string) $b), $bullets), static fn ($b) => $b !== ''));
     $bullets = array_slice($bullets, 0, 5);
@@ -131,7 +131,7 @@ function generate_short_format(int $articleId): array
 
     $bodyParagraphs = json_decode((string) ($article['body'] ?? '[]'), true);
     if (!is_array($bodyParagraphs)) {
-        $bodyParagraphs = preg_split('/\R{2,}/', trim((string) ($article['body'] ?? ''))) ?: [];
+        $bodyParagraphs = preg_split('/\R{2,}/u', trim((string) ($article['body'] ?? ''))) ?: [];
     }
     $bodyText = implode("\n\n", array_slice(array_map('strval', $bodyParagraphs), 0, 6));
 

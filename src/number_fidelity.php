@@ -68,7 +68,7 @@ function nf_source_amounts(string $text): array
             $n = nf_num($hit[1]);
             $u = strtolower($hit[2]);
             // Bare b/m/t only count when written like "$17B" / "17B" right after a currency sign or digit.
-            if (in_array($u, ['b', 'm', 't'], true) && !preg_match('/[$€£¥]\s?' . preg_quote($hit[1], '/') . '\s?' . preg_quote($hit[2], '/') . '/i', $text)) {
+            if (in_array($u, ['b', 'm', 't'], true) && !preg_match('/[$€£¥]\s?' . preg_quote($hit[1], '/') . '\s?' . preg_quote($hit[2], '/') . '/iu', $text)) {
                 continue;
             }
             $unit = match (true) {

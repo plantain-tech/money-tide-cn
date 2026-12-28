@@ -288,7 +288,7 @@ function generate_ai_draft(array $input): array
 
 function normalize_source_links(string $value): array
 {
-    $lines = preg_split('/\R+/', trim($value)) ?: [];
+    $lines = preg_split('/\R+/u', trim($value)) ?: [];
     $links = [];
     foreach ($lines as $line) {
         $line = trim($line);
@@ -1059,7 +1059,7 @@ function ai_rewrite_section(int $draftId, string $target, string $instruction = 
 
     $newValue = $response['value'];
     if ($isArray && !is_array($newValue)) {
-        $newValue = preg_split('/\R{2,}/', trim((string) $newValue)) ?: [];
+        $newValue = preg_split('/\R{2,}/u', trim((string) $newValue)) ?: [];
     }
     if (!$isArray && is_array($newValue)) {
         $newValue = implode(' ', array_map('strval', $newValue));

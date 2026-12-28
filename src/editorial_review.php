@@ -238,7 +238,7 @@ function draft_text_problems(array $payload): array
         }
         // Lower-case English words are usually untranslated; names and tickers have capitals.
         $plain = (string) preg_replace('#https?://\S+|\b[\w.-]+\.(?:com|net|org|io|ai|gov|cn)\b#i', ' ', $text);
-        if (preg_match_all('/(?<![A-Za-z0-9’\'.-])[a-z]{4,}(?![A-Za-z0-9])/', $plain, $m)) {
+        if (preg_match_all('/(?<![A-Za-z0-9’\'.-])[a-z]{4,}(?![A-Za-z0-9])/u', $plain, $m)) {
             foreach (array_unique($m[0]) as $hit) {
                 $problems[] = ['level' => 'warn', 'field' => $key, 'find' => $hit, 'text' => $label . '里有英文单词，看看要不要改成中文。'];
             }
