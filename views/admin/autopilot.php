@@ -241,7 +241,7 @@ $on = !empty($config['enabled']);
         $nextRound = $bjNow->setTime(0, 0)->modify('+' . $nextHour . ' hours');
         $mins = (int) round(($nextRound->getTimestamp() - $bjNow->getTimestamp()) / 60);
         ?>
-        <p class="run-schedule-note">⏱ 定时任务每 4 小时一轮（北京时间 00/04/08/12/16/20 点）：:00 抓取 → :03 选题 → :21 写稿 → :45 发布；个性化早报每天 07:30 起发送。<strong>下一轮：<?= e($nextRound->format('H:i')) ?>（约 <?= $mins >= 60 ? intdiv($mins, 60) . ' 小时 ' . ($mins % 60) . ' 分钟' : $mins . ' 分钟' ?>后）</strong></p>
+        <p class="run-schedule-note">⏱ 定时任务每 4 小时一轮（北京时间 00/04/08/12/16/20 点）：:00 抓取 → :03 选题 → :21 写稿 → :45 发布；个性化早报在每位读者当地早上 07:30 发送。<strong>下一轮：<?= e($nextRound->format('H:i')) ?>（约 <?= $mins >= 60 ? intdiv($mins, 60) . ' 小时 ' . ($mins % 60) . ' 分钟' : $mins . ' 分钟' ?>后）</strong></p>
         <div class="admin-table">
             <div class="admin-table-row admin-table-head"><span>开始（北京时间）</span><span>触发</span><span>状态</span><span>结果</span><span>用时</span></div>
             <?php foreach ($runs as $run): ?>

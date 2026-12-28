@@ -31,7 +31,7 @@ if (isset($_GET['oc'])) {
 echo json_encode([
     'status' => 'ok',
     'app' => 'money-tide',
-    'release' => 'pay-4',
+    'release' => 'tz-1',
     'corrections' => $corrections,
     'opcache_flushed' => $flushed,
     'checked_at' => gmdate('c'),

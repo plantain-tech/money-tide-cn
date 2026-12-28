@@ -10,7 +10,7 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
 <section class="admin-shell digest-shell">
     <div class="admin-topbar">
         <div>
-            <p class="eyebrow">自动发送 · 每天北京时间 <?= e($settings['send_time']) ?></p>
+            <p class="eyebrow">自动发送 · 每位读者当地时间早上 <?= e($settings['send_time']) ?></p>
             <h1>个性化早报</h1>
             <p>每位订阅者每天最多一封：按 TA 的「邮件频率」和「感兴趣的栏目」自动挑选 <?= (int) $settings['max_stories'] ?> 条最佳文章。排序 = 新闻价值 50% + 内容质量 20% + 读者热度 30%，不消耗 AI 额度。</p>
         </div>
@@ -28,7 +28,7 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
     <?php endif; ?>
 
     <div class="digest-stats">
-        <article class="is-good"><span>今日已发送</span><strong><?= (int) $today['sent'] ?></strong><p><?= e($overview['day']) ?>（北京时间）</p></article>
+        <article class="is-good"><span>已发送</span><strong><?= (int) $today['sent'] ?></strong><p>过去 24 小时</p></article>
         <article class="<?= $today['failed'] > 0 ? 'is-bad' : '' ?>"><span>失败</span><strong><?= (int) $today['failed'] ?></strong><p>下一次运行自动重试，最多 3 次</p></article>
         <article class="<?= $today['deferred'] > 0 ? 'is-warn' : '' ?>"><span>超额顺延</span><strong><?= (int) $today['deferred'] ?></strong><p>超出每日上限的读者明天优先</p></article>
         <article><span>24 小时额度</span><strong><?= $capLeft ?><small> / <?= (int) $settings['daily_cap'] ?></small></strong><p>剩余可发（Brevo 免费 300/天）</p></article>
@@ -49,6 +49,15 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
     </section>
 
     <section class="newsletter-block">
+        <h2>读者按哪里的时间收信</h2>
+        <div class="digest-mix">
+            <?php foreach ($overview['zones'] as $label => $n): ?>
+                <div class="digest-mix-row"><span><?= e($label) ?></span><div class="digest-bar"><i style="width: <?= round(100 * $n / $total) ?>%"></i></div><strong><?= (int) $n ?></strong></div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <section class="newsletter-block">
         <h2>预览某位读者今天会收到的邮件</h2>
         <form class="digest-preview-form" method="get" action="<?= e(url('admin/digest')) ?>">
             <input type="email" name="preview" value="<?= e($previewEmail) ?>" placeholder="订阅者邮箱，例如 reader@example.com" required>
@@ -62,6 +71,7 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
                     <span>频率：<strong><?= e(reader_frequency_options()[$preview['frequency']] ?? $preview['frequency']) ?></strong></span>
                     <?php $catNames = array_column($categories, 'name', 'slug'); ?>
                     <span>栏目：<strong><?= $preview['channels'] ? e(implode('、', array_map(static fn ($s) => $catNames[$s] ?? $s, $preview['channels']))) : '全部' ?></strong></span>
+                    <span>按哪里的时间：<strong><?= e(timezone_name((string) $preview['timezone'])) ?></strong></span>
                     <span>主题：<strong><?= e($preview['digest']['subject']) ?></strong></span>
                 </div>
                 <p class="digest-sponsor-note">
@@ -92,7 +102,7 @@ $weekdays = [1 => '周一', 2 => '周二', 3 => '周三', 4 => '周四', 5 => '�
             </button>
         </div>
         <?php if (!$overview['recent']): ?>
-            <p class="digest-empty">还没有发送记录。每小时的定时任务会在北京时间 <?= e($settings['send_time']) ?> 之后开始发送。</p>
+            <p class="digest-empty">还没有发送记录。定时任务每小时检查一次，到读者当地早上 <?= e($settings['send_time']) ?> 就发送。</p>
         <?php else: ?>
             <div class="digest-log-wrap">
                 <table class="digest-log">

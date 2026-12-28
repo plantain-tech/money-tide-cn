@@ -11,7 +11,7 @@ $updated = date('Y-m-d');
     <h2>我们收集哪些信息</h2>
     <ul class="qa-list">
         <li><strong>你主动提供的信息。</strong><small>订阅邮件时填写的邮箱与关注的主题；注册账号时的显示名等。</small></li>
-        <li><strong>自动收集的信息。</strong><small>访问日志、设备与浏览器类型、页面浏览、来源页等，用于统计与改进内容。</small></li>
+        <li><strong>自动收集的信息。</strong><small>访问日志、设备与浏览器类型、设备时区（用来在你当地的早上发送早报）、页面浏览、来源页等，用于统计与改进内容。</small></li>
         <li><strong>企业服务的付款信息。</strong><small>由 Stripe 收款。我们会收到公司名称、邮箱和付款状态，看不到银行卡号。</small></li>
         <li><strong>Cookie 与类似技术。</strong><small>用于记住你的偏好、维持登录状态、统计访问，以及（在启用广告时）由第三方广告商投放与衡量广告。</small></li>
     </ul>

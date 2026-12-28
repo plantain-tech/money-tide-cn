@@ -161,7 +161,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
     <?php if (!$isAdminArea): ?>
         <?php if (!in_array(explode('/', $currentPath)[0], ['subscribe', 'checklist', 'account', 'unsubscribe', 'services'], true)): ?>
             <section class="join" id="join"><div class="wrap">
-                <div><h2>每天5分钟，看懂全球市场。</h2><p>免费早报，北京时间每天 <?= e(function_exists('digest_settings') ? (string) digest_settings()['send_time'] : '07:30') ?> 送达。</p></div>
+                <div><h2>每天5分钟，看懂全球市场。</h2><p>免费早报，每天当地时间 <?= e(function_exists('digest_settings') ? (string) digest_settings()['send_time'] : '07:30') ?> 送达。</p></div>
                 <form method="post" action="<?= e(url('api/newsletter/subscribe')) ?>" data-newsletter-form>
                     <div class="field"><input type="email" name="email" required autocomplete="email" aria-label="邮箱" placeholder="你的邮箱"><button class="btn" type="submit">免费订阅</button></div>
                     <input type="hidden" name="source" value="footer-band">

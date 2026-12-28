@@ -24,6 +24,18 @@ const seen = 'IntersectionObserver' in window ? new IntersectionObserver((entrie
     if (x.isIntersecting) { seen.unobserve(x.target); show(x.target); }
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
 $$('.rv').forEach((el) => (seen ? seen.observe(el) : show(el)));
+// The reader's time zone, so the newsletter arrives in their morning (src/reader_timezone.php)
+try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (zone) {
+        document.cookie = `mt_tz=${encodeURIComponent(zone)};path=/;max-age=31536000;samesite=lax`;
+        const pick = $('[data-detect-tz]');
+        if (pick) {
+            if (![...pick.options].some((o) => o.value === zone)) pick.add(new Option(`当地时间（${zone.split('/').pop().replace(/_/g, ' ')}）`, zone), 0);
+            pick.value = zone;
+        }
+    }
+} catch (e) { /* no zone: Beijing time */ }
 window.mtReady = true; // see the script in layout.php's <head>
 
 /* Market strip: a second copy makes the loop seamless and follows live updates */

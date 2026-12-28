@@ -267,7 +267,7 @@ function reader_frequency_options(): array
     ];
 }
 
-function save_reader_preferences(int $userId, array $topics, string $frequency): array
+function save_reader_preferences(int $userId, array $topics, string $frequency, string $timezone = ''): array
 {
     ensure_reader_accounts_schema();
     $pdo = db();
@@ -293,6 +293,7 @@ function save_reader_preferences(int $userId, array $topics, string $frequency):
                 }
             }
         }
+        save_subscriber_timezone((string) ($_SESSION['reader']['email'] ?? ''), $timezone, true);
         return ['ok' => true];
     } catch (Throwable $exception) {
         return ['ok' => false, 'message' => '保存失败：' . $exception->getMessage()];

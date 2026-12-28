@@ -45,6 +45,10 @@ if (strpos($route, 'media/') === 0) {
     exit;
 }
 
+if (strpos($route, 'api/') !== 0) {
+    remember_reader_timezone();
+}
+
 if (strpos($route, 'admin') === 0) {
     header('X-Robots-Tag: noindex, nofollow', false);
 }
@@ -2552,7 +2556,8 @@ if ($route === 'account/preferences') {
         $result = save_reader_preferences(
             (int) $reader['id'],
             (array) ($_POST['topics'] ?? []),
-            (string) ($_POST['digest_frequency'] ?? 'daily')
+            (string) ($_POST['digest_frequency'] ?? 'daily'),
+            clean_timezone($_POST['timezone'] ?? '')
         );
         $flash = $result['ok'] ? '已保存偏好。' : ('保存失败：' . ($result['message'] ?? ''));
     }
@@ -2628,6 +2633,20 @@ if (strpos($route, 'newsletter/') === 0) {
 }
 
 // ===== Signed unsubscribe link from emails =====
+// From the link in every email: change the zone the newsletter is timed for. Opening the page changes nothing.
+if ($route === 'send-time') {
+    header('Cache-Control: private, no-store');
+    header('Referrer-Policy: no-referrer');
+    $email = is_string($_GET['token'] ?? null) ? verify_unsubscribe_token($_GET['token']) : null;
+    $saved = false;
+    if ($email !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $saved = save_subscriber_timezone($email, clean_timezone($_POST['timezone'] ?? ''), true);
+    }
+    $zone = $email !== null ? subscriber_timezone($email) : null;
+    render_page('send-time', ['site' => $site, 'categories' => $categories, 'email' => $zone === null ? null : $email, 'zone' => (string) $zone, 'saved' => $saved]);
+    exit;
+}
+
 if ($route === 'unsubscribe') {
     $token = (string) ($_GET['token'] ?? '');
     $result = $token !== '' ? unsubscribe_email_by_token($token) : ['ok' => false, 'message' => '缺少退订令牌。'];

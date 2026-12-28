@@ -13,16 +13,19 @@ declare(strict_types=1);
  *  · 感兴趣的栏目 — only ticked channels; none ticked / no account = all.
  *  · Ranking (no AI calls): 50% news value (cluster score) + 20% quality
  *    (AI review confidence) + 30% reader engagement (views/reads/shares/saves).
- *  · Safety: one email per reader per Beijing day (unique key), nothing sent
+ *  · 收件时间 — send_time on the reader's own clock, until noon; Beijing if the
+ *    zone is unknown (src/reader_timezone.php).
+ *  · Safety: one email per reader per local day (unique key), nothing sent
  *    without articles, daily send cap for Brevo free tier (overflow is logged
  *    as "deferred" and those readers go first next day), every send logged.
  *
  * Settings (config.php → 'digest' => [...], all optional):
- *   enabled (true) · send_time ('07:30', Beijing) · max_stories (7) ·
+ *   enabled (true) · send_time ('07:30', local) · max_stories (7) ·
  *   daily_cap (280) · alert_threshold (85) · weekly_day (1 = Monday)
  */
 
 const DIGEST_TZ = 'Asia/Shanghai';
+const DIGEST_LAST_HOUR = 12; // a morning email never goes out after local noon
 
 function digest_settings(): array
 {
@@ -68,9 +71,13 @@ function ensure_digest_schema(): void
             INDEX idx_digest_day (digest_date, status),
             INDEX idx_digest_updated (updated_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        if (!$pdo->query("SHOW COLUMNS FROM digest_sends LIKE 'timezone'")->fetch()) {
+            $pdo->exec('ALTER TABLE digest_sends ADD COLUMN timezone VARCHAR(64) NULL');
+        }
         $done = true;
     } catch (Throwable $exception) {
     }
+    ensure_timezone_column();
 }
 
 function digest_now(): DateTimeImmutable
@@ -78,7 +85,7 @@ function digest_now(): DateTimeImmutable
     return new DateTimeImmutable('now', new DateTimeZone(DIGEST_TZ));
 }
 
-/** Today's scheduled send moment (Beijing). */
+/** Today's scheduled send moment, on $now's own clock. */
 function digest_send_moment(?DateTimeImmutable $now = null): DateTimeImmutable
 {
     $now = $now ?? digest_now();
@@ -224,7 +231,7 @@ function digest_readers(): array
     $readers = [];
     try {
         $rows = $pdo->query("SELECT s.email, u.id AS user_id, COALESCE(rp.digest_frequency, 'daily') AS frequency,
-                    ls.last_sent
+                    s.timezone, ls.last_sent
                 FROM subscribers s
                 LEFT JOIN users u ON u.email = s.email
                 LEFT JOIN reader_preferences rp ON rp.user_id = u.id
@@ -234,7 +241,7 @@ function digest_readers(): array
                 ORDER BY (ls.last_sent IS NOT NULL), ls.last_sent ASC, s.id ASC")->fetchAll() ?: [];
     } catch (Throwable $exception) {
         try { // reader tables not created yet → everyone daily, all channels
-            $rows = $pdo->query("SELECT email, NULL AS user_id, 'daily' AS frequency, NULL AS last_sent
+            $rows = $pdo->query("SELECT email, NULL AS user_id, 'daily' AS frequency, NULL AS timezone, NULL AS last_sent
                 FROM subscribers WHERE status = 'active' ORDER BY id ASC")->fetchAll() ?: [];
         } catch (Throwable $exception2) {
             return [];
@@ -255,6 +262,7 @@ function digest_readers(): array
         $readers[] = [
             'email' => $email,
             'frequency' => (string) $r['frequency'],
+            'timezone' => clean_timezone($r['timezone']),
             'channels' => $r['user_id'] !== null ? ($topics[(int) $r['user_id']] ?? []) : [],
         ];
     }
@@ -329,7 +337,7 @@ function digest_build_for(array $reader, string $kind, array $pools, DateTimeImm
         $intro = '早上好！过去 24 小时，' . $scope . '里最值得读的 ' . count($stories) . ' 条，5 分钟读完。';
         $more = ['url' => site_base_url() . '/latest', 'label' => '查看今日全部文章'];
     }
-    return ['kind' => $kind, 'subject' => $subject, 'intro' => $intro, 'stories' => $stories, 'more' => $more];
+    return ['kind' => $kind, 'timezone' => $reader['timezone'], 'subject' => $subject, 'intro' => $intro, 'stories' => $stories, 'more' => $more];
 }
 
 /** $sponsorHtml: null = the live sponsor slot (if one is running); a string overrides it (previews). */
@@ -389,6 +397,13 @@ HTML;
         ? $h($base . '/unsubscribe?token=' . rawurlencode(generate_unsubscribe_token($email)))
         : '';
     $prefs = $h($base . '/account/preferences');
+    $timing = '';
+    if ($unsub !== '') {
+        $zone = (string) ($digest['timezone'] ?? '');
+        $change = '<a href="' . $h(send_time_url($email)) . '" style="color:#dcff00;">';
+        $timing = '按' . $h(timezone_name($zone)) . '早上 ' . $h(digest_settings()['send_time']) . ' 发送 · '
+            . ($zone === '' ? '不在中国？' . $change . '改成你的当地时间</a>' : $change . '更改时区</a>') . '<br>';
+    }
     $unsubLink = $unsub !== '' ? ' · <a href="' . $unsub . '" style="color:#dcff00;">一键退订</a>' : '';
 
     return <<<HTML
@@ -410,6 +425,7 @@ HTML;
 <tr><td style="padding:16px 26px;background:#0a0a0a;color:#f6f4ee;font-size:12px;line-height:1.7;text-align:center;">
 钱潮 Money Tide · <a href="{$base}" style="color:#dcff00;text-decoration:none;">{$host}</a><br>
 <a href="{$prefs}" style="color:#dcff00;">调整邮件频率和栏目</a>{$unsubLink}<br>
+{$timing}
 <span style="color:#999;">内容仅供参考，不构成投资建议。</span>
 </td></tr>
 </table>
@@ -418,68 +434,84 @@ HTML;
 HTML;
 }
 
+/** Has this reader already had today's email? $rows = their sends of the last 8 days, $now on their clock. */
+function digest_already_sent(array $rows, string $kind, string $zone, DateTimeImmutable $now, int $dbNow): bool
+{
+    foreach ($rows as $row) {
+        $sameDay = (string) $row['digest_date'] === $now->format('Y-m-d') && (clean_timezone($row['timezone']) ?: DIGEST_TZ) === $zone;
+        if ($row['status'] !== 'sent') {
+            if ($sameDay && $row['status'] === 'failed' && (int) $row['attempts'] >= 3) {
+                return true;
+            }
+            continue;
+        }
+        // The time checks cover readers who changed their zone since the last email.
+        $hours = ($dbNow - (int) strtotime((string) $row['updated_at'])) / 3600;
+        if ($sameDay || $hours < 6 || ($kind === 'weekly' && $row['kind'] === 'weekly' && $hours < 120)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /**
  * Run the digest. $opts: dry_run (bool, build only), force (ignore send time),
- * only_email (one reader), time_budget (seconds, default 250).
+ * only_email (one reader), time_budget (seconds, default 250), now (tests: a moment).
  */
 function run_digest(array $opts = []): array
 {
     ensure_digest_schema();
     $s = digest_settings();
-    $now = digest_now();
-    $moment = digest_send_moment($now);
-    $sum = ['status' => 'ok', 'message' => '', 'day' => $now->format('Y-m-d'), 'readers' => 0, 'sent' => 0, 'failed' => 0,
+    $clock = ($opts['now'] ?? null) instanceof DateTimeImmutable ? $opts['now'] : digest_now();
+    $sum = ['status' => 'ok', 'message' => '', 'readers' => 0, 'waiting' => 0, 'sent' => 0, 'failed' => 0,
         'deferred' => 0, 'already' => 0, 'no_articles' => 0, 'not_today' => 0, 'previews' => [], 'by_kind' => ['daily' => 0, 'weekly' => 0, 'alert' => 0]];
     $dry = !empty($opts['dry_run']);
 
     if (!$s['enabled'] && !$dry) {
         return ['status' => 'off', 'message' => '个性化早报已关闭（config.php → digest.enabled）。'] + $sum;
     }
-    if ($now < $moment && empty($opts['force'])) {
-        return ['status' => 'waiting', 'message' => '还没到发送时间（北京时间 ' . $s['send_time'] . '）。'] + $sum;
-    }
     $pdo = db();
     if (!$pdo instanceof PDO) {
         return ['status' => 'error', 'message' => '数据库未连接。'] + $sum;
     }
 
-    // Fixed windows ending at today's send time, so every reader gets the same
-    // edition no matter which hourly run actually delivers it.
+    // Fixed windows ending at the reader's send time, so everyone in a zone gets the
+    // same edition no matter which hourly run actually delivers it.
     // 'window_end' => 'now' (previews / manual catch-up) uses the latest 24h up to
     // this moment instead of the fixed edition window, so admins see fresh content.
-    if (($opts['window_end'] ?? '') === 'now') {
-        $moment = $now;
-    }
-    $pools = [
-        'day' => digest_article_pool($moment->modify('-24 hours'), $moment),
-        'week' => null,
-    ];
+    $pools = [];
+    $pool = static function (string $span, DateTimeImmutable $end) use (&$pools): array {
+        return $pools[$span . $end->getTimestamp()] ??= digest_article_pool($end->modify('-' . $span), $end);
+    };
     $readers = digest_readers();
     if (!empty($opts['only_email'])) {
         $only = strtolower(trim((string) $opts['only_email']));
         $readers = array_values(array_filter($readers, static fn ($r) => $r['email'] === $only));
         if (!$readers) { // preview for a non-subscriber address: treat as daily, all channels
-            $readers = [['email' => $only, 'frequency' => 'daily', 'channels' => []]];
+            $readers = [['email' => $only, 'frequency' => 'daily', 'timezone' => '', 'channels' => []]];
         }
     }
     $sum['readers'] = count($readers);
 
     $done = [];
     try {
-        $st = $pdo->prepare('SELECT email, status, attempts FROM digest_sends WHERE digest_date = :d');
-        $st->execute(['d' => $sum['day']]);
+        $st = $pdo->prepare('SELECT email, digest_date, timezone, kind, status, attempts, updated_at FROM digest_sends WHERE digest_date >= :d');
+        $st->execute(['d' => $clock->modify('-8 days')->format('Y-m-d')]);
         foreach ($st->fetchAll() ?: [] as $r) {
-            $done[(string) $r['email']] = $r;
+            $done[(string) $r['email']][] = $r;
         }
     } catch (Throwable $exception) {
+        // Without the send log we can't tell who already has today's email.
+        return ['status' => 'error', 'message' => '读不到发送记录，这次不发送。'] + $sum;
     }
+    $dbNow = isset($opts['now']) ? $clock->getTimestamp() : (int) strtotime((string) $pdo->query('SELECT NOW()')->fetchColumn());
 
     $budget = $s['daily_cap'] - digest_emails_sent_last_24h();
     $started = microtime(true);
     $timeBudget = (int) ($opts['time_budget'] ?? 250);
-    $upsert = $pdo->prepare('INSERT INTO digest_sends (email, digest_date, kind, status, attempts, story_count, article_ids, subject, message)
-        VALUES (:email, :d, :kind, :status, 1, :n, :ids, :subject, :msg)
-        ON DUPLICATE KEY UPDATE kind = VALUES(kind), status = VALUES(status), attempts = attempts + 1,
+    $upsert = $pdo->prepare('INSERT INTO digest_sends (email, digest_date, timezone, kind, status, attempts, story_count, article_ids, subject, message)
+        VALUES (:email, :d, :zone, :kind, :status, 1, :n, :ids, :subject, :msg)
+        ON DUPLICATE KEY UPDATE timezone = VALUES(timezone), kind = VALUES(kind), status = VALUES(status), attempts = attempts + 1,
             story_count = VALUES(story_count), article_ids = VALUES(article_ids), subject = VALUES(subject), message = VALUES(message)');
 
     foreach ($readers as $reader) {
@@ -487,32 +519,38 @@ function run_digest(array $opts = []): array
             $sum['message'] = '本次运行时间用完，剩余读者由下一次运行继续（不会重复发送）。';
             break;
         }
+        $zone = $reader['timezone'] ?: DIGEST_TZ;
+        $now = $clock->setTimezone(new DateTimeZone($zone));
+        $moment = digest_send_moment($now);
         $kind = digest_kind_for($reader['frequency'], $now);
         if ($kind === null) {
             $sum['not_today']++;
             continue;
         }
-        $prev = $done[$reader['email']] ?? null;
-        if ((!$dry || !empty($opts['respect_sent'])) && $prev && ((string) $prev['status'] === 'sent' || ((string) $prev['status'] === 'failed' && (int) $prev['attempts'] >= 3))) {
+        if ((!$dry || !empty($opts['respect_sent'])) && digest_already_sent($done[$reader['email']] ?? [], $kind, $zone, $now, $dbNow)) {
             $sum['already']++;
             continue;
         }
-        if ($kind === 'weekly' && $pools['week'] === null) {
-            $pools['week'] = digest_article_pool($moment->modify('-7 days'), $moment);
+        if (empty($opts['force']) && ($now < $moment || $now >= $moment->setTime(max(DIGEST_LAST_HOUR, (int) $moment->format('G') + 4), 0))) {
+            $sum['waiting']++;
+            continue;
         }
-        $digest = digest_build_for($reader, $kind, ['day' => $pools['day'], 'week' => $pools['week'] ?? []], $moment);
+        if (($opts['window_end'] ?? '') === 'now') {
+            $moment = $now;
+        }
+        $digest = digest_build_for($reader, $kind, $kind === 'weekly' ? ['week' => $pool('7 days', $moment)] : ['day' => $pool('24 hours', $moment)], $moment);
         if ($digest === null) {
             $sum['no_articles']++;
             continue;
         }
         if ($dry) {
-            $sum['previews'][] = ['email' => $reader['email'], 'frequency' => $reader['frequency'], 'channels' => $reader['channels'],
+            $sum['previews'][] = ['email' => $reader['email'], 'frequency' => $reader['frequency'], 'timezone' => $zone, 'channels' => $reader['channels'],
                 'digest' => $digest, 'html' => digest_render_html($digest, $reader['email'])];
             $sum['by_kind'][$kind]++;
             continue;
         }
         $ids = implode(',', array_map(static fn ($a) => (string) $a['id'], $digest['stories']));
-        $row = ['email' => $reader['email'], 'd' => $sum['day'], 'kind' => $kind, 'n' => count($digest['stories']),
+        $row = ['email' => $reader['email'], 'd' => $now->format('Y-m-d'), 'zone' => $zone, 'kind' => $kind, 'n' => count($digest['stories']),
             'ids' => substr($ids, 0, 255), 'subject' => mb_substr($digest['subject'], 0, 250, 'UTF-8')];
         if ($budget <= 0) {
             $upsert->execute($row + ['status' => 'deferred', 'msg' => '已达每日发送上限（Brevo 免费额度），明天优先发送。']);
@@ -537,19 +575,18 @@ function run_digest(array $opts = []): array
     return $sum;
 }
 
-/** Admin overview: today's counts, reader mix, recent log. */
+/** Admin overview: last 24 hours, reader mix, recent log. */
 function digest_overview(): array
 {
     ensure_digest_schema();
     $pdo = db();
     $out = ['today' => ['sent' => 0, 'failed' => 0, 'deferred' => 0], 'mix' => ['daily' => 0, 'weekly' => 0, 'alerts' => 0, 'off' => 0],
-        'recent' => [], 'sent_24h' => 0, 'day' => digest_now()->format('Y-m-d')];
+        'zones' => [], 'recent' => [], 'sent_24h' => 0];
     if (!$pdo instanceof PDO) {
         return $out;
     }
     try {
-        $st = $pdo->prepare('SELECT status, COUNT(*) n FROM digest_sends WHERE digest_date = :d GROUP BY status');
-        $st->execute(['d' => $out['day']]);
+        $st = $pdo->query('SELECT status, COUNT(*) n FROM digest_sends WHERE updated_at >= NOW() - INTERVAL 24 HOUR GROUP BY status');
         foreach ($st->fetchAll() ?: [] as $r) {
             $out['today'][(string) $r['status']] = (int) $r['n'];
         }
@@ -560,7 +597,10 @@ function digest_overview(): array
     foreach (digest_readers() as $r) {
         $f = $r['frequency'];
         $out['mix'][$f] = ($out['mix'][$f] ?? 0) + 1;
+        $zone = $r['timezone'] === '' ? '还不知道（按北京时间）' : timezone_name($r['timezone']);
+        $out['zones'][$zone] = ($out['zones'][$zone] ?? 0) + 1;
     }
+    arsort($out['zones']);
     $out['sent_24h'] = digest_emails_sent_last_24h();
     return $out;
 }

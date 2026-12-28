@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Personalised digest sender (个性化早报) — see src/digest.php.
  *
- * Hostinger cron (every hour at :30 — it only sends from the configured
- * Beijing send time on, and never twice to the same reader on the same day):
+ * Hostinger cron (every hour at :30 — each reader gets it from the configured
+ * send time on their own clock, and never twice on the same day):
  *   30 * * * *  /usr/bin/php /home/uXXXX/domains/kaptainone.com/public_html/moneytidecn-app/public/cli/send-digest.php
  *
  * Options: --dry-run (build + count, send nothing) · --force (ignore send time)
@@ -52,13 +52,13 @@ if (!$dry && function_exists('set_pipeline_setting')) {
 
 try {
     $r = run_digest(['dry_run' => $dry, 'force' => $force]);
-    if (in_array($r['status'], ['waiting', 'off', 'error'], true)) {
+    if (in_array($r['status'], ['off', 'error'], true)) {
         digest_out($r['message']);
     } else {
         digest_out(($dry ? '[试运行] ' : '') . '读者 ' . $r['readers']
             . ' · 已发送 ' . $r['sent'] . '（每日 ' . $r['by_kind']['daily'] . ' / 每周 ' . $r['by_kind']['weekly'] . ' / 提醒 ' . $r['by_kind']['alert'] . '）'
             . ' · 失败 ' . $r['failed'] . ' · 超额顺延 ' . $r['deferred']
-            . ' · 今日已发过 ' . $r['already'] . ' · 无新文章 ' . $r['no_articles'] . ' · 今天不发 ' . $r['not_today']);
+            . ' · 今日已发过 ' . $r['already'] . ' · 无新文章 ' . $r['no_articles'] . ' · 今天不发 ' . $r['not_today'] . ' · 不在当地早上 ' . $r['waiting']);
         if ($dry) {
             foreach (array_slice($r['previews'], 0, 5) as $p) {
                 digest_out('  预览 ' . $p['email'] . ' → ' . $p['digest']['subject'] . '（' . count($p['digest']['stories']) . ' 条）');

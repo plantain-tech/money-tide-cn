@@ -1,7 +1,9 @@
 <?php
 $pageTitle = '阅读偏好 - 钱潮 Money Tide';
+$zone = (string) subscriber_timezone((string) ($reader['email'] ?? '')) ?: request_timezone();
+$deviceZone = request_timezone();
 $freqHints = [
-    'daily' => '每天北京时间 ' . (function_exists('digest_settings') ? digest_settings()['send_time'] : '07:30') . '，5 分钟读完你关注栏目的精选。',
+    'daily' => '每天早上 ' . digest_settings()['send_time'] . '（' . timezone_name($zone) . '），5 分钟读完你关注栏目的精选。',
     'weekly' => '每周一一封，过去 7 天最值得读的文章。',
     'alerts' => '只在出现真正重大的新闻时提醒你。',
     'off' => '暂时不发邮件，随时可以恢复。',
@@ -29,6 +31,12 @@ $currentFreq = (string) $account['preferences']['digest_frequency'];
                         </label>
                     <?php endforeach; ?>
                 </div>
+            </fieldset>
+
+            <fieldset class="prefs-group">
+                <legend>收件时间</legend>
+                <label>按哪里的时间早上 <?= e(digest_settings()['send_time']) ?> 发送？<select name="timezone"><?= timezone_options_html($zone) ?></select></label>
+                <?php if ($deviceZone !== '' && timezone_name($deviceZone) !== timezone_name($zone)): ?><p class="prefs-tz-hint">你的设备现在用的是<?= e(timezone_name($deviceZone)) ?>。如果你搬了家，可以在上面改。</p><?php endif; ?>
             </fieldset>
 
             <fieldset class="prefs-group">

@@ -49,6 +49,8 @@ function subscribe_email(string $email, array $topics = [], string $source = '')
         }
 
         $pdo->commit();
+        save_subscriber_timezone($email, request_timezone(), false);
+        $zone = (string) subscriber_timezone($email);
 
         $subscriberReferral = (string) $pdo->query('SELECT referral_code FROM subscribers WHERE email = ' . $pdo->quote($email))->fetchColumn();
 
@@ -61,7 +63,7 @@ function subscribe_email(string $email, array $topics = [], string $source = '')
 
         return [
             'ok' => true,
-            'message' => '订阅成功，明天早报见。',
+            'message' => '订阅成功。早报每天早上 ' . digest_settings()['send_time'] . '（' . timezone_name($zone) . '）发送。',
             'referral_code' => $subscriberReferral,
             'referral_url' => canonical_url('subscribe?ref=' . rawurlencode($subscriberReferral)),
         ];
