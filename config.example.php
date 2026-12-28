@@ -37,6 +37,10 @@ return [
         'wechat_app_id' => '',
         'wechat_app_secret' => '',
     ],
+    // Online payment for /services. Start with a test key; switch to the live key when it works.
+    'payments' => [
+        'stripe_secret_key' => '',
+    ],
     'mail' => [
         'from_email' => 'newsletter@moneytidecn.kaptainone.com',
         'from_name' => '钱潮 Money Tide',

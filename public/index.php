@@ -1123,6 +1123,30 @@ if ($route === 'admin/subscribers.csv') {
     exit;
 }
 
+if ($route === 'admin/customers') {
+    require_admin();
+    if (!user_has_role(['admin'])) {
+        http_response_code(403);
+        render_page('404', compact('site', 'categories'));
+        exit;
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        header('Location: ' . url('admin/customers') . '?flash=' . rawurlencode(save_service_price((string) ($_POST['price'] ?? ''))), true, 303);
+        exit;
+    }
+    $sync = sync_service_orders();
+    render_page('admin/customers', [
+        'site' => $site,
+        'categories' => $categories,
+        'mode' => payments_mode(),
+        'sync' => $sync,
+        'orders' => service_orders(),
+        'price' => service_price(),
+        'flash' => (string) ($_GET['flash'] ?? ''),
+    ]);
+    exit;
+}
+
 if ($route === 'admin/contact') {
     require_admin();
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -3077,7 +3101,70 @@ if ($route === 'services' || $route === 'services/en') {
         'categories' => $categories,
         'lang' => $lang,
         'inquiryResult' => $inquiryResult,
+        'price' => service_price(),
+        'payOpen' => payments_open(),
+        'payNotice' => isset($_GET['back']) ? 'back' : (in_array($_GET['pay'] ?? '', ['failed', 'price'], true) ? $_GET['pay'] : ''),
     ]);
+    exit;
+}
+
+// Pay for the service: off to Stripe's page, back to /services/thanks, then the customer's own page.
+if ($route === 'services/checkout') {
+    $lang = ($_POST['lang'] ?? '') === 'en' ? 'en' : 'zh';
+    $back = url($lang === 'en' ? 'services/en' : 'services');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !payments_open()) {
+        header('Location: ' . $back);
+        exit;
+    }
+    // The price changed while the page was open: show the new one before charging.
+    if ((int) ($_POST['price'] ?? 0) !== service_price()) {
+        header('Location: ' . $back . '?pay=price#price', true, 303);
+        exit;
+    }
+    $checkout = create_service_checkout($lang);
+    header('Location: ' . ($checkout['ok'] ? $checkout['url'] : $back . '?pay=failed#price'), true, 303);
+    exit;
+}
+
+if ($route === 'services/thanks') {
+    header('Cache-Control: private, no-store');
+    header('X-Robots-Tag: noindex, nofollow', false);
+    $order = finish_service_checkout((string) ($_GET['session_id'] ?? ''));
+    if ($order) {
+        header('Location: ' . url('services/order/' . $order['token']), true, 303);
+        exit;
+    }
+    // Paid, but Stripe couldn't be reached just now: the hourly check picks it up and sends the mail.
+    render_page('service-pending', ['site' => $site, 'categories' => $categories]);
+    exit;
+}
+
+if (preg_match('#^services/order/([a-f0-9]{32})(/billing)?$#', $route, $matches)) {
+    header('Cache-Control: private, no-store');
+    header('Referrer-Policy: no-referrer');
+    header('X-Robots-Tag: noindex, nofollow', false);
+    $order = service_order_by('token', $matches[1]);
+    if (!$order) {
+        http_response_code(404);
+        render_page('404', compact('site', 'categories'));
+        exit;
+    }
+    $here = url('services/order/' . $order['token']);
+    $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    if (isset($matches[2])) {
+        $target = $isPost ? service_billing_url($order) : $here;
+        header('Location: ' . ($target !== '' ? $target : $here . '?notice=manage_fail'), true, 303);
+        exit;
+    }
+    $notice = in_array($_GET['notice'] ?? '', ['saved', 'manage_fail'], true) ? $_GET['notice'] : '';
+    if ($isPost) {
+        if (save_service_brief($order, $_POST)) {
+            header('Location: ' . $here . '?notice=saved', true, 303);
+            exit;
+        }
+        $notice = 'missing';
+    }
+    render_page('service-order', ['site' => $site, 'categories' => $categories, 'order' => $order, 'notice' => $notice]);
     exit;
 }
 

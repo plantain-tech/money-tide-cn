@@ -143,6 +143,17 @@ if (find) {
     });
 }
 
+/* Leaving for the payment page: show it's working, and ignore a second click */
+document.addEventListener('submit', (e) => {
+    const b = $('[data-busy]', e.target);
+    if (!b) return;
+    if (b.classList.contains('is-busy')) { e.preventDefault(); return; }
+    b.classList.add('is-busy');
+    b.setAttribute('aria-busy', 'true');
+});
+// The browser's back button can bring the page back exactly as it was left.
+addEventListener('pageshow', () => $$('[data-busy].is-busy').forEach((b) => { b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); }));
+
 /* Clock, countdown, reading progress */
 const tick = () => {
     const now = new Date();

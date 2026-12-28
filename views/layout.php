@@ -13,8 +13,9 @@ $schema = $schema ?? [
     'url' => canonical_url(),
     'inLanguage' => 'zh-CN',
 ];
-$gaMeasurementId = (string) app_config('analytics.ga_measurement_id', '');
-$plausibleDomain = (string) app_config('analytics.plausible_domain', '');
+$privatePage = !empty($privatePage); // the address is a secret link: tell no third party about it
+$gaMeasurementId = $privatePage ? '' : (string) app_config('analytics.ga_measurement_id', '');
+$plausibleDomain = $privatePage ? '' : (string) app_config('analytics.plausible_domain', '');
 $currentPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/', '/');
 // Cache-busting version strings — update automatically when files change on disk.
 $cssVersion = @filemtime(APP_BASE_PATH . '/public/assets/css/app.css') ?: '1';

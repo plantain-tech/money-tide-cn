@@ -62,6 +62,7 @@ require_once __DIR__ . '/content.php';
 require_once __DIR__ . '/market_data.php';
 require_once __DIR__ . '/article_images.php';
 require_once __DIR__ . '/public_ui.php';
+require_once __DIR__ . '/payments.php';
 
 function e(string $value): string
 {

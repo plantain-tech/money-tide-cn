@@ -85,6 +85,15 @@ if (!$dry) {
     }
 }
 
+// New customers, renewals and cancellations.
+if (!$dry && payments_mode() !== 'off') {
+    try {
+        digest_out(sync_service_orders()['message']);
+    } catch (Throwable $exception) {
+        digest_out('网上收款：' . $exception->getMessage());
+    }
+}
+
 // This job runs every hour, so it also catches up on article pictures.
 if (!$dry) {
     try {

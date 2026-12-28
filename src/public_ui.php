@@ -12,6 +12,7 @@ function ui_icon(string $name): string
         'down' => '<path d="m6 9 6 6 6-6"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+        'lock' => '<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>',
         'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
     ];
     return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';

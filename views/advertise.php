@@ -45,7 +45,7 @@ $old = static fn (string $key): string => $inquiry && !$sent && is_string($_POST
 
 <section class="newsletter-block">
     <h2>需要中文文章，而不是广告位？</h2>
-    <p>我们也为企业写中文文章和社交短文，每月 $250。<a href="<?= e(url('services')) ?>">看看包含什么</a></p>
+    <p>我们也为企业写中文文章和社交短文，每月 $<?= service_price() ?>。<a href="<?= e(url('services')) ?>">看看包含什么</a></p>
 </section>
 
 <section class="newsletter-block" id="inquire">

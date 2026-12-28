@@ -118,7 +118,7 @@ $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
         <h2 id="svc-call"><span>有华人客户？</span><span>我们替您写中文文章</span></h2>
         <p>每月 4 篇，配好社交短文，适合会计师、律师、保险、地产和诊所。第一篇样稿免费。</p>
     </div>
-    <p class="cost"><b>$250</b> 每月</p>
+    <p class="cost"><b>$<?= service_price() ?></b> 每月</p>
     <a class="btn" href="<?= e(url('services')) ?>">看看包含什么<?= ui_icon('go') ?></a>
 </section>
 

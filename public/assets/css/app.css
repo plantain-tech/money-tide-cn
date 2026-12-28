@@ -7866,3 +7866,20 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
     .review-bar .button { padding-inline: 10px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .desk-today i { animation: none; } .desk-link, .review-call { transition: none; } }
+.cust-setup { display: grid; gap: 14px; padding-left: 1.4em; margin: 18px 0; }
+.cust-setup li span { display: block; line-height: 1.7; }
+.cust-setup code { overflow-wrap: anywhere; background: var(--white); padding: 2px 6px; }
+.cust-setup a, .cust dd a { text-decoration: underline; }
+.cust details { flex: 1; min-width: 0; }
+.cust summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 16px 10px; min-height: 44px; transition: background .15s; }
+.cust summary:hover { background: var(--paper-strong); }
+.cust summary strong { font-size: 1.12rem; overflow-wrap: anywhere; }
+.cust summary em { font-style: normal; font-weight: 700; }
+.cust summary em.is-bad { color: #b3261a; }
+.cust summary em.is-good { color: #0b6b34; }
+.cust dl { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 10px 16px; padding: 4px 10px 20px; margin: 0; line-height: 1.6; }
+.cust dt { color: var(--muted); }
+.cust dd { margin: 0; overflow-wrap: anywhere; }
+.cust dd.pre { white-space: pre-wrap; }
+.cust-price { max-width: 460px; }
+@media (max-width: 640px) { .cust dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .cust dd { margin-bottom: 10px; } }
