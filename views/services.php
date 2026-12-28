@@ -20,7 +20,7 @@ $t = $en ? [
     'how' => 'How it works',
     'steps' => [['Tell us your topics', 'Send the questions your Chinese-speaking customers ask most.'], ['Read a free sample', 'Before you pay, we can write one article for free. If you don’t like it, don’t subscribe.'], ['Get an article a week', 'You check the facts about your business, then use it.']],
     'who' => 'A good fit for', 'who_text' => 'Accountants and tax preparers, lawyers, insurance and real estate agents, clinics, and other businesses in the US with Chinese-speaking customers.',
-    'honest' => 'What to know first', 'rules' => ['Articles are drafted with AI and checked by a human editor before you get them.', 'For tax, legal or medical topics, you or your professional confirm the content before it is published.', 'Money Tide is new and still small. We don’t promise a number of readers or customers.', 'If you cancel, you won’t be charged again, and that month’s articles still arrive.', 'Paid work never affects our news coverage.'],
+    'honest' => 'What to know first', 'rules' => ['Articles are drafted with AI and checked by a human editor before you get them.', 'For tax, legal or medical topics, you or your professional confirm the content before it is published.', 'Money Tide is new and still small. We don’t promise a number of readers or customers.', 'If you cancel, you won’t be charged again, and that month’s articles still arrive.', 'If we don’t deliver a month’s articles, we refund that month.', 'Paid work never affects our news coverage.'],
     'sample' => 'See our writing: the free <a href="%s">newcomer money checklist</a> (in Chinese), with an official source for every item.',
     'form' => 'Ask for a free sample', 'name' => 'Business name', 'email' => 'Email', 'message' => 'What does your business do, and what do customers ask most?', 'send' => 'Send', 'sent' => 'Sent. We’ll reply by email.', 'fail' => 'Not sent. Check your email address and write at least a few words, then try again.',
 ] : [
@@ -41,7 +41,7 @@ $t = $en ? [
     'how' => '怎么合作',
     'steps' => [['告诉我们主题', '把华人客户最常问的问题发给我们。'], ['先看免费样稿', '付款前，我们可以免费写一篇给您看。不满意，就不用订阅。'], ['每周收到一篇', '您核对和业务有关的内容，然后使用。']],
     'who' => '适合谁', 'who_text' => '在美国有华人客户的会计师和报税师、律师、保险和地产经纪、诊所，以及其他企业。',
-    'honest' => '先说清楚', 'rules' => ['文章由智能体起草，人工编辑核对后再交给您。', '涉及税务、法律或医疗的内容，发布前请由您或专业人士确认。', '钱潮刚起步，规模还小。我们不承诺读者数或客户数。', '取消后不再扣款，当月的文章照常交付。', '付费合作不影响钱潮的新闻报道。'],
+    'honest' => '先说清楚', 'rules' => ['文章由智能体起草，人工编辑核对后再交给您。', '涉及税务、法律或医疗的内容，发布前请由您或专业人士确认。', '钱潮刚起步，规模还小。我们不承诺读者数或客户数。', '取消后不再扣款，当月的文章照常交付。', '如果我们没有交付当月的文章，退还当月费用。', '付费合作不影响钱潮的新闻报道。'],
     'sample' => '想看我们写的东西，可以读免费的<a href="%s">《新移民理财清单》</a>，每件事都附官方来源。',
     'form' => '免费要一篇样稿', 'name' => '公司名称', 'email' => '邮箱', 'message' => '您做什么业务？华人客户最常问什么？', 'send' => '发送', 'sent' => '已发送，我们会用邮件回复您。', 'fail' => '没有发送。请检查邮箱，并多写几个字，再试一次。',
 ];

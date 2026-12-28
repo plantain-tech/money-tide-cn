@@ -12,7 +12,7 @@ $t = $en ? [
     'form' => 'What should we write about?', 'topics' => 'What do customers ask most?', 'topics_hint' => 'One question per line. Four is a good start.',
     'website' => 'Your website (optional)', 'rules' => 'Anything we must not say? (optional)', 'save' => 'Send topics', 'update' => 'Save changes',
     'saved' => 'Saved. We’ll email you the first article when it’s ready for you to check.', 'missing' => 'Not saved. Write at least one question.',
-    'plan' => 'Your plan', 'month' => 'a month', 'manage' => 'Change card, invoices or cancel', 'manage_note' => 'Opens Stripe’s secure page. If you cancel, you won’t be charged again, and this month’s articles still arrive.',
+    'plan' => 'Your plan', 'month' => 'a month', 'manage' => 'Change card, invoices or cancel', 'manage_note' => 'Opens Stripe’s secure page. If you cancel, you won’t be charged again, and this month’s articles still arrive. If we don’t deliver a month’s articles, we refund that month.',
     'manage_fail' => 'The billing page didn’t open. Try again in a minute, or reply to our email.', 'keep' => 'This page is private. The link is in your confirmation email, so please don’t share it.',
 ] : [
     'title' => '您的订单', 'thanks' => '付款完成，谢谢您。', 'lead' => '告诉我们华人客户最常问什么，我们就开始写。',
@@ -21,7 +21,7 @@ $t = $en ? [
     'form' => '想让我们写什么？', 'topics' => '客户最常问的问题', 'topics_hint' => '一行写一个，先写 4 个就够了。',
     'website' => '您的网站（选填）', 'rules' => '有什么不能写？（选填）', 'save' => '提交主题', 'update' => '保存修改',
     'saved' => '已保存。第一篇写好后，我们会发邮件请您核对。', 'missing' => '没有保存，请至少写一个问题。',
-    'plan' => '您的方案', 'month' => '每月', 'manage' => '换卡、下载发票或取消', 'manage_note' => '会打开 Stripe 的安全页面。取消后不再扣款，本月的文章照常交付。',
+    'plan' => '您的方案', 'month' => '每月', 'manage' => '换卡、下载发票或取消', 'manage_note' => '会打开 Stripe 的安全页面。取消后不再扣款，本月的文章照常交付。如果我们没有交付当月的文章，退还当月费用。',
     'manage_fail' => '账单页面没有打开。请过一分钟再试，或直接回复我们的邮件。', 'keep' => '这个页面只属于您。链接在确认邮件里，请不要转发。',
 ];
 $pageTitle = $t['title'] . ' - 钱潮 Money Tide';
