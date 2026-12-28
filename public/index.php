@@ -1131,7 +1131,7 @@ if ($route === 'admin/customers') {
         exit;
     }
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-        header('Location: ' . url('admin/customers') . '?flash=' . rawurlencode(save_service_price((string) ($_POST['price'] ?? ''))), true, 303);
+        header('Location: ' . url('admin/customers') . '?flash=' . rawurlencode(save_service_price(is_string($_POST['price'] ?? null) ? $_POST['price'] : '')), true, 303);
         exit;
     }
     $sync = sync_service_orders();
@@ -1142,7 +1142,7 @@ if ($route === 'admin/customers') {
         'sync' => $sync,
         'orders' => service_orders(),
         'price' => service_price(),
-        'flash' => (string) ($_GET['flash'] ?? ''),
+        'flash' => is_string($_GET['flash'] ?? null) ? $_GET['flash'] : '',
     ]);
     exit;
 }
@@ -3129,7 +3129,7 @@ if ($route === 'services/checkout') {
 if ($route === 'services/thanks') {
     header('Cache-Control: private, no-store');
     header('X-Robots-Tag: noindex, nofollow', false);
-    $order = finish_service_checkout((string) ($_GET['session_id'] ?? ''));
+    $order = finish_service_checkout(is_string($_GET['session_id'] ?? null) ? $_GET['session_id'] : '');
     if ($order) {
         header('Location: ' . url('services/order/' . $order['token']), true, 303);
         exit;
