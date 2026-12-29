@@ -146,7 +146,7 @@ function ui_first_sentence(string $text, int $max = 66): string
     if (preg_match('/^.*?[。！？]/u', $text, $m)) {
         $text = $m[0];
     }
-    return mb_strlen($text, 'UTF-8') > $max ? rtrim(mb_substr($text, 0, $max - 1, 'UTF-8'), '，、；： ') . '…' : $text;
+    return mb_strlen($text, 'UTF-8') > $max ? preg_replace('/[，、；：\s]+$/u', '', mb_substr($text, 0, $max - 1, 'UTF-8')) . '…' : $text;
 }
 
 /** One line per story for today / this week / this month. */

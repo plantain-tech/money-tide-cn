@@ -22,6 +22,7 @@ function xhs_checks(): array
         ['find' => '加微信|微信号|加群|进群|私信我|V我|主页有|资料包|[Tt]elegram|订阅早报|邮件订阅', 'level' => 'high', 'text' => '像是把读者引到别的平台，小红书会限流或处罚。'],
         ['find' => '稳赚|保本|保息|零风险|无风险|必涨|必跌|翻倍|内幕', 'level' => 'high', 'text' => '像是承诺收益或内幕消息，小红书禁止。'],
         ['find' => '买入|卖出|抄底|加仓|减仓|建仓|目标价|荐股|跟单', 'level' => 'medium', 'text' => '可能被当成荐股。只写事实，不要写操作建议。'],
+        ['find' => '崩盘|股灾|暴跌|大跌|见顶|熊市|潜在震荡|市场下行', 'level' => 'medium', 'text' => '小红书金融公约禁止唱衰市场和猜点位。没有把握就不发这篇。'],
         ['find' => '比特币|以太坊|加密货币|虚拟货币|稳定币|炒币', 'level' => 'medium', 'text' => '虚拟货币内容在小红书风险高，建议这篇不发。'],
     ];
 }
@@ -62,7 +63,42 @@ function xhs_title(string $title): string
             return $part;
         }
     }
-    return rtrim(mb_substr($title, 0, XHS_TITLE_MAX, 'UTF-8'), '，、：；“「（( ');
+    // Not rtrim(): it works on bytes and would cut a character such as 业 in half.
+    return (string) preg_replace('/[，、：；“「（(\s]+$/u', '', mb_substr($title, 0, XHS_TITLE_MAX, 'UTF-8'));
+}
+
+/** True when the short title stops in the middle of a sentence, so an editor must rewrite it. */
+function xhs_title_is_cut(string $title): bool
+{
+    $title = trim((string) preg_replace('/\s+/u', ' ', xhs_clean($title)));
+    $short = xhs_title($title);
+    $at = mb_strpos($title, $short, 0, 'UTF-8');
+    return $at !== false && preg_match('/^\s*(?:$|[：:，,；;｜|？?！!。]|——)/u', mb_substr($title, $at + mb_strlen($short, 'UTF-8'), null, 'UTF-8')) !== 1;
+}
+
+/** Three short titles from the AI (one call); only ones that fit are returned. */
+function xhs_title_ideas(array $article): array
+{
+    $provider = ai_provider_status();
+    if (!$provider['ready'] || !ai_usage_allowed()) {
+        return ['ok' => false, 'message' => $provider['ready'] ? '今天的 AI 额度用完了，请自己写一个。' : (string) $provider['message']];
+    }
+    $prompt = '请为下面这篇财经文章写 3 个小红书标题。每个标题 10 到 18 个字，必须是意思完整的一句话，只写文章里有的事实。'
+        . '不夸张，不预测涨跌，不给买卖建议，不用 emoji、书名号和网址，三个标题角度不同。'
+        . "\n\n原标题：" . $article['title'] . "\n摘要：" . $article['dek'] . "\n一句话看懂：" . $article['brief'] . "\n为什么重要：" . $article['why_it_matters']
+        . "\n\n公司名和人名只写中文，不加英文括注。"
+        . "\n\n严格按 JSON 返回：{\"titles\": [\"…\", \"…\", \"…\"]}。";
+    ai_task_tier('light');
+    $response = call_simple_json_api($prompt, ['titles']);
+    log_ai_usage($provider['provider'], $provider['model'], 'xiaohongshu-title', strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : (string) ($response['message'] ?? ''));
+    $titles = [];
+    foreach ($response['ok'] ? (array) ($response['payload']['titles'] ?? []) : [] as $title) {
+        $title = is_string($title) ? (string) preg_replace('/^[\s"\']+|[\s。"\']+$/u', '', xhs_clean($title)) : '';
+        if ($title !== '' && mb_strlen($title, 'UTF-8') <= XHS_TITLE_MAX) {
+            $titles[$title] = $title;
+        }
+    }
+    return $titles ? ['ok' => true, 'titles' => array_slice(array_values($titles), 0, 3)] : ['ok' => false, 'message' => 'AI 这次没有写出合适的标题，请再试一次或自己写。'];
 }
 
 /** @return list<string> without #; 小红书 topics can't hold spaces or punctuation. */
@@ -83,6 +119,8 @@ function xhs_note(array $article, array $tagNames): array
 {
     $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
     $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));
+    // The closing line below already says this once.
+    $paragraphs = array_values(array_filter($paragraphs, static fn (string $p): bool => mb_strlen($p, 'UTF-8') > 45 || !preg_match('/不构成.{0,8}建议/u', $p)));
     $lead = $plain('brief') !== '' ? $plain('brief') : $plain('dek');
     $lines = $lead !== '' && $lead !== ($paragraphs[0] ?? '') ? [$lead, ...$paragraphs] : $paragraphs;
     if ($plain('why_it_matters') !== '') {
@@ -91,6 +129,7 @@ function xhs_note(array $article, array $tagNames): array
     $lines[] = '内容由智能体协助整理，经人工审核。仅供参考，不构成投资建议。';
     return [
         'title' => xhs_title((string) $article['title']),
+        'titleIsCut' => xhs_title_is_cut((string) $article['title']),
         'text' => xhs_clean(implode("\n\n", $lines)),
         'tags' => xhs_tags([...$tagNames, '财经新闻', '钱潮']),
     ];
@@ -114,13 +153,17 @@ function xhs_picture(array $article): ?array
     return [(string) ob_get_clean(), imagesx($image), imagesy($image)];
 }
 
-/** A Word file with the title, the picture and the text. */
-function xhs_word_file(string $title, string $text, array $tags, ?array $picture): string
+/**
+ * A Word file with the picture and the text. The title is only the file's name and property:
+ * 小红书 shows it above the text by itself, so a heading would repeat it. Topics are added on
+ * their publish page; in the text they would be plain words.
+ */
+function xhs_word_file(string $title, string $text, ?array $picture): string
 {
     $xml = static fn (string $s): string => htmlspecialchars((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $s), ENT_XML1 | ENT_QUOTES, 'UTF-8');
     $line = static fn (string $s, string $style = ''): string => '<w:p>' . ($style !== '' ? '<w:pPr><w:pStyle w:val="' . $style . '"/></w:pPr>' : '')
         . '<w:r><w:t xml:space="preserve">' . $xml($s) . '</w:t></w:r></w:p>';
-    $content = $line($title, 'Heading1');
+    $content = '';
     if ($picture !== null) {
         [$w, $h] = [5400000, (int) round(5400000 * $picture[2] / max(1, $picture[1]))]; // 15 cm wide
         $content .= '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' . $w . '" cy="' . $h . '"/><wp:docPr id="1" name="picture"/>'
@@ -134,21 +177,19 @@ function xhs_word_file(string $title, string $text, array $tags, ?array $picture
             $content .= str_starts_with($row, '## ') ? $line(substr($row, 3), 'Heading2') : $line($row);
         }
     }
-    if ($tags) {
-        $content .= $line('#' . implode(' #', $tags));
-    }
     $head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
     $doc = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
     $type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
     $style = static fn (string $id, string $name, int $level, int $size): string => '<w:style w:type="paragraph" w:styleId="' . $id . '"><w:name w:val="' . $name . '"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="240"/><w:outlineLvl w:val="' . $level . '"/></w:pPr><w:rPr><w:b/><w:sz w:val="' . $size . '"/></w:rPr></w:style>';
     $files = [
         '[Content_Types].xml' => $head . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>'
-            . '<Override PartName="/word/document.xml" ContentType="' . $type . 'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="' . $type . 'styles+xml"/></Types>',
-        '_rels/.rels' => $head . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' . $doc . '/officeDocument" Target="word/document.xml"/></Relationships>',
+            . '<Override PartName="/word/document.xml" ContentType="' . $type . 'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="' . $type . 'styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>',
+        '_rels/.rels' => $head . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' . $doc . '/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',
+        'docProps/core.xml' => $head . '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' . $xml($title) . '</dc:title></cp:coreProperties>',
         'word/_rels/document.xml.rels' => $head . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' . $doc . '/styles" Target="styles.xml"/>'
             . ($picture !== null ? '<Relationship Id="rId2" Type="' . $doc . '/image" Target="media/picture.jpg"/>' : '') . '</Relationships>',
         'word/styles.xml' => $head . '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="24"/></w:rPr></w:style>'
-            . $style('Heading1', 'heading 1', 0, 36) . $style('Heading2', 'heading 2', 1, 28) . '</w:styles>',
+            . $style('Heading2', 'heading 2', 1, 28) . '</w:styles>',
         'word/document.xml' => $head . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' . $doc . '" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' . $content . '<w:sectPr/></w:body></w:document>',
     ];
     if ($picture !== null) {

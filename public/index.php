@@ -712,15 +712,22 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
             $field = static fn (string $key): string => is_string($_POST[$key] ?? null) ? trim(str_replace("\r\n", "\n", $_POST[$key])) : '';
             $title = xhs_title($field('title') !== '' ? $field('title') : (string) $article['title']);
             $text = xhs_clean(trim($field('intro') . "\n\n" . $field('text')));
-            $tags = xhs_tags(preg_split('/[\s,，、#＃]+/u', $field('tags')) ?: []);
             $name = trim((string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', ' ', $title)) . ($op === 'word' ? '.docx' : '.md');
-            $file = $op === 'word' ? xhs_word_file($title, $text, $tags, empty($_POST['picture']) ? null : xhs_picture($article))
-                : '# ' . $title . "\n\n" . $text . "\n\n" . ($tags ? '#' . implode(' #', $tags) . "\n" : '');
+            $file = $op === 'word' ? xhs_word_file($title, $text, empty($_POST['picture']) ? null : xhs_picture($article))
+                : $text . "\n";
             header('Content-Type: ' . ($op === 'word' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'text/markdown; charset=utf-8'));
             header('Content-Disposition: attachment; filename="xiaohongshu-' . $articleId . ($op === 'word' ? '.docx' : '.md') . '"; filename*=UTF-8\'\'' . rawurlencode($name));
             header('Content-Length: ' . strlen($file));
             header('Cache-Control: no-store');
             echo $file;
+            exit;
+        }
+        if ($op === 'titles') {
+            session_write_close(); // the AI takes a few seconds
+            @set_time_limit(120);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode(xhs_title_ideas($article), JSON_UNESCAPED_UNICODE);
             exit;
         }
         if ($op === 'posted' || $op === 'unposted') {

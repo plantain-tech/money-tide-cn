@@ -81,7 +81,7 @@ function assisted_clean_sentence(string $s, int $max): string
         return $m[1];
     }
     if (preg_match('/^(.*[，、,；;])[^，、,；;]*$/u', $cut, $m) && mb_strlen($m[1], 'UTF-8') >= (int) ($max * 0.5)) {
-        return rtrim($m[1], '，、,；; ') . '…';
+        return preg_replace('/[，、,；;\s]+$/u', '', $m[1]) . '…';
     }
     return rtrim($cut) . '…';
 }
@@ -119,7 +119,7 @@ function assisted_export_hashtags(array $tags, array $extra = [], int $max = 6):
     $out = [];
     foreach (array_merge($tags, $extra) as $t) {
         $t = trim((string) $t);
-        $t = ltrim($t, '#＃');
+        $t = preg_replace('/^[#＃]+/u', '', $t);
         if ($t === '' || isset($seen[mb_strtolower($t)])) {
             continue;
         }

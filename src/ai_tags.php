@@ -104,7 +104,7 @@ function normalize_tag_list(array $tags, int $max = 6): array
     $out = [];
     foreach ($tags as $tag) {
         $tag = trim((string) $tag);
-        $tag = trim($tag, " \t\n\r\0\x0B#＃，,、;；·-");
+        $tag = (string) preg_replace('/^[\s#＃，,、;；·-]+|[\s#＃，,、;；·-]+$/u', '', $tag);
         if ($tag === '' || mb_strlen($tag, 'UTF-8') > 24) {
             continue;
         }

@@ -1526,6 +1526,8 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         field.scrollTop = Math.max(0, field.value.slice(0, at).length / Math.max(1, field.value.length) * field.scrollHeight - field.clientHeight / 2);
     }
     function check() {
+        var cut = form.querySelector('[data-xhs-cut]');
+        if (cut) cut.hidden = fields[0].value !== fields[0].defaultValue;
         count.textContent = Array.from(fields[0].value).length;
         list.textContent = '';
         var seen = {};
@@ -1559,10 +1561,30 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         var label = button.textContent;
         button.addEventListener('click', function () {
             var field = document.getElementById(button.getAttribute('data-xhs-copy'));
-            var text = field.value.trim().split(/[\s,，、#＃]+/).filter(Boolean).map(function (t) { return '#' + t; }).join(' ');
+            var text = field.name !== 'tags' ? field.value.trim() : field.value.trim().split(/[\s,，、#＃]+/).filter(Boolean).map(function (t) { return '#' + t; }).join(' ');
             var done = function () { button.textContent = '已复制'; setTimeout(function () { button.textContent = label; }, 1600); };
             navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(done, function () { show(field, 0, field.value.length); }) : show(field, 0, field.value.length);
         });
+    });
+
+    var ideas = form.querySelector('[data-xhs-ideas]'), note = form.querySelector('[data-xhs-idea-note]');
+    ideas.addEventListener('click', function () {
+        ideas.disabled = true;
+        note.textContent = 'AI 正在想，大约十几秒…';
+        form.querySelectorAll('[data-xhs-idea]').forEach(function (b) { b.remove(); });
+        fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams({ op: 'titles' }) })
+            .then(function (r) { return r.json(); })
+            .then(function (r) {
+                note.textContent = r.ok ? '点一个就会填进标题，还可以再改：' : r.message;
+                (r.titles || []).forEach(function (title) {
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.className = 'xhs-idea'; b.setAttribute('data-xhs-idea', ''); b.textContent = title;
+                    b.addEventListener('click', function () { fields[0].value = title; fields[0].dispatchEvent(new Event('input', { bubbles: true })); fields[0].focus(); });
+                    note.after(b);
+                });
+            })
+            .catch(function () { note.textContent = '没有连上 AI，请再试一次。'; })
+            .then(function () { ideas.disabled = false; });
     });
     check();
 })();

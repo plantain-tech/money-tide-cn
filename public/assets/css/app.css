@@ -7938,3 +7938,8 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .xhs-steps li::marker { font-weight: 800; }
 .review-form > .td-check { font-weight: 700; }
 .review-bar > span { font-weight: 700; }
+.xhs-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.xhs-idea { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: var(--white); font: inherit; font-weight: 700; text-align: left; cursor: pointer; animation: xhs-in .35s ease both; transition: background .15s; }
+.xhs-idea:hover, .xhs-idea:focus-visible { background: var(--lime); }
+@keyframes xhs-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .xhs-idea { animation: none; } }
