@@ -104,10 +104,39 @@ function ui_page_head(string $title, string $text = ''): string
     return '<header class="ptop"><h1>' . e($title) . '</h1>' . ($text !== '' ? '<p>' . e($text) . '</p>' : '') . '</header>';
 }
 
-function ui_mood_chip(): string
+/** The mood score; public.js keeps every copy on the page current. In the header it links to the full panel. */
+function ui_mood_chip(bool $link = false): string
 {
     $mood = market_mood();
-    return $mood === null ? '' : '<span class="mood t-' . $mood['tone'] . '"><b>' . $mood['score'] . '</b><span>' . e($mood['label']) . '</span></span>';
+    if ($mood === null) {
+        return '';
+    }
+    $tag = $link ? 'a' : 'span';
+    return '<' . $tag . ($link ? ' href="' . e(url()) . '#mood"' : ' role="img"')
+        . ' aria-label="今日市场情绪 ' . $mood['score'] . '，' . e($mood['label']) . '" class="mood t-' . $mood['tone'] . ' s-' . $mood['state'] . '" data-mood><b data-mood-score>' . $mood['score'] . '</b><span data-mood-label>' . e($mood['label']) . '</span><i aria-hidden="true"></i></' . $tag . '>';
+}
+
+/** 今日市场情绪 on the homepage: dial, score, and what moved it. */
+function ui_mood_panel(): string
+{
+    $mood = market_mood();
+    if ($mood === null) {
+        return '';
+    }
+    $rows = '';
+    foreach (['index' => '四大股指涨跌', 'vix' => 'VIX 恐慌指数', 'news' => '今日利好利空'] as $key => $name) {
+        $part = $mood['parts'][$key] ?? null;
+        $rows .= '<li data-mood-part="' . $key . '" class="' . ($part > 0 ? 'is-up' : ($part < 0 ? 'is-down' : '')) . '" style="--p:' . round(($part ?? 0) / 25, 3) . '"' . ($part === null ? ' hidden' : '') . '>'
+            . '<span>' . $name . '</span><i aria-hidden="true"></i><b>' . sprintf('%+.1f', $part ?? 0) . '</b></li>';
+    }
+    return '<div class="rv mm s-' . $mood['state'] . '" id="mood" data-mood-panel style="--s:' . $mood['score'] . '">'
+        . '<div class="head s"><h2>今日市场情绪</h2>' . ui_mood_chip() . '</div>'
+        . '<p class="mm-state"><i aria-hidden="true"></i><span data-mood-note>' . e($mood['note']) . '</span>'
+        . '<time data-mood-time="' . $mood['time'] . '">' . ($mood['time'] ? '数据截至北京时间 ' . e(beijing_time($mood['time'], 'n月j日 H:i')) : '') . '</time></p>'
+        . '<div class="gauge"><div><s></s><i></i></div><em data-mood-delta aria-hidden="true"></em></div>'
+        . '<div class="scale"><span>悲观</span><span>中性</span><span>乐观</span></div>'
+        . '<ul class="mm-parts">' . $rows . '</ul>'
+        . '<p class="how">从 50 分起，由上面几项加减得出，仅供参考。</p></div>';
 }
 
 /** First sentence, short enough for a bullet. */
@@ -240,7 +269,7 @@ function next_tax_day(): DateTimeImmutable
     return $day < $now ? $day->modify('+1 year') : $day;
 }
 
-/** Moving market strip; app.js refreshes the numbers every minute. */
+/** Moving market strip; public.js keeps the numbers current. */
 function market_title(string $asOf): string
 {
     return ($asOf !== '' ? '数据截至北京时间 ' . $asOf . '，' : '') . '点击查看实时行情（Yahoo Finance）';

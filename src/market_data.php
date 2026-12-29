@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Live market ticker for the homepage (Yahoo-Finance style): price + absolute
  * change + percent since the previous trading day, whether the market is closed,
- * and a link to the live page. Source: Yahoo Finance public chart endpoint (free, no key). Cached ~60s in pipeline_settings so page loads never
- * block on the API, with graceful fallback so the strip never breaks the page.
+ * and a link to the live page. Source: Yahoo Finance public chart endpoint (free, no key; Hong Kong is 15 minutes late).
+ * Cached in pipeline_settings for 30–60 s so page loads never block on the API, with graceful fallback so the strip never breaks the page.
  *
  *   market_snapshot(false) → cache-only (page render; never fetches)
  *   market_snapshot(true)  → fetch if stale (the /api endpoint the JS polls)
@@ -40,20 +40,16 @@ function market_snapshot(bool $allowFetch = false): array
 {
     $raw = function_exists('pipeline_setting') ? (string) pipeline_setting('market_snapshot', '') : '';
     $cache = $raw !== '' ? json_decode($raw, true) : null;
-    $fresh = is_array($cache) && isset($cache['ts']) && (time() - (int) $cache['ts'] < 60);
-
-    if ($fresh || !$allowFetch) {
-        if (is_array($cache) && !empty($cache['data'])) {
-            return $cache['data'];
-        }
-        if (!$allowFetch) {
-            return market_snapshot_fallback();
-        }
+    $known = is_array($cache) && !empty($cache['data']) ? $cache['data'] : market_snapshot_fallback();
+    $fresh = is_array($cache) && isset($cache['ts']) && (time() - (int) $cache['ts'] < market_refresh_seconds($known) - 2);
+    if ($fresh || !$allowFetch || !market_claim_refresh()) {
+        return $known;
     }
 
     $data = market_fetch_yahoo();
     if (!$data) {
-        return (is_array($cache) && !empty($cache['data'])) ? $cache['data'] : market_snapshot_fallback();
+        set_pipeline_setting('market_try', (string) (time() + 110)); // source is down or refusing: leave it alone for two minutes
+        return $known;
     }
     if (is_array($cache) && !empty($cache['data'])) {
         $data = array_merge($cache['data'], $data); // keep any symbols that failed this round
@@ -62,6 +58,36 @@ function market_snapshot(bool $allowFetch = false): array
         set_pipeline_setting('market_snapshot', json_encode(['ts' => time(), 'data' => $data], JSON_UNESCAPED_UNICODE));
     }
     return $data;
+}
+
+/** New prices every 30 s while a stock index is trading, every minute otherwise. */
+function market_refresh_seconds(array $market): int
+{
+    foreach (['sp500', 'nasdaq', 'dow', 'hsi'] as $key) {
+        if (!empty($market[$key]['time']) && empty($market[$key]['closed'])) {
+            return 30;
+        }
+    }
+    return 60;
+}
+
+/** Many readers ask at once: only one of them fetches, the others get the prices we have. */
+function market_claim_refresh(): bool
+{
+    $pdo = db();
+    if (!$pdo instanceof PDO) {
+        return false;
+    }
+    try {
+        if (pipeline_setting('market_try', '') === '') {
+            return set_pipeline_setting('market_try', (string) time());
+        }
+        $claim = $pdo->prepare("UPDATE pipeline_settings SET setting_value = :now WHERE setting_key = 'market_try' AND setting_value < :before");
+        $claim->execute(['now' => (string) time(), 'before' => (string) (time() - 9)]);
+        return $claim->rowCount() === 1;
+    } catch (Throwable $exception) {
+        return false;
+    }
 }
 
 /** Live detail page for a price. */
@@ -98,6 +124,7 @@ function market_fetch_yahoo(): array
             'dir' => $pct > 0.01 ? 1 : ($pct < -0.01 ? -1 : 0),
             'closed' => market_is_closed($s['symbol'], $q, time()),
             'asof' => beijing_time($q['time'], 'n月j日 H:i'),
+            'time' => $q['time'],
         ];
     }
     return $out;

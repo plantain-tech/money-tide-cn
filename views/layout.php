@@ -139,7 +139,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 <a href="<?= e(url('services')) ?>"<?= $isActive('services') ?>>企业服务</a>
             </nav>
             <div class="right">
-                <?= ui_mood_chip() ?>
+                <?= ui_mood_chip(true) ?>
                 <span class="date" data-now></span>
                 <a class="ic" href="<?= e(url('search')) ?>" data-search aria-label="搜索"><?= ui_icon('search') ?></a>
                 <?php if (is_array($readerNow)): ?>

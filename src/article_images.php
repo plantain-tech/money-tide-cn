@@ -714,40 +714,73 @@ function signal_tally(int $hours = 24): array
  * 今日市场情绪, 0–100, from numbers readers can see on the page:
  * the four stock indexes' moves, the VIX, and today's good/bad news.
  * Null when there is no market data, so nothing is ever made up.
+ *
+ * parts: how far each of the three moved the score from 50.
+ * state: live (last trade under 3 minutes old) | late (trading, but the source is behind) | closed.
  */
-function market_mood(): ?array
+function market_mood(?array $market = null): ?array
 {
-    static $result = false;
-    if ($result !== false) {
-        return $result;
+    static $page = false;
+    if ($market === null) {
+        return $page !== false ? $page : ($page = market_mood(market_snapshot(false)));
     }
-    $market = function_exists('market_snapshot') ? market_snapshot(false) : [];
     $number = static function ($value): ?float {
         $value = str_replace([',', '%', '+', '−'], ['', '', '', '-'], trim((string) $value));
         return is_numeric($value) ? (float) $value : null;
     };
     $moves = [];
+    $newest = $trading = 0;
     foreach (['sp500', 'nasdaq', 'dow', 'hsi'] as $key) {
         $pct = $number($market[$key]['pct'] ?? '');
         if ($pct !== null && $number($market[$key]['price'] ?? '') !== null) {
             $moves[] = $pct;
+            $time = (int) ($market[$key]['time'] ?? 0);
+            $newest = max($newest, $time);
+            $trading = empty($market[$key]['closed']) ? max($trading, $time) : $trading;
         }
     }
     if (count($moves) < 2) {
-        return $result = null;
+        return null;
     }
     $clamp = static fn (float $value, float $max): float => max(-$max, min($max, $value));
-    $score = 50 + $clamp(array_sum($moves) / count($moves) * 15, 25);
+    $parts = ['index' => $clamp(array_sum($moves) / count($moves) * 15, 25)];
     $vix = $number($market['vix']['price'] ?? '');
     if ($vix !== null) {
-        $score += $clamp((20 - $vix) * 1.5, 15);
+        $parts['vix'] = $clamp((20 - $vix) * 1.5, 15);
     }
-    $tally = signal_tally();
-    $marked = $tally['good'] + $tally['bad'];
-    if ($marked >= 4) {
-        $score += ($tally['good'] - $tally['bad']) / $marked * 10;
+    [$good, $bad] = signal_balance();
+    if ($good + $bad >= 4) {
+        $parts['news'] = ($good - $bad) / ($good + $bad) * 10;
     }
-    $score = (int) round(max(0, min(100, $score)));
+    $score = (int) round(max(0, min(100, 50 + array_sum($parts))));
     $label = $score < 25 ? '悲观' : ($score < 45 ? '谨慎' : ($score <= 55 ? '中性' : ($score < 75 ? '偏乐观' : '乐观')));
-    return $result = ['score' => $score, 'label' => $label, 'tone' => $score < 45 ? 'low' : ($score <= 55 ? 'mid' : 'high')];
+    $lag = time() - $trading;
+    $state = $trading === 0 || $lag > 1800 ? 'closed' : ($lag <= 180 ? 'live' : 'late');
+    return [
+        'score' => $score,
+        'label' => $label,
+        'tone' => $score < 45 ? 'low' : ($score <= 55 ? 'mid' : 'high'),
+        'parts' => array_map(static fn (float $part): float => round($part, 1), $parts),
+        'state' => $state,
+        'note' => ['live' => '实时', 'closed' => '休市中', 'late' => '盘中，约晚 ' . max(5, (int) round($lag / 300) * 5) . ' 分钟'][$state],
+        'time' => $newest,
+    ];
+}
+
+/** [good, bad] news counts of the last 24 hours. */
+function signal_balance(): array
+{
+    $count = [1 => 0, -1 => 0];
+    if (ensure_article_media_schema()) {
+        try {
+            $statement = db()->prepare("SELECT m.mood, COUNT(*) AS n FROM article_media m INNER JOIN articles a ON a.id = m.article_id
+                WHERE a.status = 'published' AND m.mood <> 0 AND a.published_at >= :since GROUP BY m.mood");
+            $statement->execute(['since' => date('Y-m-d H:i:s', time() - 86400)]);
+            foreach ($statement->fetchAll() ?: [] as $row) {
+                $count[(int) $row['mood']] = (int) $row['n'];
+            }
+        } catch (Throwable $exception) {
+        }
+    }
+    return [$count[1], $count[-1]];
 }

@@ -79,10 +79,11 @@ if ($route === 'api/search') {
 
 if ($route === 'api/market-snapshot') {
     header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: public, max-age=30');
+    header('Cache-Control: public, max-age=10');
     @set_time_limit(20);
-    $data = function_exists('market_snapshot') ? market_snapshot(true) : [];
-    echo json_encode(['ok' => true, 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $data = market_snapshot(true);
+    // next: seconds until it is worth asking again
+    echo json_encode(['ok' => true, 'data' => $data, 'mood' => market_mood($data), 'next' => market_refresh_seconds($data)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 

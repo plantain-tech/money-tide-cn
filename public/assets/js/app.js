@@ -1226,60 +1226,6 @@ document.querySelectorAll('[data-autopilot-toggle]').forEach(function(btn) {
     });
 })();
 
-// Live market ticker: poll the snapshot endpoint; update price, change and the
-// 休市 tag, and flash on change. Cached server-side, so polling is cheap.
-(function () {
-    var strip = document.querySelector('[data-market-strip]');
-    if (!strip) return;
-
-    function setDir(el, dir) {
-        el.classList.remove('is-up', 'is-down');
-        if (dir > 0) el.classList.add('is-up'); else if (dir < 0) el.classList.add('is-down');
-    }
-
-    function render(data) {
-        if (!data) return;
-        Object.keys(data).forEach(function (k) {
-            var item = strip.querySelector('[data-market-item="' + k + '"]');
-            if (!item) return;
-            var m = data[k] || {};
-            var dir = m.dir || 0;
-            var priceEl = item.querySelector('[data-market-price]');
-            var changeEl = item.querySelector('[data-market-change]');
-            var closedEl = item.querySelector('[data-market-closed]');
-            var link = item.querySelector('a');
-            var price = m.price || '—';
-            var changeText = ((m.change || '') + ' ' + (m.pct || '')).trim();
-            var arrow = dir > 0 ? '▲' : (dir < 0 ? '▼' : '');
-
-            if (changeEl) {
-                changeEl.innerHTML = (arrow ? '<span class="ticker-arrow" aria-hidden="true">' + arrow + '</span>' : '') + changeText;
-                setDir(changeEl, dir);
-            }
-            if (closedEl) closedEl.hidden = !m.closed;
-            if (link && m.asof) link.title = '数据截至北京时间 ' + m.asof + '，点击查看实时行情（Yahoo Finance）';
-            // Flash + update price only when it actually changed
-            if (priceEl && priceEl.getAttribute('data-last') !== price) {
-                priceEl.textContent = price;
-                priceEl.setAttribute('data-last', price);
-                priceEl.classList.remove('market-flash');
-                void priceEl.offsetWidth;
-                priceEl.classList.add('market-flash');
-            }
-        });
-    }
-
-    function poll() {
-        fetch('/api/market-snapshot', { headers: { 'Accept': 'application/json' } })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (j) { if (j && j.data) render(j.data); })
-            .catch(function () { /* keep last values on failure */ });
-    }
-
-    poll();
-    setInterval(poll, 60000); // refresh every 60s (matches server cache TTL)
-})();
-
 // Interstitial (house/sponsor) modal: blocking on open, close unlocks after a
 // countdown (Android-app style), with a frequency cap.
 (function () {

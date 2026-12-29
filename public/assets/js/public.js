@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* Entrance, number count-up, mood needle */
+/* Entrance, number count-up */
 const count = (el) => {
     const to = Number(el.dataset.n);
     if (calm || !to) return;
@@ -18,7 +18,6 @@ const count = (el) => {
 const show = (el) => {
     el.classList.add('on');
     $$('[data-n]', el).forEach(count);
-    $$('[data-left]', el).forEach((g) => { g.style.left = g.dataset.left + '%'; });
 };
 const seen = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => entries.forEach((x) => {
     if (x.isIntersecting) { seen.unobserve(x.target); show(x.target); }
@@ -48,6 +47,120 @@ if (strip && !calm) {
         .observe(li, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'title'] }));
     strip.classList.add('run');
 }
+
+/*
+ * Live prices and market mood. One small request feeds the strip and every mood
+ * badge; only what changed is touched, nothing runs while the tab is hidden, and
+ * a failure leaves the last numbers in place without affecting the page.
+ */
+(() => {
+    const badges = $$('[data-mood]'), panel = $('[data-mood-panel]');
+    if (!strip && !badges.length) return;
+    const text = (el, value) => { if (el && el.textContent !== value) { el.textContent = value; return true; } return false; };
+    const swap = (el, prefix, value) => { [...el.classList].forEach((c) => { if (c.startsWith(prefix) && c !== prefix + value) el.classList.remove(c); }); el.classList.add(prefix + value); };
+    const replay = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
+
+    const prices = (data) => Object.entries(data).forEach(([key, m]) => {
+        const item = strip && $('[data-market-item="' + key + '"]', strip);
+        if (!item || !m) return;
+        const change = $('[data-market-change]', item), price = $('[data-market-price]', item), closed = $('[data-market-closed]', item);
+        const line = `${m.change || ''} ${m.pct || ''}`.trim(), mark = m.dir > 0 ? '▲' : m.dir < 0 ? '▼' : '';
+        if (change.textContent !== mark + line) {
+            change.textContent = '';
+            if (mark) { const arrow = document.createElement('span'); arrow.className = 'ticker-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = mark; change.append(arrow); }
+            change.append(line);
+            change.className = m.dir > 0 ? 'is-up' : m.dir < 0 ? 'is-down' : '';
+        }
+        if (closed.hidden === !!m.closed) closed.hidden = !m.closed;
+        const title = `数据截至北京时间 ${m.asof}，点击查看实时行情（Yahoo Finance）`;
+        if (m.asof && $('a', item).title !== title) $('a', item).title = title;
+        if (text(price, m.price || '—')) replay(price, 'market-flash');
+    });
+
+    // Each digit is a strip of 0–9 that rolls to its place.
+    const roll = (box, value, from) => {
+        const digits = [...String(value)], old = String(from).padStart(digits.length, '0').slice(-digits.length);
+        if (box.children.length !== digits.length) {
+            box.textContent = '';
+            digits.forEach((_, i) => { const wheel = document.createElement('i'); wheel.append(document.createElement('u')); wheel.firstChild.textContent = '0\n1\n2\n3\n4\n5\n6\n7\n8\n9'; wheel.style.setProperty('--v', old[i]); box.append(wheel); });
+            void box.offsetWidth; // start from the old number
+        }
+        digits.forEach((digit, i) => box.children[i].style.setProperty('--v', digit));
+    };
+    const stamp = (seconds) => {
+        const el = panel && $('[data-mood-time]', panel);
+        if (!el || !seconds) return;
+        const at = new Date(seconds * 1000), two = (n) => String(n).padStart(2, '0');
+        text(el, '数据截至 ' + (at.toDateString() === new Date().toDateString() ? '' : `${at.getMonth() + 1}月${at.getDate()}日 `) + two(at.getHours()) + ':' + two(at.getMinutes()));
+    };
+    let score = badges.length ? Number($('[data-mood-score]', badges[0]).textContent) : 0;
+    const mood = (m) => {
+        const moved = m.score - score;
+        badges.forEach((badge) => {
+            swap(badge, 't-', m.tone);
+            swap(badge, 's-', m.state);
+            if (moved) { roll($('[data-mood-score]', badge), m.score, score); replay(badge, moved > 0 ? 'rise' : 'fall'); badge.classList.remove(moved > 0 ? 'fall' : 'rise'); }
+            if (text($('[data-mood-label]', badge), m.label)) replay($('[data-mood-label]', badge), 'swap');
+            badge.setAttribute('aria-label', `今日市场情绪 ${m.score}，${m.label}`);
+        });
+        score = m.score;
+        if (!panel) return;
+        swap(panel, 's-', m.state);
+        text($('[data-mood-note]', panel), m.note);
+        stamp(m.time);
+        panel.style.setProperty('--s', m.score);
+        $$('[data-mood-part]', panel).forEach((row) => {
+            const part = m.parts[row.dataset.moodPart];
+            row.hidden = part === undefined;
+            if (row.hidden) return;
+            row.style.setProperty('--p', part / 25);
+            row.classList.toggle('is-up', part > 0);
+            row.classList.toggle('is-down', part < 0);
+            if (text($('b', row), (part < 0 ? '-' : '+') + Math.abs(part).toFixed(1))) replay($('b', row), 'market-flash');
+        });
+        if (moved) {
+            const delta = $('[data-mood-delta]', panel);
+            delta.textContent = (moved > 0 ? '+' : '') + moved;
+            delta.className = moved > 0 ? 'is-up' : 'is-down';
+            replay(delta, 'go');
+        }
+        replay($('.gauge', panel), 'hit'); // a light passes over the dial each time new data arrives
+    };
+
+    let due, asked = 0, every = 60, failed = 0;
+    const ask = async () => {
+        clearTimeout(due);
+        if (document.hidden) return;
+        asked = Date.now();
+        const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 12000);
+        try {
+            const response = await fetch('/api/market-snapshot', { headers: { Accept: 'application/json' }, signal: stop.signal });
+            if (!response.ok) throw new Error(response.status);
+            const fresh = await response.json();
+            failed = 0;
+            every = Math.min(300, Math.max(15, Number(fresh.next) || 60));
+            prices(fresh.data || {});
+            if (fresh.mood && badges.length) mood(fresh.mood);
+        } catch (error) {
+            failed++;
+            if (failed === 3) {
+                [...badges, ...(panel ? [panel] : [])].forEach((el) => swap(el, 's-', 'closed'));
+                if (panel) text($('[data-mood-note]', panel), '暂时没有更新');
+            }
+        }
+        clearTimeout(limit);
+        clearTimeout(due);
+        due = setTimeout(ask, Math.min(300, every * 2 ** failed) * 1000);
+    };
+    if (panel) stamp(Number($('[data-mood-time]', panel).dataset.moodTime));
+    document.addEventListener('visibilitychange', () => {
+        clearTimeout(due);
+        if (!document.hidden) due = setTimeout(ask, Math.max(0, asked + 15000 - Date.now()));
+    });
+    // After the page itself has finished loading.
+    const start = () => ('requestIdleCallback' in window ? requestIdleCallback(ask, { timeout: 2000 }) : setTimeout(ask, 300));
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+})();
 
 /* Short message at the bottom of the screen */
 let timer;

@@ -32,7 +32,6 @@ $used += array_fill_keys(array_column($mixed, 'slug'), true);
 $latest = array_slice(array_values(array_filter($articles, $unused)), 0, 9);
 $channelNames = array_column($categories, 'name', 'slug');
 $maxTally = max(1, ...array_map(static fn (array $c): int => $c['good'] + $c['bad'], array_values($tally['channels']) ?: [['good' => 1, 'bad' => 0]]));
-$marketMood = market_mood();
 $summaries = home_summary($articles);
 $taxDay = next_tax_day();
 $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
@@ -139,14 +138,7 @@ $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
 </div>
 
 <aside class="side home">
-    <?php if ($marketMood): ?>
-        <div class="rv">
-            <div class="head s"><h2>今日市场情绪</h2></div>
-            <div class="gauge"><i data-left="<?= $marketMood['score'] ?>"></i></div>
-            <div class="scale"><span>悲观</span><span>中性</span><span>乐观</span><?= ui_mood_chip() ?></div>
-            <p class="how">根据四大股指涨跌、VIX 和今日利好利空估算，仅供参考。</p>
-        </div>
-    <?php endif; ?>
+    <?= ui_mood_panel() ?>
     <?php if ($summaries): ?>
         <div class="ai rv">
             <h2><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M12 5l1.7 5.3L19 12l-5.3 1.7L12 19l-1.7-5.3L5 12l5.3-1.7z" fill="#fff"/></svg>摘要</h2>
