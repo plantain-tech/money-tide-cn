@@ -132,7 +132,7 @@ if (strip && !calm) {
         clearTimeout(due);
         if (document.hidden) return;
         asked = Date.now();
-        const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 12000);
+        const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 15000);
         try {
             const response = await fetch('/api/market-snapshot', { headers: { Accept: 'application/json' }, signal: stop.signal });
             if (!response.ok) throw new Error(response.status);
@@ -150,7 +150,7 @@ if (strip && !calm) {
         }
         clearTimeout(limit);
         clearTimeout(due);
-        due = setTimeout(ask, Math.min(300, every * 2 ** failed) * 1000);
+        due = setTimeout(ask, (failed ? Math.min(300, 10 * 2 ** failed) : every) * 1000); // after a failure: 20 s, 40 s, 80 s …
     };
     if (panel) stamp(Number($('[data-mood-time]', panel).dataset.moodTime));
     document.addEventListener('visibilitychange', () => {
