@@ -74,6 +74,7 @@ $tabs = ['' => '全部', 'new' => '未回复', 'replied' => '已回复', 'archiv
                         <?php if (!$isOpen): ?>
                             <a class="button button-small" href="<?= e(url('admin/contact' . ($activeStatus !== '' ? ('?status=' . $activeStatus . '&') : '?') . 'reply=' . $mid)) ?>#reply<?= $mid ?>"><?= !empty($m['reply_body']) ? '再次回复' : '✍️ 回复' ?></a>
                         <?php endif; ?>
+                        <?php if (($m['kind'] ?? '') === 'copyright'): ?><a class="button button-small" href="<?= e(url('admin/takedowns/new') . '?message=' . $mid) ?>">核对并撤下</a><?php endif; ?>
                         <?php if ($st !== 'archived'): ?>
                             <form method="post" action="<?= e(url('admin/contact')) ?>" style="display:inline">
                                 <input type="hidden" name="action" value="archive">

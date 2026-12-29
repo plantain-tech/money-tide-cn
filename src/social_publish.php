@@ -239,6 +239,14 @@ function dispatch_daily_digest_to_channels(?string $date = null): array
     if (!$articles) {
         return $out;
     }
+    $r = telegram_send_message(telegram_digest_text($date, $articles), ['no_preview' => true]);
+    record_social_dispatch('telegram', 'digest', $refId, !empty($r['ok']), (string) ($r['message_id'] ?? ''), !empty($r['ok']) ? count($articles) . ' 篇' : (string) ($r['error'] ?? ''));
+    $out['telegram'] = $r;
+    return $out;
+}
+
+function telegram_digest_text(string $date, array $articles): string
+{
     $text = '<b>📰 钱潮 Money Tide · ' . telegram_escape($date) . ' 早报</b>' . "\n\n";
     $i = 1;
     foreach ($articles as $a) {
@@ -246,12 +254,7 @@ function dispatch_daily_digest_to_channels(?string $date = null): array
         $text .= $i . '. <a href="' . telegram_escape($url) . '">' . telegram_escape((string) $a['title']) . '</a>' . "\n";
         $i++;
     }
-    $text .= "\n— 每天 5 分钟，看懂全球市场。";
-    $text .= telegram_cta_footer();
-    $r = telegram_send_message($text, ['no_preview' => true]);
-    record_social_dispatch('telegram', 'digest', $refId, !empty($r['ok']), (string) ($r['message_id'] ?? ''), !empty($r['ok']) ? count($articles) . ' 篇' : (string) ($r['error'] ?? ''));
-    $out['telegram'] = $r;
-    return $out;
+    return $text . "\n— 每天 5 分钟，看懂全球市场。" . telegram_cta_footer();
 }
 
 function published_articles_on_date(string $date, int $limit = 12): array

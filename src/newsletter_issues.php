@@ -39,6 +39,12 @@ function ensure_newsletter_issues_schema(): void
         } catch (Throwable $exception) {
         }
         try {
+            if (!$pdo->query("SHOW COLUMNS FROM newsletter_issues LIKE 'withdrawn_at'")->fetchAll()) {
+                $pdo->exec("ALTER TABLE newsletter_issues ADD COLUMN withdrawn_at DATETIME NULL");
+            }
+        } catch (Throwable $exception) {
+        }
+        try {
             $pdo->exec("ALTER TABLE newsletter_issues ADD UNIQUE KEY uniq_newsletter_slug (slug)");
         } catch (Throwable $exception) {
         }
@@ -150,20 +156,21 @@ function newsletter_issue_by_id(int $id): ?array
     }
 }
 
-function newsletter_issue_articles(int $issueId): array
+/** $publicOnly leaves out articles readers can't open, such as withdrawn ones. */
+function newsletter_issue_articles(int $issueId, bool $publicOnly = false): array
 {
     $pdo = db();
     if (!$pdo instanceof PDO) {
         return [];
     }
     try {
-        $statement = $pdo->prepare("SELECT a.id, a.slug, a.title, a.dek, a.brief, a.hero_image_path,
+        $statement = $pdo->prepare("SELECT a.id, a.slug, a.title, a.dek, a.brief, a.hero_image_path, a.status,
                                           c.name AS category_name, c.slug AS category_slug,
                                           ia.position, ia.blurb
                                    FROM newsletter_issue_articles ia
                                    INNER JOIN articles a ON a.id = ia.article_id
                                    INNER JOIN categories c ON c.id = a.category_id
-                                   WHERE ia.issue_id = :issue_id
+                                   WHERE ia.issue_id = :issue_id" . ($publicOnly ? " AND a.status = 'published'" : '') . "
                                    ORDER BY ia.position ASC, a.id ASC");
         $statement->execute(['issue_id' => $issueId]);
         return $statement->fetchAll() ?: [];
@@ -418,7 +425,10 @@ function public_newsletter_archive(int $limit = 30): array
         // archive too (autonomous mode never email-sends them, by the human gate).
         $statement = $pdo->query("SELECT id, slug, subject, intro, sent_at, created_at, status
             FROM newsletter_issues
-            WHERE status IN ('sent', 'archived') OR (status = 'ready' AND auto_generated = 1)
+            WHERE (status IN ('sent', 'archived') OR (status = 'ready' AND auto_generated = 1))
+              AND withdrawn_at IS NULL
+              AND EXISTS (SELECT 1 FROM newsletter_issue_articles ia INNER JOIN articles a ON a.id = ia.article_id
+                          WHERE ia.issue_id = newsletter_issues.id AND a.status = 'published')
             ORDER BY COALESCE(sent_at, created_at) DESC
             LIMIT " . (int) $limit);
         return $statement->fetchAll() ?: [];
@@ -435,14 +445,14 @@ function public_newsletter_issue(string $slug): ?array
         return null;
     }
     try {
-        $statement = $pdo->prepare("SELECT * FROM newsletter_issues WHERE slug = :slug AND (status IN ('sent','archived') OR (status = 'ready' AND auto_generated = 1)) LIMIT 1");
+        $statement = $pdo->prepare("SELECT * FROM newsletter_issues WHERE slug = :slug AND withdrawn_at IS NULL AND (status IN ('sent','archived') OR (status = 'ready' AND auto_generated = 1)) LIMIT 1");
         $statement->execute(['slug' => $slug]);
         $issue = $statement->fetch();
         if (!$issue) {
             return null;
         }
-        $issue['articles'] = newsletter_issue_articles((int) $issue['id']);
-        return $issue;
+        $issue['articles'] = newsletter_issue_articles((int) $issue['id'], true);
+        return $issue['articles'] ? $issue : null;
     } catch (Throwable $exception) {
         return null;
     }
@@ -529,7 +539,7 @@ function render_newsletter_issue_html(array $issue, string $recipientEmail = '')
     $subject = (string) ($issue['subject'] ?? '');
     $intro = (string) ($issue['intro'] ?? '');
     $outro = (string) ($issue['outro'] ?? '');
-    $articles = $issue['articles'] ?? [];
+    $articles = array_filter($issue['articles'] ?? [], static fn (array $a): bool => ($a['status'] ?? '') !== 'archived');
     $baseUrl = site_base_url();
     $siteHost = htmlspecialchars(site_host(), ENT_QUOTES, "UTF-8");
     $unsubscribeUrl = '';
@@ -691,15 +701,20 @@ function ensure_contact_schema(): void
             reply_body TEXT NULL,
             replied_at DATETIME NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            kind VARCHAR(20) NULL,
             INDEX idx_contact_status (status),
             INDEX idx_contact_time (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        if (!$pdo->query("SHOW COLUMNS FROM contact_messages LIKE 'kind'")->fetchAll()) {
+            $pdo->exec('ALTER TABLE contact_messages ADD COLUMN kind VARCHAR(20) NULL');
+        }
         $ensured = true;
     } catch (Throwable $exception) {
     }
 }
 
-function store_contact_message(string $name, string $email, string $subject, string $message): bool
+/** $kind is 'copyright' for take-down requests, empty for ordinary messages. */
+function store_contact_message(string $name, string $email, string $subject, string $message, string $kind = ''): bool
 {
     ensure_contact_schema();
     $pdo = db();
@@ -707,12 +722,13 @@ function store_contact_message(string $name, string $email, string $subject, str
         return false;
     }
     try {
-        $stmt = $pdo->prepare('INSERT INTO contact_messages (name, email, subject, message, status) VALUES (?, ?, ?, ?, \'new\')');
+        $stmt = $pdo->prepare('INSERT INTO contact_messages (name, email, subject, message, status, kind) VALUES (?, ?, ?, ?, \'new\', ?)');
         $stmt->execute([
             $name !== '' ? mb_substr($name, 0, 120) : null,
             $email,
             $subject !== '' ? mb_substr($subject, 0, 200) : null,
             $message,
+            $kind !== '' ? $kind : null,
         ]);
         return true;
     } catch (Throwable $exception) {
@@ -1050,6 +1066,9 @@ function send_newsletter_broadcast(int $issueId): array
     }
     if (empty($issue['articles'])) {
         return ['ok' => false, 'message' => '没有文章不能发送。'];
+    }
+    if (!empty($issue['withdrawn_at'])) {
+        return ['ok' => false, 'message' => '这一期已撤下，不能发送。'];
     }
     if ((string) $issue['status'] === 'sent') {
         return ['ok' => false, 'message' => '这一期已发送。'];

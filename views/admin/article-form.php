@@ -60,6 +60,9 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
         </div>
     <?php endif; ?>
 
+    <?php if ($mode === 'edit' && ($takedown = active_takedown('article', $articleId))): ?>
+        <div class="status-banner is-warning"><strong>已撤下</strong><span>这篇文章已应要求撤下，不能发布。要重新公开，先在记录里恢复。</span><a class="button button-small" href="<?= e(url('admin/takedowns/' . $takedown['id'])) ?>">看记录</a></div>
+    <?php endif; ?>
     <?php if ($mode === 'edit' && $currentStatus === 'published'): ?>
         <?php $reviewRow = article_review_row($articleId); $isReviewed = !empty($reviewRow['reviewed_at']); ?>
         <div class="status-banner <?= $isReviewed ? 'is-ready' : 'is-warning' ?> review-mark">
@@ -99,6 +102,9 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
                 <form method="post" action="<?= e(url('admin/articles/' . $articleId . '/duplicate')) ?>">
                     <button class="button button-small button-ghost" type="submit" data-confirm="从这篇文章创建新草稿？" data-confirm-sub="副本会以草稿状态保存，便于在不动原文的前提下二次编辑。" data-confirm-title="创建副本" data-confirm-confirm="创建副本">复制为新稿</button>
                 </form>
+                <?php if (empty($takedown) && in_array($currentStatus, ['published', 'archived'], true) && can_archive_article()): ?>
+                    <a class="button button-small button-danger" href="<?= e(url('admin/takedowns/new') . '?article=' . $articleId) ?>">撤下</a>
+                <?php endif; ?>
                 <?php if ($canDeleteCurrentArticle): ?>
                     <form method="post" action="<?= e(url('admin/articles/' . $articleId . '/delete')) ?>">
                         <button class="button button-small button-danger" type="submit" data-confirm="永久删除这篇文章？" data-confirm-sub="这一操作无法撤销。仅限草稿和已归档文章。" data-confirm-variant="danger" data-confirm-title="删除文章" data-confirm-confirm="永久删除">删除</button>

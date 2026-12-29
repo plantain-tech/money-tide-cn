@@ -58,14 +58,24 @@ function telegram_send_message(string $html, array $opts = []): array
     if (!function_exists('curl_init')) {
         return ['ok' => false, 'error' => '服务器未启用 cURL。'];
     }
-    $payload = [
-        'chat_id' => $c['channel_id'],
+    $r = telegram_call('sendMessage', [
         'text' => $html,
         'parse_mode' => 'HTML',
         'disable_web_page_preview' => !empty($opts['no_preview']),
         'disable_notification' => !empty($opts['silent']),
-    ];
-    $ch = curl_init('https://api.telegram.org/bot' . $c['bot_token'] . '/sendMessage');
+    ]);
+    return $r['ok'] ? ['ok' => true, 'message_id' => (int) ($r['result']['message_id'] ?? 0)] : ['ok' => false, 'error' => $r['error']];
+}
+
+/** Call one Bot API method for the configured channel. 'answered' is false when Telegram could not be reached. */
+function telegram_call(string $method, array $payload): array
+{
+    $c = telegram_config();
+    if ($c['bot_token'] === '' || $c['channel_id'] === '' || !function_exists('curl_init')) {
+        return ['ok' => false, 'answered' => false, 'result' => null, 'error' => '未配置 Telegram'];
+    }
+    $payload = ['chat_id' => $c['channel_id']] + $payload;
+    $ch = curl_init('https://api.telegram.org/bot' . $c['bot_token'] . '/' . $method);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
@@ -80,8 +90,43 @@ function telegram_send_message(string $html, array $opts = []): array
 
     $decoded = json_decode((string) $raw, true);
     if (is_array($decoded) && !empty($decoded['ok'])) {
-        return ['ok' => true, 'message_id' => (int) ($decoded['result']['message_id'] ?? 0)];
+        return ['ok' => true, 'answered' => true, 'result' => $decoded['result'] ?? null, 'error' => ''];
     }
     $reason = is_array($decoded) ? (string) ($decoded['description'] ?? '') : '';
-    return ['ok' => false, 'error' => $reason !== '' ? $reason : ($err !== '' ? $err : 'HTTP ' . $status)];
+    return ['ok' => false, 'answered' => is_array($decoded), 'result' => null, 'error' => $reason !== '' ? $reason : ($err !== '' ? $err : 'HTTP ' . $status)];
+}
+
+/** Change the text of a post in the channel. Telegram states no time limit for this. */
+function telegram_edit_post(int $messageId, string $html, bool $preview = false): array
+{
+    $r = telegram_call('editMessageText', [
+        'message_id' => $messageId,
+        'text' => $html,
+        'parse_mode' => 'HTML',
+        'link_preview_options' => ['is_disabled' => !$preview],
+    ]);
+    // The text was already like this.
+    $r['ok'] = $r['ok'] || stripos($r['error'], 'not modified') !== false;
+    return $r;
+}
+
+/**
+ * Take a post off the channel. Bots may delete a post for 48 hours; an older one
+ * has its text replaced. state: deleted | replaced | gone | failed.
+ */
+function telegram_remove_post(int $messageId): array
+{
+    if ($messageId <= 0) {
+        return ['state' => 'failed', 'error' => '没有记录帖子编号'];
+    }
+    $deleted = telegram_call('deleteMessage', ['message_id' => $messageId]);
+    if ($deleted['ok'] || !$deleted['answered']) {
+        return ['state' => $deleted['ok'] ? 'deleted' : 'failed', 'error' => $deleted['error']];
+    }
+    $edited = telegram_edit_post($messageId, '此内容已撤下。');
+    if ($edited['ok']) {
+        return ['state' => 'replaced', 'error' => ''];
+    }
+    $missing = '/message to \w+ not found/i';
+    return ['state' => preg_match($missing, $deleted['error']) && preg_match($missing, $edited['error']) ? 'gone' : 'failed', 'error' => $edited['error']];
 }

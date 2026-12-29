@@ -529,12 +529,13 @@ function serve_article_media(string $file): void
         echo 'Not found';
         return;
     }
-    // The name contains a hash of the content, so it can be cached for good.
+    // The name contains a hash of the content, so browsers can keep it for good. The host's own
+    // copies last a day at most, so that a withdrawn picture really disappears.
     header_remove('Set-Cookie');
     header_remove('Pragma');
     header_remove('Expires');
     header('Content-Type: ' . $types[$m[2]]);
-    header('Cache-Control: public, max-age=31536000, immutable');
+    header('Cache-Control: public, max-age=31536000, s-maxage=86400, immutable');
     header('Content-Length: ' . filesize($path));
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         readfile($path);

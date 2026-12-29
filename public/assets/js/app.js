@@ -1537,3 +1537,24 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
     window.addEventListener('pageshow', function (event) { if (event.persisted) location.reload(); });
 })();
+
+// Taking content down waits for Telegram and X: show it is working and send the form once.
+(() => {
+    const form = document.querySelector('.td-form');
+    const button = form && form.querySelector('[data-td-go]');
+    if (!button) {
+        return;
+    }
+    form.addEventListener('submit', (event) => {
+        if (button.hasAttribute('aria-busy')) {
+            event.preventDefault();
+            return;
+        }
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = '正在撤下…';
+    });
+    window.addEventListener('pageshow', () => {
+        button.removeAttribute('aria-busy');
+        button.textContent = '撤下';
+    });
+})();

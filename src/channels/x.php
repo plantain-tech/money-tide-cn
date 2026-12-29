@@ -139,6 +139,30 @@ function x_post_tweet(string $text): array
     return ['ok' => false, 'error' => $reason !== '' ? $reason : ($err !== '' ? $err : 'HTTP ' . $status)];
 }
 
+/** Delete a tweet. Returns ['ok'=>bool, 'error'=>string]; one that is already gone counts as deleted. */
+function x_delete_tweet(string $id): array
+{
+    if (!preg_match('/^\d+$/', $id)) {
+        return ['ok' => false, 'error' => '没有记录帖子编号'];
+    }
+    if (!x_configured() || !function_exists('curl_init')) {
+        return ['ok' => false, 'error' => '未配置 X'];
+    }
+    $url = 'https://api.twitter.com/2/tweets/' . $id;
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => 'DELETE',
+        CURLOPT_HTTPHEADER => ['Authorization: ' . x_oauth1_header(x_config(), 'DELETE', $url)],
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $decoded = json_decode((string) curl_exec($ch), true);
+    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    $ok = $status === 404 || !empty($decoded['data']['deleted']);
+    return ['ok' => $ok, 'error' => $ok ? '' : ($status ? 'HTTP ' . $status : '没有连上')];
+}
+
 /** Post a one-off connectivity test tweet (uses 1 of the monthly write budget). */
 function x_send_test(): array
 {

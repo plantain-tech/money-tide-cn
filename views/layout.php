@@ -190,6 +190,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 <a href="<?= e(url('services')) ?>">企业服务</a>
                 <a href="<?= e(url('privacy')) ?>">隐私政策</a>
                 <a href="<?= e(url('disclaimer')) ?>">免责声明</a>
+                <a href="<?= e(url('copyright')) ?>">版权与撤稿</a>
             </nav>
         </div></footer>
         <dialog class="find" aria-label="搜索">

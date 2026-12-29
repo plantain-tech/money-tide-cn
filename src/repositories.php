@@ -584,6 +584,9 @@ function save_article(array $input, ?int $id = null): array
     }
 
     $errors = validate_article_input($data, $id);
+    if ($id !== null && $data['status'] === 'published' && active_takedown('article', $id)) {
+        $errors[] = '这篇文章已撤下。请先在「版权与撤稿」里恢复。';
+    }
     if (!$errors && $data['status'] === 'published') {
         $errors = array_merge($errors, publish_checklist_errors($data));
     }
@@ -974,6 +977,9 @@ function transition_article_status(int $id, string $status): array
     }
 
     if ($status === 'published') {
+        if (active_takedown('article', $id)) {
+            return ['ok' => false, 'errors' => ['这篇文章已撤下。请先在「版权与撤稿」里恢复。']];
+        }
         $checklistData = $article;
         $checklistData['status'] = 'published';
         if (empty($checklistData['published_at'])) {
@@ -1128,6 +1134,7 @@ function delete_article(int $id): array
         $pdo->prepare('DELETE FROM article_tags WHERE article_id = :id')->execute(['id' => $id]);
         $pdo->prepare('DELETE FROM articles WHERE id = :id LIMIT 1')->execute(['id' => $id]);
         $pdo->commit();
+        delete_article_pictures($id);
         return ['ok' => true, 'errors' => []];
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {

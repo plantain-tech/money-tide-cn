@@ -1151,6 +1151,124 @@ if ($route === 'admin/customers') {
     exit;
 }
 
+// Take content off the site when someone asks: list and search, confirm, then the record with its undo.
+if ($route === 'admin/takedowns' || strpos($route, 'admin/takedowns/') === 0) {
+    require_admin();
+    if (!can_archive_article() || (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && is_cross_site_post())) {
+        http_response_code(403);
+        render_page('403', compact('site', 'categories'));
+        exit;
+    }
+    header('Cache-Control: private, no-store');
+    $posted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    $flash = is_string($_GET['flash'] ?? null) ? $_GET['flash'] : '';
+    $flashOk = ($_GET['ok'] ?? '1') !== '0';
+
+    if ($route === 'admin/takedowns') {
+        $query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+        $found = $query !== '' ? (takedown_items_in_text($query) ?: takedown_search($query)) : [];
+        if (count($found) === 1 && preg_match('#(article|newsletter)/#', $query)) {
+            header('Location: ' . url('admin/takedowns/new') . '?' . $found[0]['kind'] . '=' . $found[0]['id']);
+            exit;
+        }
+        render_page('admin/takedowns', [
+            'site' => $site, 'categories' => $categories, 'flash' => $flash, 'query' => $query, 'found' => $found,
+            'requests' => open_copyright_requests(), 'records' => takedown_records(),
+        ]);
+        exit;
+    }
+
+    if ($route === 'admin/takedowns/new') {
+        $source = $posted ? $_POST : $_GET;
+        $request = contact_message_get(is_scalar($source['message'] ?? null) ? (int) $source['message'] : 0);
+        if ($posted) {
+            $done = [];
+            $errors = [];
+            foreach (array_unique(array_filter((array) ($_POST['items'] ?? []), 'is_string')) as $key) {
+                if (!preg_match('/^(article|issue)-(\d+)$/', $key, $m)) {
+                    continue;
+                }
+                $result = withdraw_content($m[1], (int) $m[2], [
+                    'reason' => is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '',
+                    'requester' => is_string($_POST['requester'] ?? null) ? $_POST['requester'] : '',
+                    'note' => is_string($_POST['note'] ?? null) ? $_POST['note'] : '',
+                    'message_id' => $request['id'] ?? 0,
+                ]);
+                if ($result['id']) {
+                    $done[] = $result;
+                }
+                if (!$result['ok']) {
+                    $errors[] = $result['message'];
+                }
+            }
+            if (!$done) {
+                $back = array_filter(['message' => $request['id'] ?? 0, 'flash' => $errors[0] ?? '请先勾选要撤下的内容。']);
+                if (preg_match('/^(article|issue)-(\d+)$/', is_string($_POST['items'][0] ?? null) ? $_POST['items'][0] : '', $m)) {
+                    $back[$m[1]] = $m[2];
+                }
+                header('Location: ' . url(count($back) > 1 ? 'admin/takedowns/new' : 'admin/takedowns') . '?' . http_build_query($back), true, 303);
+                exit;
+            }
+            $message = $errors ? implode(' ', array_unique($errors)) : (count($done) > 1 ? '已撤下 ' . count($done) . ' 篇。' : '已撤下。');
+            if ($request && $request['status'] === 'new') {
+                if (!$errors && !empty($_POST['notify'])) {
+                    $reply = reply_to_contact_message((int) $request['id'], is_string($_POST['reply'] ?? null) ? $_POST['reply'] : '');
+                    $message .= $reply['ok'] ? '也已发邮件告诉对方。' : '但邮件没有发出，请到联系留言里回复对方。';
+                } elseif (!$errors) {
+                    set_contact_message_status((int) $request['id'], 'archived');
+                }
+            }
+            header('Location: ' . url('admin/takedowns' . (count($done) === 1 ? '/' . $done[0]['id'] : '')) . '?' . http_build_query(['flash' => $message, 'ok' => $errors ? '0' : '1']), true, 303);
+            exit;
+        }
+        $items = $request ? takedown_items_in_text((string) $request['message']) : [];
+        foreach (['article', 'issue'] as $kind) {
+            $item = is_scalar($_GET[$kind] ?? null) ? takedown_item($kind, (int) $_GET[$kind]) : null;
+            if ($item && !in_array([$item['kind'], $item['id']], array_map(static fn (array $i): array => [$i['kind'], $i['id']], $items), true)) {
+                $items[] = $item;
+            }
+        }
+        foreach ($items as $i => $item) {
+            $items[$i]['taken'] = (int) (active_takedown($item['kind'], $item['id'])['id'] ?? 0);
+            $items[$i]['plan'] = takedown_plan($item);
+            $items[$i]['issues'] = $item['kind'] !== 'article' ? [] : array_map(static function (array $issue) use ($item): array {
+                $issue['mentions'] = mb_strpos($issue['subject'] . $issue['intro'] . $issue['outro'], $item['title'], 0, 'UTF-8') !== false;
+                return $issue;
+            }, takedown_article_issues($item['id']));
+        }
+        render_page('admin/takedown-new', [
+            'site' => $site, 'categories' => $categories, 'flash' => $flash, 'request' => $request, 'items' => $items,
+            'reply' => takedown_reply_text(array_column($items, 'title'), $request !== null && $request['subject'] === 'Copyright request'),
+        ]);
+        exit;
+    }
+
+    $record = preg_match('#^admin/takedowns/(\d+)$#', $route, $matches) ? takedown_by_id((int) $matches[1]) : null;
+    if (!$record) {
+        http_response_code(404);
+        render_page('404', compact('site', 'categories'));
+        exit;
+    }
+    if ($posted) {
+        $recordId = (int) $record['id'];
+        $action = $_POST['action'] ?? '';
+        $result = ['ok' => true, 'message' => ''];
+        if ($action === 'undo') {
+            $result = undo_takedown($recordId);
+        } elseif ($action === 'retry') {
+            run_takedown_steps($recordId);
+            $left = array_filter(takedown_by_id($recordId)['steps'], static fn (array $s): bool => $s['state'] === 'failed');
+            $result = $left ? ['ok' => false, 'message' => '还有没成功的，请看下面的说明。'] : ['ok' => true, 'message' => '都处理好了。'];
+        } elseif ($action === 'done') {
+            mark_takedown_step($recordId, is_string($_POST['step'] ?? null) ? $_POST['step'] : '');
+        }
+        header('Location: ' . url('admin/takedowns/' . $recordId) . '?' . http_build_query(['flash' => $result['message'], 'ok' => $result['ok'] ? '1' : '0']), true, 303);
+        exit;
+    }
+    render_page('admin/takedown-record', ['site' => $site, 'categories' => $categories, 'flash' => $flash, 'flashOk' => $flashOk, 'record' => $record]);
+    exit;
+}
+
 if ($route === 'admin/contact') {
     require_admin();
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -2620,8 +2738,9 @@ if (strpos($route, 'newsletter/') === 0) {
     $slug = basename($route);
     $issue = public_newsletter_issue($slug);
     if (!$issue) {
-        http_response_code(404);
-        render_page('404', compact('site', 'categories'));
+        $withdrawn = slug_is_withdrawn('issue', rawurldecode($slug));
+        http_response_code($withdrawn ? 410 : 404);
+        render_page($withdrawn ? 'withdrawn' : '404', compact('site', 'categories'));
         exit;
     }
     render_page('newsletter-issue', [
@@ -3211,6 +3330,20 @@ if ($route === 'privacy') {
     exit;
 }
 
+// Copyright and take-down requests; /copyright/en is the English version.
+if ($route === 'copyright' || $route === 'copyright/en') {
+    $lang = $route === 'copyright/en' ? 'en' : 'zh';
+    $link = is_string($_GET['url'] ?? null) ? mb_substr(trim($_GET['url']), 0, 500, 'UTF-8') : '';
+    render_page('copyright', [
+        'site' => $site,
+        'categories' => $categories,
+        'lang' => $lang,
+        'link' => strpos($link, canonical_url()) === 0 ? $link : '',
+        'result' => ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? send_copyright_request(['lang' => $lang] + $_POST) : null,
+    ]);
+    exit;
+}
+
 if ($route === 'contact') {
     $contactResult = null;
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -3248,8 +3381,10 @@ if (strpos($route, 'article/') === 0) {
     $slug = basename($route);
     $article = find_article($slug);
     if ($article === null) {
-        http_response_code(404);
-        render_page('404', compact('site', 'categories'));
+        // 410 tells search engines the page is gone for good, so they drop it sooner.
+        $withdrawn = slug_is_withdrawn('article', rawurldecode($slug));
+        http_response_code($withdrawn ? 410 : 404);
+        render_page($withdrawn ? 'withdrawn' : '404', compact('site', 'categories'));
         exit;
     }
 

@@ -191,7 +191,7 @@ function newsletter_issues_with_covers(array $issues): array
                     FROM newsletter_issue_articles ia
                     INNER JOIN articles a ON a.id = ia.article_id
                     INNER JOIN categories c ON c.id = a.category_id
-                    WHERE ia.issue_id = :id AND a.hero_image_path <> ''
+                    WHERE ia.issue_id = :id AND a.status = 'published' AND a.hero_image_path <> ''
                     ORDER BY ia.position");
                 $statement->execute(['id' => (int) $issue['id']]);
                 $covers = array_map('article_media_url', $statement->fetchAll() ?: []);

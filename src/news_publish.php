@@ -269,6 +269,9 @@ function assemble_category_newsletter(string $categorySlug, ?string $date = null
     }
 
     $slug = 'daily-' . $categorySlug . '-' . str_replace('-', '', $date);
+    if (slug_is_withdrawn('issue', $slug)) {
+        return ['ok' => false, 'code' => 'withdrawn', 'message' => '这一期已撤下，不再更新。', 'articles' => 0];
+    }
     $subject = '钱潮·' . $catName . '早报 · ' . $date;
     $intro = '今天「' . $catName . '」栏目精选，' . count($articles) . ' 条值得读的信号。';
     $outro = '本文内容仅供参考，不构成投资建议。';

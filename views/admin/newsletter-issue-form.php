@@ -152,7 +152,7 @@ $totalChecks = count($checklist);
                     'draft' => [['ready', '标记为可发送'], ['scheduled', '标记为已排期']],
                     'ready' => [['draft', '回到草稿'], ['scheduled', '标记为已排期']],
                     'scheduled' => [['ready', '退回可发送'], ['draft', '回到草稿']],
-                    'sent' => [['archived', '归档']],
+                    'sent' => [['archived', '归档（页面仍公开）']],
                     'archived' => [['draft', '恢复为草稿']],
                 ];
                 foreach ($transitions[$status] ?? [] as $step):
@@ -163,7 +163,13 @@ $totalChecks = count($checklist);
                         <button class="button button-small" type="submit"><?= e($label) ?></button>
                     </form>
                 <?php endforeach; ?>
-                <?php if (in_array($status, ['sent', 'archived'], true) && !empty($issue['slug'])): ?>
+                <?php $takedown = active_takedown('issue', (int) $issueId); ?>
+                <?php if ($takedown): ?>
+                    <a class="button button-small" href="<?= e(url('admin/takedowns/' . $takedown['id'])) ?>">已撤下，看记录</a>
+                <?php elseif ((takedown_item('issue', (int) $issueId)['public'] ?? false) && can_archive_article()): ?>
+                    <a class="button button-small button-danger" href="<?= e(url('admin/takedowns/new') . '?issue=' . (int) $issueId) ?>">撤下</a>
+                <?php endif; ?>
+                <?php if (!$takedown && in_array($status, ['sent', 'archived'], true) && !empty($issue['slug'])): ?>
                     <a class="ghost-link" href="<?= e(url('newsletter/' . $issue['slug'])) ?>" target="_blank" rel="noopener">查看公开页面</a>
                 <?php endif; ?>
             </div>

@@ -176,6 +176,7 @@ $tags = $tags ?? [];
             <?php endif; ?>
             <span data-article-complete="<?= e($article['slug']) ?>"></span>
         </div>
+        <p class="art-report"><a href="<?= e(url('copyright') . '?url=' . rawurlencode($canonicalUrl)) ?>" rel="nofollow">这篇用了你的作品？申请撤稿</a></p>
         <?php if ($reactionTypes): ?>
             <section class="react" data-reaction-bar data-article-id="<?= e((string) $articleDbId) ?>" data-slug="<?= e($article['slug']) ?>">
                 <strong>这篇对你怎么样？</strong>
