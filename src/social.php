@@ -361,6 +361,9 @@ function delete_social_post(int $articleId, string $channel): bool
  */
 function generate_social_caption(int $articleId, string $channel): array
 {
+    if ($channel === 'xiaohongshu' && xhs_topic($articleId) === '') {
+        return ['ok' => false, 'message' => '这篇没有标为可以发小红书的内容。'];
+    }
     $channels = social_channels();
     if (!isset($channels[$channel])) {
         return ['ok' => false, 'message' => '未知渠道。'];

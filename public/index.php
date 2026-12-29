@@ -422,6 +422,7 @@ if ($route === 'admin/articles') {
         'from' => (string) ($_GET['from'] ?? ''),
         'to' => (string) ($_GET['to'] ?? ''),
         'sort' => (string) ($_GET['sort'] ?? 'updated_desc'),
+        'xhs' => is_string($_GET['xhs'] ?? null) && (in_array($_GET['xhs'], ['yes', 'no'], true) || isset(XHS_TOPICS[$_GET['xhs']])) ? $_GET['xhs'] : '',
     ];
     render_page('admin/articles', [
         'site' => $site,
@@ -685,7 +686,7 @@ if ($route === 'admin/daily-distribution') {
         'categories' => $categories,
         'distItems' => $distItems,
         'digestText' => build_daily_digest_text($todayArticles, $platform),
-        'digestXhs' => build_daily_digest_text($todayArticles, 'xiaohongshu'),
+        'digestXhs' => build_daily_digest_text(array_values(array_filter($todayArticles, static fn (array $a): bool => xhs_topic((int) $a['id']) !== '')), 'xiaohongshu'),
         'platform' => $platform,
         'today' => date('Y-m-d'),
     ]);
@@ -706,8 +707,20 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
         header('Location: ' . url('admin/articles/' . $articleId . '/edit'));
         exit;
     }
-    $op = (string) ($_POST['op'] ?? '');
+    $op = is_string($_POST['op'] ?? null) ? $_POST['op'] : '';
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !is_cross_site_post()) {
+        $back = static function (string $flash) use ($articleId): never {
+            header('Location: ' . url('admin/articles/' . $articleId . '/xiaohongshu') . '?flash=' . rawurlencode($flash));
+            exit;
+        };
+        if ($op === 'topic') {
+            $topic = is_string($_POST['topic'] ?? null) ? $_POST['topic'] : '?';
+            $back(!xhs_set_topic($articleId, $topic) ? '没有保存，请再试一次。' : ($topic === '' ? '已标为不发小红书。' : '已标为「' . XHS_TOPICS[$topic]['label'] . '」。'));
+        }
+        // Only marked subjects may go to 小红书; 'unposted' stays possible to correct a mistake.
+        if ($op !== 'unposted' && xhs_topic($articleId) === '') {
+            $back('这篇没有标为可以发小红书的内容，请先选分类。');
+        }
         if ($op === 'word' || $op === 'markdown') {
             $field = static fn (string $key): string => is_string($_POST[$key] ?? null) ? trim(str_replace("\r\n", "\n", $_POST[$key])) : '';
             $title = xhs_title($field('title') !== '' ? $field('title') : (string) $article['title']);
@@ -732,8 +745,7 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
         }
         if ($op === 'posted' || $op === 'unposted') {
             $saved = xhs_mark_posted($articleId, $op === 'posted');
-            header('Location: ' . url('admin/articles/' . $articleId . '/xiaohongshu') . '?flash=' . rawurlencode(!$saved ? '没有保存，请再试一次。' : ($op === 'posted' ? '已记下：这篇发到了小红书。' : '已改为未发布。')));
-            exit;
+            $back(!$saved ? '没有保存，请再试一次。' : ($op === 'posted' ? '已记下：这篇发到了小红书。' : '已改为未发布。'));
         }
     }
     $post = social_posts_for_article($articleId)['xiaohongshu'] ?? [];
@@ -742,7 +754,9 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
         'categories' => $categories,
         'article' => $article,
         'categorySlug' => (string) (array_column(admin_categories(), 'slug', 'id')[(int) $article['category_id']] ?? ''),
-        'note' => xhs_note($article, array_map(static fn (array $t): string => (string) $t['name'], article_tags($articleId))),
+        'topic' => xhs_topic($articleId),
+        'topicBy' => (string) (xhs_topics()[$articleId]['by'] ?? 'auto'),
+        'note' => xhs_note($article, array_map(static fn (array $t): string => (string) $t['name'], article_tags($articleId)), xhs_topic($articleId)),
         'checks' => xhs_checks(),
         'hasPicture' => trim((string) ($article['hero_image_path'] ?? '')) !== '' && xhs_picture($article) !== null,
         'postedAt' => ($post['status'] ?? '') === 'posted' ? (string) ($post['posted_at'] ?? '') : '',

@@ -88,11 +88,13 @@ $total = count($distItems) + ($digestText !== '' ? 1 : 0);
                         <label class="dist-posted-toggle"><input type="checkbox" data-dist-posted> <span>已发</span></label>
                     </header>
                     <h3>今天的 <?= (int) count($distItems) ?> 条要闻，一帖打包</h3>
-                    <?php foreach (['digest' => $digestText, 'digest-xiaohongshu' => $digestXhs] as $key => $text): // 小红书 allows no web address ?>
+                    <?php foreach (['digest' => $digestText, 'digest-xiaohongshu' => $digestXhs] as $key => $text): // 小红书: marked subjects only, no web address ?>
                     <div class="dist-block" data-dist-block="<?= $key ?>"<?= ($key === 'digest') === ($platform !== 'xiaohongshu') ? '' : ' hidden' ?>>
+                        <?php if ($text === ''): ?><p class="news-action-hint">今天没有适合发小红书的文章。小红书只发报税、移民、买房租房、省钱、理财常识和日常生活。</p><?php else: ?>
                         <div class="dist-block-bar"><span class="dist-charcount"><?= (int) mb_strlen($text, 'UTF-8') ?> 字</span></div>
                         <textarea class="dist-text" rows="7" readonly data-dist-text><?= e($text) ?></textarea>
                         <button class="button button-small dist-copy" type="button" data-dist-copy><span aria-hidden="true">📋</span> 复制</button>
+                        <?php endif; ?>
                     </div>
                     <?php endforeach; ?>
                 </article>
@@ -107,7 +109,8 @@ $total = count($distItems) + ($digestText !== '' ? 1 : 0);
                     </header>
                     <h3><a href="<?= e(url('article/' . $item['slug'])) ?>" target="_blank" rel="noopener"><?= e($item['title']) ?></a></h3>
                     <?php foreach ($platforms as $key => $meta): ?>
-                        <?php $blocks = $pkgBlocks($item['packages'], $key); ?>
+                        <?php $offXhs = $key === 'xiaohongshu' && xhs_topic((int) $item['id']) === ''; ?>
+                        <?php $blocks = $offXhs ? [] : $pkgBlocks($item['packages'], $key); ?>
                         <div class="dist-block" data-dist-block="<?= e($key) ?>" <?= $key === $platform ? '' : 'hidden' ?>>
                             <?php foreach ($blocks as $blk): ?>
                                 <?php $btxt = (string) ($blk['text'] ?? ''); $blabel = (string) ($blk['label'] ?? ''); ?>
@@ -120,7 +123,7 @@ $total = count($distItems) + ($digestText !== '' ? 1 : 0);
                                     <button class="button button-small dist-copy" type="button" data-dist-copy><span aria-hidden="true">📋</span> 复制</button>
                                 </div>
                             <?php endforeach; ?>
-                            <?php if ($key === 'xiaohongshu'): ?><a class="button button-small button-ghost" href="<?= e(url('admin/articles/' . $item['id'] . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?>
+                            <?php if ($offXhs): ?><p class="news-action-hint">这篇不发小红书。<a href="<?= e(url('admin/articles/' . $item['id'] . '/xiaohongshu')) ?>">改分类</a></p><?php elseif ($key === 'xiaohongshu'): ?><a class="button button-small button-ghost" href="<?= e(url('admin/articles/' . $item['id'] . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 </article>

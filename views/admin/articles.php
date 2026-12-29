@@ -48,13 +48,19 @@ $tabHref = static function (string $status) use ($baseQuery): string {
         <?php endforeach; ?>
     </nav>
 
-    <form class="admin-filter-bar" method="get" action="<?= e(url('admin/articles')) ?>">
+    <form class="admin-filter-bar has-xhs" method="get" action="<?= e(url('admin/articles')) ?>">
         <input type="search" name="q" placeholder="搜索标题、slug 或副标题" value="<?= e($filters['q']) ?>">
         <input type="hidden" name="status" value="<?= e($filters['status']) ?>">
         <select name="category">
             <option value="">全部栏目</option>
             <?php foreach ($adminCategories as $category): ?>
                 <option value="<?= e($category['slug']) ?>" <?= $filters['category'] === $category['slug'] ? 'selected' : '' ?>><?= e($category['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+<select name="xhs" aria-label="小红书">
+            <option value="">小红书：全部</option>
+            <?php foreach (['yes' => '小红书：可以发', 'no' => '小红书：不发'] + array_map(static fn (array $t): string => '小红书：' . $t['label'], XHS_TOPICS) as $value => $label): ?>
+                <option value="<?= e($value) ?>" <?= $filters['xhs'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
             <?php endforeach; ?>
         </select>
         <input type="date" name="from" value="<?= e($filters['from']) ?>" aria-label="起始日期">
@@ -78,6 +84,7 @@ $tabHref = static function (string $status) use ($baseQuery): string {
             <span>标题</span><span>栏目</span><span>状态</span><span>发布时间</span><span>操作</span>
         </div>
         <?php foreach ($articles as $article): ?>
+            <?php $xhs = $article['status'] === 'published' ? xhs_topic((int) $article['id']) : ''; ?>
             <div class="admin-table-row">
                 <div>
                     <strong><?= e($article['title']) ?></strong>
@@ -85,13 +92,13 @@ $tabHref = static function (string $status) use ($baseQuery): string {
                     <small><?= e($article['slug']) ?> · <?= e((string) $article['read_time_minutes']) ?> 分钟</small>
                     <small>作者：<?= e((string) ($article['author_name'] ?? '钱潮编辑部')) ?><?= !empty($article['editor_name']) ? ' · 责任编辑：' . e((string) $article['editor_name']) : '' ?></small>
                 </div>
-                <span><?= e($article['category_name']) ?></span>
+                <span><?= e($article['category_name']) ?><?php if ($article['status'] === 'published'): ?><a class="xhs-tag<?= $xhs !== '' ? ' is-on' : '' ?>" href="<?= e(url('admin/articles/' . $article['id'] . '/xiaohongshu')) ?>"><?= $xhs !== '' ? '小红书 · ' . e(XHS_TOPICS[$xhs]['label']) : '不发小红书' ?></a><?php endif; ?></span>
                 <span><mark><?= e($statusLabels[$article['status']] ?? $article['status']) ?></mark></span>
                 <span><?= e($article['published_at'] ? date('Y-m-d H:i', strtotime((string) $article['published_at'])) : '未发布') ?></span>
                 <div class="admin-row-actions">
                     <?php if ($article['status'] === 'published'): ?>
                         <a href="<?= e(url('article/' . $article['slug'])) ?>">查看</a>
-                        <a href="<?= e(url('admin/articles/' . $article['id'] . '/xiaohongshu')) ?>">小红书</a>
+                        <?php if ($xhs !== ''): ?><a href="<?= e(url('admin/articles/' . $article['id'] . '/xiaohongshu')) ?>">小红书</a><?php endif; ?>
                         <?php if (can_archive_article()): ?><a href="<?= e(url('admin/takedowns/new') . '?article=' . $article['id']) ?>">撤下</a><?php endif; ?>
                     <?php endif; ?>
                     <a href="<?= e(url('admin/articles/' . $article['id'] . '/preview')) ?>">预览</a>

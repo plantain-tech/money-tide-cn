@@ -30,7 +30,7 @@ $row = static function (array $item) use ($catName): string {
     </div>
 
     <?php if ($flash !== ''): ?>
-        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span><?php if (($done = (int) ($_GET['done'] ?? 0)) > 0): ?><a class="button button-small button-ghost" href="<?= e(url('admin/articles/' . $done . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?><?php if ($undo > 0): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $undo ?>"><button class="button button-small button-ghost" type="submit">撤销退回</button></form><?php endif; ?></div>
+        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span><?php if (($done = (int) ($_GET['done'] ?? 0)) > 0 && xhs_topic($done) !== ''): ?><a class="button button-small button-ghost" href="<?= e(url('admin/articles/' . $done . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?><?php if ($undo > 0): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $undo ?>"><button class="button button-small button-ghost" type="submit">撤销退回</button></form><?php endif; ?></div>
     <?php endif; ?>
     <?php if (empty($aiReady['ready'])): ?>
         <div class="status-banner is-warning"><strong>写稿已停</strong><span><?= e((string) ($aiReady['message'] ?? '请检查 AI 配置。')) ?></span></div>

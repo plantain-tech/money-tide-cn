@@ -63,10 +63,11 @@ $articleId = (int) ($article['id'] ?? 0);
                 <?php $first = false; endforeach; ?>
             </div>
             <?php $first = true; foreach ($assistedPackages as $k => $p): ?>
+                <?php if ($k === 'xiaohongshu' && xhs_topic($articleId) === '') { $p = ['tips' => '这篇不发小红书：只发报税、移民、买房租房、省钱、理财常识和日常生活。', 'blocks' => []]; } ?>
                 <div class="assisted-panel <?= $first ? 'is-active' : '' ?>" data-assisted-panel="<?= e($k) ?>">
                     <p class="assisted-tip"><span aria-hidden="true">💡</span> <?= e((string) $p['tips']) ?></p>
                     <?php
-                        $blocks = !empty($p['blocks'])
+                        $blocks = isset($p['blocks'])
                             ? $p['blocks']
                             : [['label' => '', 'text' => (string) ($p['text'] ?? '')]];
                     ?>
@@ -83,7 +84,7 @@ $articleId = (int) ($article['id'] ?? 0);
                             </button>
                         </div>
                     <?php endforeach; ?>
-                    <?php if ($k === 'xiaohongshu' && (string) ($article['status'] ?? '') === 'published'): ?><a class="button button-small" href="<?= e(url('admin/articles/' . $articleId . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?>
+                    <?php if ($k === 'xiaohongshu' && (string) ($article['status'] ?? '') === 'published'): ?><a class="button button-small" href="<?= e(url('admin/articles/' . $articleId . '/xiaohongshu')) ?>"><?= xhs_topic($articleId) === '' ? '改分类' : '做成小红书文件' ?></a><?php endif; ?>
                 </div>
             <?php $first = false; endforeach; ?>
         <?php endif; ?>
@@ -92,6 +93,7 @@ $articleId = (int) ($article['id'] ?? 0);
     <div class="social-channel-grid">
         <?php foreach ($channels as $channelKey => $meta): ?>
             <?php
+                if ($channelKey === 'xiaohongshu' && xhs_topic($articleId) === '' && ($posts[$channelKey]['status'] ?? '') !== 'posted') { continue; }
                 $post = $posts[$channelKey] ?? null;
                 $status = $post ? (string) $post['status'] : 'draft';
                 $content = (string) ($post['content'] ?? '');

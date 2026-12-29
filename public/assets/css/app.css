@@ -7943,3 +7943,15 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .xhs-idea:hover, .xhs-idea:focus-visible { background: var(--lime); }
 @keyframes xhs-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .xhs-idea { animation: none; } }
+.xhs-tag { display: table; margin-top: 8px; padding: 3px 8px; border: 1px solid #b9b2a6; color: #5c574f; font-size: 13px; line-height: 1.4; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
+.xhs-tag.is-on { border-color: var(--ink); background: var(--lime); color: var(--ink); font-weight: 700; }
+.xhs-tag:hover, .xhs-tag:focus-visible { background: var(--ink); color: var(--white); }
+.xhs-topic { display: grid; gap: 14px; margin: 0 0 28px; padding: 18px 20px; border: 2px solid var(--ink); background: var(--white); }
+.xhs-topic strong { display: block; font-size: 18px; }
+.xhs-topic-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.xhs-topic-list button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; cursor: pointer; transition: background .15s, transform .15s; }
+.xhs-topic-list button:hover { background: #efe9dd; }
+.xhs-topic-list button:active { transform: scale(.97); }
+.xhs-topic-list .is-on { background: var(--lime); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .xhs-tag, .xhs-topic-list button { transition: none; } }
+@media (min-width: 1200px) { .admin-filter-bar.has-xhs { grid-template-columns: minmax(150px, 1fr) 128px 186px 146px 146px 132px auto; gap: 10px; } .admin-filter-bar.has-xhs > * { padding-left: 10px; padding-right: 10px; } }

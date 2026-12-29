@@ -474,6 +474,15 @@ function admin_articles(array $filters = []): array
         $params['q_dek'] = '%' . $filters['q'] . '%';
     }
 
+    if (!empty($filters['xhs']) && function_exists('xhs_topics')) { // yes, no, or one subject
+        $ids = array_keys(array_filter(xhs_topics(), static fn (array $x): bool => match ($filters['xhs']) {
+            'yes' => $x['topic'] !== '',
+            'no' => $x['topic'] === '',
+            default => $x['topic'] === $filters['xhs'],
+        }));
+        $sql .= $ids ? ' AND a.id IN (' . implode(',', array_map('intval', $ids)) . ')' : ' AND 1 = 0';
+    }
+
     if (!empty($filters['from'])) {
         $sql .= ' AND a.updated_at >= :from';
         $params['from'] = $filters['from'] . ' 00:00:00';

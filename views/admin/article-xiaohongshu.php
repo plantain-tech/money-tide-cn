@@ -3,6 +3,7 @@ $pageTitle = '小红书文件 - 钱潮 Money Tide';
 $id = (int) $article['id'];
 $here = url('admin/articles/' . $id . '/xiaohongshu');
 $crypto = $categorySlug === 'crypto';
+$allowed = $topic !== '';
 ?>
 <section class="admin-shell desk">
     <div class="admin-topbar">
@@ -17,9 +18,21 @@ $crypto = $categorySlug === 'crypto';
     </div>
 
     <?php if ($flash !== ''): ?><div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span></div><?php endif; ?>
-    <?php if ($crypto): ?>
-        <div class="status-banner is-warning"><strong>建议这篇不发</strong><span>虚拟货币内容在小红书风险高，可能被限流或处罚。</span></div>
-    <?php endif; ?>
+
+    <form class="xhs-topic" method="post" action="<?= e($here) ?>">
+        <input type="hidden" name="op" value="topic">
+        <div>
+            <strong><?= $allowed ? '分类：' . e(XHS_TOPICS[$topic]['label']) : '这篇不发小红书' ?></strong>
+            <span><?= $allowed ? ($topicBy === 'editor' ? '你选的分类。' : '系统按标题判断的，请确认一下。') : ($topicBy === 'editor' ? '你标为不发。' : ($crypto ? '虚拟货币内容在小红书风险高。' : '标题和导语不像北美生活内容，或者涉及股市、公司和政治。')) ?><?= $allowed ? '' : '「' . e((string) $article['title']) . '」' ?></span>
+        </div>
+        <div class="xhs-topic-list" role="group" aria-label="小红书分类">
+            <?php foreach (array_map(static fn (array $t): string => $t['label'], XHS_TOPICS) + ['' => '不发小红书'] as $key => $label): ?>
+                <button type="submit" name="topic" value="<?= e((string) $key) ?>"<?= (string) $key === $topic ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"' ?>><?= e($label) ?></button>
+            <?php endforeach; ?>
+        </div>
+    </form>
+
+    <?php if ($allowed): ?>
 
     <div class="review-page">
         <form class="review-form" id="xhs-form" method="post" action="<?= e($here) ?>" data-xhs-form="<?= $id ?>" data-checks="<?= e((string) json_encode($checks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
@@ -57,11 +70,15 @@ $crypto = $categorySlug === 'crypto';
         </aside>
     </div>
 
+    <?php endif; ?>
+
+    <?php if ($allowed || $postedAt !== ''): ?>
     <div class="review-bar">
         <span><?= $postedAt !== '' ? '已于 ' . e(beijing_time($postedAt, 'n月j日 H:i')) . '（北京时间）发布到小红书' : '还没发布到小红书' ?></span>
         <div>
             <form method="post" action="<?= e($here) ?>"><input type="hidden" name="op" value="<?= $postedAt !== '' ? 'unposted' : 'posted' ?>"><button class="button button-ghost" type="submit"><?= $postedAt !== '' ? '改为未发布' : '我已发布' ?></button></form>
-            <button class="button" type="submit" form="xhs-form" name="op" value="word">下载 Word 文件</button>
+            <?php if ($allowed): ?><button class="button" type="submit" form="xhs-form" name="op" value="word">下载 Word 文件</button><?php endif; ?>
         </div>
     </div>
+    <?php endif; ?>
 </section>

@@ -57,7 +57,7 @@ function build_daily_digest_text(array $articles, string $platform = 'toutiao'):
         }
     }
     if ($platform === 'xiaohongshu') { // no web addresses there: 社区规范 3.2.2
-        return xhs_clean($text) . "\n\n关注「钱潮 Money Tide」，每天 5 分钟看懂全球市场。";
+        return xhs_clean(str_replace('条要闻', '条', $text)) . "\n\n关注「钱潮 Money Tide」，写给在北美生活的华人。";
     }
     $url = function_exists('canonical_url') ? canonical_url('newsletter') : '/newsletter';
     $text .= "\n📬 完整早报：" . $url . '?utm_source=' . $platform . '&utm_medium=social&utm_campaign=daily';

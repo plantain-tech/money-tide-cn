@@ -14,6 +14,99 @@ declare(strict_types=1);
 
 const XHS_TITLE_MAX = 20;
 
+/**
+ * The only subjects that go to 小红书 (the owner's decision, 2026-12-29): practical life in the
+ * US and Canada. Market news stays off it: their 金融生态公约 bans stock picks and market calls.
+ * 'find' suggests a subject from the title and 导语; an editor can always choose another.
+ */
+const XHS_TOPICS = [
+    'tax' => ['label' => '报税', 'tags' => ['美国报税', '北美生活'], 'find' => '报税|税表|退税|个税|所得税|税务局|扣缴|抵税|W-?2|1040|1099|8843|IRS'],
+    'immigration' => ['label' => '移民生活', 'tags' => ['新移民', '北美生活'], 'find' => '绿卡|签证|移民局|新移民|入籍|工卡|社安号|枫叶卡|H-?1B|OPT|USCIS'],
+    'home' => ['label' => '买房租房', 'tags' => ['北美买房', '北美生活'], 'find' => '买房|租房|首付|房贷|过户|房东|租约|租客|房屋保险|自住房|地税|房产税'],
+    'saving' => ['label' => '省钱', 'tags' => ['省钱攻略', '北美生活'], 'find' => '省钱|存钱|储蓄|储蓄账户|折扣|优惠券|返现|会员日|账单|手续费'],
+    'money' => ['label' => '理财常识', 'tags' => ['理财常识', '北美生活'], 'find' => '信用分|信用卡|信用记录|401\\(?k|IRA|退休账户|应急金|银行账户|开户|医疗保险|医保|车险|助学贷款|汇款|诈骗'],
+    'life' => ['label' => '日常生活', 'tags' => ['北美生活', '华人生活'], 'find' => '超市|买菜|杂货|日用品|物价|水电|驾照|看病|搬家|小费|快递|保质期|食品召回'],
+];
+/** Market, crypto, politics and mainland business: never suggested. */
+const XHS_NOT = '股|(?<![A-Za-z])(?:IPO|ETF)(?![A-Za-z])|标普|纳斯达克|道琼斯|华尔街|大盘|指数|牛市|熊市|抛售|回撤|估值|目标价|资本|上市|期货|大宗商品|比特币|以太坊|加密|稳定币|代币|虚拟货币|高净值|海外资产|资产配置|抄底|军事|战争|制裁|地缘|总统|国会|特朗普|选举|财报|营收';
+const XHS_PLACE = '美国|加拿大|北美|美加|美元|加元|留学生|华人|新移民|绿卡|枫叶卡|纽约|加州|德州|多伦多|温哥华|(?<![A-Za-z])(?:IRS|USCIS|CRA|401k|FDIC|Costco|OPT|H-?1B)(?![A-Za-z])';
+
+/** The suggested subject for an article, or '' when it should stay off 小红书. */
+function xhs_topic_guess(array $article): string
+{
+    $title = (string) ($article['title'] ?? '');
+    $all = $title . ' ' . (string) ($article['dek'] ?? '');
+    if (preg_match('/' . XHS_NOT . '/u', $all) || !preg_match('/' . XHS_PLACE . '/iu', $all)) {
+        return '';
+    }
+    foreach ([$title, $all] as $text) { // the title decides if it can
+        foreach (XHS_TOPICS as $key => $topic) {
+            if (preg_match('/' . $topic['find'] . '/u', $text)) {
+                return $key;
+            }
+        }
+    }
+    return '';
+}
+
+function ensure_xhs_topics_schema(): void
+{
+    static $done = false;
+    if (!$done && ($pdo = db()) instanceof PDO) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS article_xhs_topics (
+            article_id INT UNSIGNED PRIMARY KEY,
+            topic VARCHAR(20) NOT NULL DEFAULT '',
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $done = true;
+    }
+}
+
+/** Every published article: id => ['topic' => key or '', 'by' => 'editor'|'auto']. An editor's choice always wins. */
+function xhs_topics(bool $fresh = false): array
+{
+    static $topics = null;
+    if ($topics !== null && !$fresh) {
+        return $topics;
+    }
+    $topics = [];
+    try {
+        ensure_xhs_topics_schema();
+        $rows = db()->query("SELECT a.id, a.title, a.dek, x.topic FROM articles a
+            LEFT JOIN article_xhs_topics x ON x.article_id = a.id WHERE a.status = 'published'")->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as $row) {
+            $chosen = $row['topic'] !== null && ($row['topic'] === '' || isset(XHS_TOPICS[$row['topic']]));
+            $topics[(int) $row['id']] = ['topic' => $chosen ? $row['topic'] : xhs_topic_guess($row), 'by' => $chosen ? 'editor' : 'auto'];
+        }
+    } catch (Throwable $exception) {
+        // No marks: nothing is offered for 小红书.
+    }
+    return $topics;
+}
+
+/** The subject this article may go to 小红书 under, or '' when it may not. */
+function xhs_topic(int $articleId): string
+{
+    return (string) (xhs_topics()[$articleId]['topic'] ?? '');
+}
+
+/** An editor's choice. '' keeps the article off 小红书. */
+function xhs_set_topic(int $articleId, string $topic): bool
+{
+    if ($topic !== '' && !isset(XHS_TOPICS[$topic])) {
+        return false;
+    }
+    try {
+        ensure_xhs_topics_schema();
+        db()->prepare('INSERT INTO article_xhs_topics (article_id, topic) VALUES (:id, :topic) ON DUPLICATE KEY UPDATE topic = VALUES(topic)')
+            ->execute(['id' => $articleId, 'topic' => $topic]);
+        xhs_topics(true);
+        return true;
+    } catch (Throwable $exception) {
+        return false;
+    }
+}
+
 /** What an editor should look at before posting. The same patterns run in the browser while they type (app.js). */
 function xhs_checks(): array
 {
@@ -23,6 +116,9 @@ function xhs_checks(): array
         ['find' => '稳赚|保本|保息|零风险|无风险|必涨|必跌|翻倍|内幕', 'level' => 'high', 'text' => '像是承诺收益或内幕消息，小红书禁止。'],
         ['find' => '买入|卖出|抄底|加仓|减仓|建仓|目标价|荐股|跟单', 'level' => 'medium', 'text' => '可能被当成荐股。只写事实，不要写操作建议。'],
         ['find' => '崩盘|股灾|暴跌|大跌|见顶|熊市|潜在震荡|市场下行', 'level' => 'medium', 'text' => '小红书金融公约禁止唱衰市场和猜点位。没有把握就不发这篇。'],
+        ['find' => '包过|保证获批|内部渠道|加急办理|代办|办身份|黑工|偷渡|假结婚|政庇|庇护', 'level' => 'high', 'text' => '像是移民中介的说法。没有资质的移民营销账号会被冻结。'],
+        ['find' => '房源|看房|带看|出租|出售|租金回报|回报率|升值|学区房|海外置业|换汇|资金出境', 'level' => 'medium', 'text' => '像是卖房、租房或海外投资推广，小红书要求有行业资质。只写自己买房租房的常识。'],
+        ['find' => '避税|逃税|不用报税|不用交税|合理省税', 'level' => 'medium', 'text' => '税务说法要准确。写清楚适用谁、哪一年，并建议读者问报税师。'],
         ['find' => '比特币|以太坊|加密货币|虚拟货币|稳定币|炒币', 'level' => 'medium', 'text' => '虚拟货币内容在小红书风险高，建议这篇不发。'],
     ];
 }
@@ -115,7 +211,7 @@ function xhs_tags(array $names): array
 }
 
 /** Title, text and tags for one article (a row of `articles`). A line starting with "## " is a heading. */
-function xhs_note(array $article, array $tagNames): array
+function xhs_note(array $article, array $tagNames, string $topic = ''): array
 {
     $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
     $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));
@@ -126,12 +222,12 @@ function xhs_note(array $article, array $tagNames): array
     if ($plain('why_it_matters') !== '') {
         array_push($lines, '## 为什么重要', $plain('why_it_matters'));
     }
-    $lines[] = '内容由智能体协助整理，经人工审核。仅供参考，不构成投资建议。';
+    $lines[] = '内容由智能体协助整理，经人工审核。仅供参考，不构成投资、税务或法律建议。';
     return [
         'title' => xhs_title((string) $article['title']),
         'titleIsCut' => xhs_title_is_cut((string) $article['title']),
         'text' => xhs_clean(implode("\n\n", $lines)),
-        'tags' => xhs_tags([...$tagNames, '财经新闻', '钱潮']),
+        'tags' => xhs_tags([...(XHS_TOPICS[$topic]['tags'] ?? []), ...$tagNames, '钱潮']),
     ];
 }
 
