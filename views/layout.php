@@ -79,6 +79,12 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
         <script>
             // Cards fade in only while public.js is running; if it never loads, show them anyway.
             document.documentElement.classList.add('js');
+            // Calm = only soft fades. Follows the device's reduced-motion setting until the reader uses the switch in the footer.
+            (function () {
+                var kept = null;
+                try { kept = localStorage.getItem('mt_motion'); } catch (e) { /* storage is off */ }
+                if (kept ? kept === 'off' : matchMedia('(prefers-reduced-motion:reduce)').matches) { document.documentElement.classList.add('calm'); }
+            })();
             setTimeout(function () { if (!window.mtReady) { document.documentElement.classList.remove('js'); } }, 3000);
         </script>
     <?php endif; ?>
@@ -177,7 +183,8 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
             </div></section>
         <?php endif; ?>
         <footer class="site-footer"><div class="wrap">
-            <div><b>钱潮 Money Tide</b><p>面向中文读者的全球财经、科技与商业简报，以及美国和加拿大的生活指南。内容仅供参考，不构成投资、税务或法律建议。</p></div>
+            <div><b>钱潮 Money Tide</b><p>面向中文读者的全球财经、科技与商业简报，以及美国和加拿大的生活指南。内容仅供参考，不构成投资、税务或法律建议。</p>
+                <button class="motion" type="button" role="switch" aria-checked="true" data-motion-switch hidden><i aria-hidden="true"></i>动画效果</button></div>
             <nav aria-label="财经频道"><b>财经</b>
                 <?php foreach ($channels as $navCategory): ?><a href="<?= e(url('category/' . $navCategory['slug'])) ?>"><?= e($navCategory['name']) ?></a><?php endforeach; ?>
             </nav>
@@ -228,7 +235,11 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
             <a class="slidein-telegram" href="<?= e(telegram_channel_url()) ?>" target="_blank" rel="noopener">也可以在 Telegram 上收到</a>
         </aside>
     <?php endif; ?>
-    <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部">↑</button>
+    <?php if ($isAdminArea): ?>
+        <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部">↑</button>
+    <?php else: ?>
+        <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部"><svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/><circle cx="28" cy="28" r="25" pathLength="1"/></svg><span><?= ui_icon('up') . ui_icon('up') ?></span></button>
+    <?php endif; ?>
     <?php // Interstitial (house/sponsor) modal on public article + newsletter pages only.
     if (!$isAdminArea
         && (strpos($currentPath, 'article/') === 0 || strpos($currentPath, 'newsletter') === 0)

@@ -119,7 +119,7 @@ if (backToTopButton) {
     };
 
     backToTopButton.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!document.documentElement.classList.contains('js')) window.scrollTo({ top: 0, behavior: 'smooth' }); // public pages: public.js
     });
     window.addEventListener('scroll', updateBackToTop, { passive: true });
     updateBackToTop();
@@ -1424,7 +1424,7 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
             a.focus({ preventScroll: true });
             a.setSelectionRange(hit.at, hit.at + hit.length);
             a.scrollTop = Math.max(0, a.scrollHeight * (hit.at / Math.max(1, a.value.length)) - a.clientHeight / 2);
-            a.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            a.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('calm') ? 'auto' : 'smooth' });
         });
     });
     var start = areas.map(function (a) { return a.value; }).join('\u0000'), leaving = false;

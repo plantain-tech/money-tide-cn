@@ -1,12 +1,27 @@
 /* Public site interactions (the admin uses app.js only). */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const root = document.documentElement;
+const kept = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const keep = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* storage is off */ } };
+
+/* Motion: layout.php sets the first state; the footer switch overrides the device's setting */
+const calm = () => root.classList.contains('calm');
+const showMotion = (on) => {
+    root.classList.toggle('calm', !on);
+    $$('[data-motion-switch]').forEach((b) => { b.hidden = false; b.setAttribute('aria-checked', on); });
+    root.dispatchEvent(new Event('mt:motion'));
+};
+const setMotion = (on) => { keep('mt_motion', on ? 'on' : 'off'); showMotion(on); };
+$$('[data-motion-switch]').forEach((b) => b.addEventListener('click', () => setMotion(calm())));
+const lessMotion = matchMedia('(prefers-reduced-motion:reduce)');
+if (lessMotion.addEventListener) lessMotion.addEventListener('change', () => { if (!kept('mt_motion')) showMotion(!lessMotion.matches); });
+showMotion(!calm());
 
 /* Entrance, number count-up */
 const count = (el) => {
     const to = Number(el.dataset.n);
-    if (calm || !to) return;
+    if (calm() || !to) return;
     const start = performance.now();
     const step = (t) => {
         const p = Math.min(1, Math.max(0, (t - start) / 1100));
@@ -37,15 +52,154 @@ try {
 } catch (e) { /* no zone: Beijing time */ }
 window.mtReady = true; // see the script in layout.php's <head>
 
-/* Market strip: a second copy makes the loop seamless and follows live updates */
+/* Market strip: drifts on its own, slows to a stop under the mouse, can be thrown with a finger or the mouse */
 const strip = $('[data-market-strip]');
-if (strip && !calm) {
-    const originals = [...strip.children];
-    const copies = originals.map((li) => { const c = li.cloneNode(true); c.removeAttribute('data-market-item'); c.setAttribute('aria-hidden', 'true'); $('a', c).tabIndex = -1; return c; });
-    strip.append(...copies);
-    originals.forEach((li, i) => new MutationObserver(() => { copies[i].innerHTML = li.innerHTML; $('a', copies[i]).tabIndex = -1; })
+if (strip) {
+    const view = strip.parentElement, items = [...strip.children], copies = items.map(() => []);
+    const speed = root.classList.contains('tv') ? 32 : 46; // pixels a second, the same on every screen
+    let width = 0, x = 0, v = 0, glide = 0, last = 0, frame = 0, held = null, resting = false, inView = true, dragged = false;
+    let playing = !calm() && kept('mt_strip') !== 'off';
+
+    // Enough copies to fill any screen, so the loop never shows a gap
+    const addSet = () => items.forEach((li, i) => {
+        const c = li.cloneNode(true);
+        c.removeAttribute('data-market-item');
+        c.setAttribute('aria-hidden', 'true');
+        $('a', c).tabIndex = -1;
+        copies[i].push(c);
+        strip.append(c);
+    });
+    const fit = () => {
+        width = copies[0][0].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
+        while (width > 0 && (copies[0].length) * width < view.clientWidth && copies[0].length < 8) addSet();
+    };
+    addSet();
+    fit();
+    items.forEach((li, i) => new MutationObserver(() => copies[i].forEach((c) => { c.innerHTML = li.innerHTML; $('a', c).tabIndex = -1; }))
         .observe(li, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'title'] }));
-    strip.classList.add('run');
+    if ('ResizeObserver' in window) { const size = new ResizeObserver(fit); size.observe(view); size.observe(strip); }
+
+    const goal = () => (playing && !held && !resting ? -speed : 0);
+    const draw = () => {
+        if (width > 0) x = (x % width - width) % width; // stay within one set
+        view.classList.toggle('start', !x);
+        strip.style.transform = `translate3d(${x}px,0,0)`;
+    };
+    const step = (now) => {
+        const s = Math.min(50, now - last) / 1000;
+        last = now;
+        if (!held) {
+            v += (goal() - v) * (1 - Math.exp(-s * 4));
+            const g = glide * (1 - Math.exp(-s * 9));
+            glide -= g;
+            x += v * s + g;
+        }
+        draw();
+        frame = inView && !document.hidden && (held || goal() || Math.abs(v) > 1 || Math.abs(glide) > .5) ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } };
+
+    view.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') resting = true; });
+    view.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { resting = false; wake(); } });
+    view.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        held = { id: e.pointerId, from: e.clientX, at: x, px: e.clientX, t: e.timeStamp, v: 0 };
+        dragged = false; glide = 0;
+        wake();
+    });
+    view.addEventListener('pointermove', (e) => {
+        if (!held || e.pointerId !== held.id) return;
+        const moved = e.clientX - held.from;
+        if (!dragged) {
+            if (Math.abs(moved) < 6) return;
+            dragged = true;
+            view.classList.add('held');
+            view.setPointerCapture(e.pointerId);
+        }
+        x = held.at + moved;
+        const ms = e.timeStamp - held.t;
+        if (ms > 0) { held.v = held.v * .7 + (e.clientX - held.px) / ms * 1000 * .3; held.px = e.clientX; held.t = e.timeStamp; }
+    });
+    const release = (e) => {
+        if (!held || e.pointerId !== held.id) return;
+        // Let go while still: no throw
+        v = dragged && !calm() && e.timeStamp - held.t < 80 ? Math.max(-2600, Math.min(2600, held.v)) : 0;
+        held = null;
+        view.classList.remove('held');
+        wake();
+    };
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
+    view.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    view.addEventListener('dragstart', (e) => e.preventDefault());
+    view.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        x -= e.deltaX;
+        wake();
+    }, { passive: false });
+    // Keyboard and TV remote: bring the chosen market into view
+    view.addEventListener('scroll', () => { view.scrollLeft = 0; });
+    view.addEventListener('focusin', (e) => {
+        if (!e.target.matches(':focus-visible')) return;
+        resting = true;
+        view.scrollLeft = 0; // the browser may just have scrolled here by itself
+        const a = e.target.getBoundingClientRect(), b = view.getBoundingClientRect(), edge = Math.min(60, b.width / 8);
+        const by = a.left < b.left + edge ? b.left + edge - a.left : a.right > b.right - edge ? b.right - edge - a.right : 0;
+        if (calm()) x += by; else glide = by;
+        wake();
+    });
+    view.addEventListener('focusout', () => { resting = view.matches(':hover'); wake(); });
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tick-play';
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5v14l11-7z"/><path class="s" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+    const paint = () => {
+        strip.parentElement.parentElement.classList.toggle('is-playing', playing);
+        button.setAttribute('aria-label', playing ? '暂停行情滚动' : '播放行情滚动');
+        button.title = playing ? '暂停' : '播放';
+    };
+    button.addEventListener('click', () => {
+        playing = !playing;
+        keep('mt_strip', playing ? 'on' : 'off');
+        if (playing && calm()) { setMotion(true); toast('动画效果已打开，可在页面底部关闭'); }
+        resting = false;
+        paint();
+        wake();
+    });
+    view.after(button);
+    root.addEventListener('mt:motion', () => { playing = !calm() && kept('mt_strip') !== 'off'; paint(); wake(); });
+    document.addEventListener('visibilitychange', wake);
+    if ('IntersectionObserver' in window) new IntersectionObserver((e) => { inView = e[0].isIntersecting; if (inView) wake(); }).observe(view);
+    paint();
+    wake();
+}
+
+/* Back to top: the ring fills as the page is read; the trip up eases, and any scroll or key stops it */
+const top = $('[data-back-to-top]');
+if (top) {
+    let asked = 0, trip = 0;
+    const read = () => { asked = 0; top.style.setProperty('--read', Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(3)); };
+    const ask = () => { if (!asked) asked = requestAnimationFrame(read); };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask, { passive: true });
+    read();
+    const stop = () => { cancelAnimationFrame(trip); trip = 0; top.classList.remove('go'); };
+    ['wheel', 'touchstart', 'keydown'].forEach((name) => addEventListener(name, () => trip && stop(), { passive: true }));
+    top.addEventListener('click', () => {
+        const from = scrollY, begin = performance.now(), ms = Math.min(1100, 420 + Math.sqrt(from) * 9);
+        if (calm()) { scrollTo({ top: 0, behavior: 'instant' }); return; }
+        stop();
+        top.classList.add('go');
+        const move = (now) => {
+            const p = Math.min(1, Math.max(0, (now - begin) / ms)), eased = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+            scrollTo({ top: from * (1 - eased), behavior: 'instant' });
+            trip = p < 1 ? requestAnimationFrame(move) : 0;
+            if (!trip) top.classList.remove('go');
+        };
+        trip = requestAnimationFrame(move);
+    });
 }
 
 /*

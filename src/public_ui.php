@@ -13,6 +13,7 @@ function ui_icon(string $name): string
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'lock' => '<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>',
+        'up' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
         'tax' => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
         'immigration' => '<path d="M5 3h14v18H5z"/><circle cx="12" cy="10" r="3.5"/><path d="M9 17h6"/>',
         'housing' => '<path d="m3 11 9-8 9 8M6 9v12h12V9M10 21v-6h4v6"/>',
@@ -347,7 +348,7 @@ function ui_market_strip(): string
             . e(trim((string) ($m['change'] ?? '') . ' ' . (string) ($m['pct'] ?? ''))) . '</span>'
             . '<i data-market-closed' . (empty($m['closed']) ? ' hidden' : '') . '>休市</i></a></li>';
     }
-    return '<div class="tick" aria-label="市场行情"><ul data-market-strip>' . $html . '</ul></div>';
+    return '<div class="tick" role="region" aria-label="市场行情"><div class="tick-view"><ul data-market-strip>' . $html . '</ul></div></div>';
 }
 
 /** Picture behind text: small for sidebar cards, full size for page headers. */
