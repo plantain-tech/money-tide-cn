@@ -12,7 +12,7 @@ $platforms = [
     'x'           => ['label' => 'X / Twitter', 'icon' => '𝕏', 'editor' => 'https://x.com/compose/post', 'tip' => '手动发推（免费）：复制 → 到 X 粘贴发布。中文约 140 字内，配图更佳。简介放 Telegram 链接引流。'],
     'reddit'      => ['label' => 'Reddit', 'icon' => '👽', 'editor' => 'https://www.reddit.com/submit', 'tip' => '正文不放链接，发完后把「首条评论」里的链接贴到评论区（9:1 原则）。最适合 r/China_irl；先攒 karma 再发帖。'],
     'zhihu'       => ['label' => '知乎',     'icon' => '🔵', 'editor' => 'https://zhuanlan.zhihu.com/write', 'tip' => '手机号即可发，无需实名。可发为专栏文章，更要去热门财经问题下贴「回答」——借现成流量最快涨粉。'],
-    'xiaohongshu' => ['label' => '小红书',   'icon' => '📕', 'editor' => 'https://creator.xiaohongshu.com/publish/publish', 'tip' => '手机号即可发。配 9 宫格图或封面卡；标题短、多 emoji。'],
+    'xiaohongshu' => ['label' => '小红书',   'icon' => '📕', 'editor' => 'https://creator.xiaohongshu.com/publish/publish', 'tip' => '长文用每篇下面的「做成小红书文件」。不要放网址，发布时声明内容含 AI 生成。'],
     'xueqiu'      => ['label' => '雪球',     'icon' => '❄️', 'editor' => 'https://xueqiu.com/', 'tip' => '手机号即可发。当长帖发；带 $股票$ 现金标签进个股讨论页（新号先养几天再放链接）。'],
     'toutiao'     => ['label' => '今日头条', 'icon' => '🟠', 'editor' => 'https://mp.toutiao.com/profile_v4/graphic/publish', 'tip' => '无实名时先发「微头条」（短帖可发）；完整图文文章一般需实名认证。配一张图反响更好。'],
     'baijiahao'   => ['label' => '百家号',   'icon' => '🐾', 'editor' => 'https://baijiahao.baidu.com/builder/rc/edit?type=news', 'tip' => '⚠️ 需中国身份证实名认证，无 ID 暂时跳过。'],
@@ -88,11 +88,13 @@ $total = count($distItems) + ($digestText !== '' ? 1 : 0);
                         <label class="dist-posted-toggle"><input type="checkbox" data-dist-posted> <span>已发</span></label>
                     </header>
                     <h3>今天的 <?= (int) count($distItems) ?> 条要闻，一帖打包</h3>
-                    <div class="dist-block" data-dist-block="digest">
-                        <div class="dist-block-bar"><span class="dist-charcount"><?= (int) mb_strlen($digestText, 'UTF-8') ?> 字</span></div>
-                        <textarea class="dist-text" rows="7" readonly data-dist-text><?= e($digestText) ?></textarea>
+                    <?php foreach (['digest' => $digestText, 'digest-xiaohongshu' => $digestXhs] as $key => $text): // 小红书 allows no web address ?>
+                    <div class="dist-block" data-dist-block="<?= $key ?>"<?= ($key === 'digest') === ($platform !== 'xiaohongshu') ? '' : ' hidden' ?>>
+                        <div class="dist-block-bar"><span class="dist-charcount"><?= (int) mb_strlen($text, 'UTF-8') ?> 字</span></div>
+                        <textarea class="dist-text" rows="7" readonly data-dist-text><?= e($text) ?></textarea>
                         <button class="button button-small dist-copy" type="button" data-dist-copy><span aria-hidden="true">📋</span> 复制</button>
                     </div>
+                    <?php endforeach; ?>
                 </article>
                 <?php $cardIndex++; ?>
             <?php endif; ?>
@@ -118,6 +120,7 @@ $total = count($distItems) + ($digestText !== '' ? 1 : 0);
                                     <button class="button button-small dist-copy" type="button" data-dist-copy><span aria-hidden="true">📋</span> 复制</button>
                                 </div>
                             <?php endforeach; ?>
+                            <?php if ($key === 'xiaohongshu'): ?><a class="button button-small button-ghost" href="<?= e(url('admin/articles/' . $item['id'] . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 </article>
@@ -168,8 +171,8 @@ $total = count($distItems) + ($digestText !== '' ? 1 : 0);
             cards.forEach(function (c) {
                 c.querySelectorAll('[data-dist-block]').forEach(function (b) {
                     var k = b.getAttribute('data-dist-block');
-                    // digest block has no per-platform variants — always visible
-                    if (k === 'digest') { b.hidden = false; return; }
+                    if (k === 'digest') { b.hidden = platform === 'xiaohongshu'; return; }
+                    if (k === 'digest-xiaohongshu') { b.hidden = platform !== 'xiaohongshu'; return; }
                     b.hidden = (k !== platform);
                 });
             });

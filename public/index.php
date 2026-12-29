@@ -684,9 +684,62 @@ if ($route === 'admin/daily-distribution') {
         'site' => $site,
         'categories' => $categories,
         'distItems' => $distItems,
-        'digestText' => function_exists('build_daily_digest_text') ? build_daily_digest_text($todayArticles, $platform) : '',
+        'digestText' => build_daily_digest_text($todayArticles, $platform),
+        'digestXhs' => build_daily_digest_text($todayArticles, 'xiaohongshu'),
         'platform' => $platform,
         'today' => date('Y-m-d'),
+    ]);
+    exit;
+}
+
+// 小红书: edit, then download one file to import on their creator page (src/xiaohongshu.php).
+if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
+    require_admin();
+    $articleId = (int) $matches[1];
+    $article = admin_article_by_id($articleId);
+    if (!$article) {
+        http_response_code(404);
+        render_page('404', compact('site', 'categories'));
+        exit;
+    }
+    if ((string) $article['status'] !== 'published') {
+        header('Location: ' . url('admin/articles/' . $articleId . '/edit'));
+        exit;
+    }
+    $op = (string) ($_POST['op'] ?? '');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !is_cross_site_post()) {
+        if ($op === 'word' || $op === 'markdown') {
+            $field = static fn (string $key): string => is_string($_POST[$key] ?? null) ? trim(str_replace("\r\n", "\n", $_POST[$key])) : '';
+            $title = xhs_title($field('title') !== '' ? $field('title') : (string) $article['title']);
+            $text = xhs_clean(trim($field('intro') . "\n\n" . $field('text')));
+            $tags = xhs_tags(preg_split('/[\s,，、#＃]+/u', $field('tags')) ?: []);
+            $name = trim((string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', ' ', $title)) . ($op === 'word' ? '.docx' : '.md');
+            $file = $op === 'word' ? xhs_word_file($title, $text, $tags, empty($_POST['picture']) ? null : xhs_picture($article))
+                : '# ' . $title . "\n\n" . $text . "\n\n" . ($tags ? '#' . implode(' #', $tags) . "\n" : '');
+            header('Content-Type: ' . ($op === 'word' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'text/markdown; charset=utf-8'));
+            header('Content-Disposition: attachment; filename="xiaohongshu-' . $articleId . ($op === 'word' ? '.docx' : '.md') . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+            header('Content-Length: ' . strlen($file));
+            header('Cache-Control: no-store');
+            echo $file;
+            exit;
+        }
+        if ($op === 'posted' || $op === 'unposted') {
+            $saved = xhs_mark_posted($articleId, $op === 'posted');
+            header('Location: ' . url('admin/articles/' . $articleId . '/xiaohongshu') . '?flash=' . rawurlencode(!$saved ? '没有保存，请再试一次。' : ($op === 'posted' ? '已记下：这篇发到了小红书。' : '已改为未发布。')));
+            exit;
+        }
+    }
+    $post = social_posts_for_article($articleId)['xiaohongshu'] ?? [];
+    render_page('admin/article-xiaohongshu', [
+        'site' => $site,
+        'categories' => $categories,
+        'article' => $article,
+        'categorySlug' => (string) (array_column(admin_categories(), 'slug', 'id')[(int) $article['category_id']] ?? ''),
+        'note' => xhs_note($article, array_map(static fn (array $t): string => (string) $t['name'], article_tags($articleId))),
+        'checks' => xhs_checks(),
+        'hasPicture' => trim((string) ($article['hero_image_path'] ?? '')) !== '' && xhs_picture($article) !== null,
+        'postedAt' => ($post['status'] ?? '') === 'posted' ? (string) ($post['posted_at'] ?? '') : '',
+        'flash' => (string) ($_GET['flash'] ?? ''),
     ]);
     exit;
 }
@@ -2265,7 +2318,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
                 } else {
                     $result = approve_and_publish_draft($draftId);
                     if ($result['ok']) {
-                        header('Location: ' . url($nextDraft()) . '?flash=' . rawurlencode('已发布「' . (string) ($result['title'] ?? '上一篇') . '」。下面是下一篇。'));
+                        header('Location: ' . url($nextDraft()) . '?flash=' . rawurlencode('已发布「' . (string) ($result['title'] ?? '上一篇') . '」。') . '&done=' . (int) ($result['article_id'] ?? 0));
                         exit;
                     }
                 }

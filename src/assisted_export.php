@@ -56,6 +56,9 @@ function build_daily_digest_text(array $articles, string $platform = 'toutiao'):
             $text .= '   ' . assisted_clean_sentence($brief, 60) . "\n";
         }
     }
+    if ($platform === 'xiaohongshu') { // no web addresses there: 社区规范 3.2.2
+        return xhs_clean($text) . "\n\n关注「钱潮 Money Tide」，每天 5 分钟看懂全球市场。";
+    }
     $url = function_exists('canonical_url') ? canonical_url('newsletter') : '/newsletter';
     $text .= "\n📬 完整早报：" . $url . '?utm_source=' . $platform . '&utm_medium=social&utm_campaign=daily';
     $text .= "\n关注「钱潮 Money Tide」，每天 5 分钟看懂全球市场。";
@@ -93,6 +96,10 @@ function assisted_export_article_url(array $a, string $platform): string
 /** Split an article body (HTML or text) into clean plain-text paragraphs. */
 function assisted_export_paragraphs(string $body): array
 {
+    $stored = json_decode($body, true); // articles are stored as a JSON list of paragraphs
+    if (is_array($stored)) {
+        $body = implode("\n\n", array_map('strval', $stored));
+    }
     $text = strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], "\n", $body));
     $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
     $parts = preg_split('/\n\s*\n|\n/u', trim($text)) ?: [];
@@ -238,7 +245,8 @@ function assisted_export_packages(array $article): array
     ];
 
     // ---- 小红书：emoji, hooky, bullets, tags ----
-    $xhsTitle = mb_substr('📈 ' . ($dek !== '' ? $dek : $title), 0, 20, 'UTF-8');
+    //      No web address: 小红书社区规范 3.2.2 counts it as 导流.
+    $xhsTitle = xhs_title($title);
     $xhs = $xhsTitle . "\n\n";
     if ($lead !== '') {
         $xhs .= $lead . "\n\n";
@@ -253,8 +261,7 @@ function assisted_export_packages(array $article): array
     if ($why !== '') {
         $xhs .= '💡 为什么重要：' . assisted_clean_sentence($why, 80) . "\n\n";
     }
-    $xhs .= '全文更香👉 ' . assisted_export_article_url($article, 'xiaohongshu') . "\n\n";
-    $xhs .= assisted_export_hashtags($tags, ['财经', '投资笔记', '搞钱', '钱潮']);
+    $xhs = xhs_clean($xhs) . "\n\n" . assisted_export_hashtags(xhs_tags($tags), ['财经新闻', '钱潮']);
 
     // ---- 头条：news lead + body excerpt ----
     $toutiao = $title . "\n\n";
@@ -333,7 +340,7 @@ function assisted_export_packages(array $article): array
             'blocks' => $xqBlocks,
             'tips' => '雪球是中文财经第一阵地。长文当「长帖/文章」发；动态当「短帖」单独发。已自动插入 $股票$ 现金标签——它会把帖子带进个股讨论页，曝光最高。新号别每帖都放链接。',
         ],
-        'xiaohongshu' => ['label' => '小红书', 'icon' => '📕', 'text' => trim($xhs), 'tips' => '标题≤20字，多用 emoji 和话题标签；正文短句分行。'],
+        'xiaohongshu' => ['label' => '小红书', 'icon' => '📕', 'text' => trim($xhs), 'tips' => '短笔记用这段；长文用「小红书文件」。不要放网址，也不要引导到别的平台，发布时声明内容含 AI 生成。'],
         'toutiao' => ['label' => '今日头条', 'icon' => '🟠', 'text' => trim($toutiao), 'tips' => '信息密度高、客观；标题点明事实。可直接粘贴到头条号编辑器。'],
         'baijiahao' => ['label' => '百家号', 'icon' => '🐾', 'text' => trim($baijia), 'tips' => '正式新闻风、注明来源；适合百家号图文。'],
         'zhihu' => ['label' => '知乎', 'icon' => '🔵', 'text' => trim($zhihu), 'tips' => '先给结论再展开；适合作为回答或想法发布。'],

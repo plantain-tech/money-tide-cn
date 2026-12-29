@@ -83,6 +83,7 @@ $articleId = (int) ($article['id'] ?? 0);
                             </button>
                         </div>
                     <?php endforeach; ?>
+                    <?php if ($k === 'xiaohongshu' && (string) ($article['status'] ?? '') === 'published'): ?><a class="button button-small" href="<?= e(url('admin/articles/' . $articleId . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?>
                 </div>
             <?php $first = false; endforeach; ?>
         <?php endif; ?>

@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * 小红书: one ready-made file per approved article (/admin/articles/{id}/xiaohongshu).
+ *
+ * 小红书 has no way for a site to post for its owner, and bans accounts run by bots. Its
+ * creator page does import Word, Markdown and text files (写长文 → 从文件导入), so the
+ * site prepares the file and a person imports, checks and publishes it.
+ *
+ * No web addresses: 小红书社区规范 3.2.2 counts them as 导流.
+ */
+
+const XHS_TITLE_MAX = 20;
+
+/** What an editor should look at before posting. The same patterns run in the browser while they type (app.js). */
+function xhs_checks(): array
+{
+    return [
+        ['find' => '(?:https?://|www\\.)\\S+|[A-Za-z0-9-]+\\.(?:com|cn|net|org|io|ai|gov)(?![A-Za-z])', 'level' => 'high', 'text' => '像是网址。小红书不允许放网址；如果是公司名，去掉「.com」。'],
+        ['find' => '加微信|微信号|加群|进群|私信我|V我|主页有|资料包|[Tt]elegram|订阅早报|邮件订阅', 'level' => 'high', 'text' => '像是把读者引到别的平台，小红书会限流或处罚。'],
+        ['find' => '稳赚|保本|保息|零风险|无风险|必涨|必跌|翻倍|内幕', 'level' => 'high', 'text' => '像是承诺收益或内幕消息，小红书禁止。'],
+        ['find' => '买入|卖出|抄底|加仓|减仓|建仓|目标价|荐股|跟单', 'level' => 'medium', 'text' => '可能被当成荐股。只写事实，不要写操作建议。'],
+        ['find' => '比特币|以太坊|加密货币|虚拟货币|稳定币|炒币', 'level' => 'medium', 'text' => '虚拟货币内容在小红书风险高，建议这篇不发。'],
+    ];
+}
+
+/** Take out web and email addresses, with the brackets or lead-in that only held them. */
+function xhs_clean(string $text): string
+{
+    $host = preg_quote((string) preg_replace('/^www\./', '', (string) parse_url(canonical_url(), PHP_URL_HOST)), '~');
+    $address = '(?:(?:https?://|www\.)[^\s，。；、）)】」]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+' . ($host !== '' ? '|' . $host . '[^\s，。；、）)】」]*' : '') . ')';
+    $text = (string) preg_replace('~[（(【\[]\s*' . $address . '\s*[）)】\]]~iu', '', $text);
+    $text = (string) preg_replace('~(?:(?:详情|全文|原文|完整早报|官网|网址|链接|来源)(?:见|请看)?\s*[：:👉]?\s*)?' . $address . '~iu', '', $text);
+    $text = (string) preg_replace('/[ \t]+$/mu', '', $text);
+    return trim((string) preg_replace('/\n{3,}/', "\n\n", $text));
+}
+
+/** The article's title if it fits, otherwise its longest opening part that does. */
+function xhs_title(string $title): string
+{
+    $title = trim((string) preg_replace('/\s+/u', ' ', xhs_clean($title)));
+    if (mb_strlen($title, 'UTF-8') <= XHS_TITLE_MAX) {
+        return $title;
+    }
+    $parts = preg_split('/([：:，,；;｜|？?！!。]|——)/u', $title, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+    $best = $so_far = '';
+    foreach ($parts as $i => $part) {
+        $so_far .= $part;
+        if ($i % 2 === 0 && mb_strlen($so_far, 'UTF-8') <= XHS_TITLE_MAX) {
+            $best = trim($so_far);
+        }
+    }
+    if (mb_strlen($best, 'UTF-8') >= 6) {
+        return $best;
+    }
+    foreach ($parts as $i => $part) {
+        $part = trim($part);
+        $length = mb_strlen($part, 'UTF-8');
+        if ($i % 2 === 0 && $length >= 6 && $length <= XHS_TITLE_MAX) {
+            return $part;
+        }
+    }
+    return rtrim(mb_substr($title, 0, XHS_TITLE_MAX, 'UTF-8'), '，、：；“「（( ');
+}
+
+/** @return list<string> without #; 小红书 topics can't hold spaces or punctuation. */
+function xhs_tags(array $names): array
+{
+    $tags = [];
+    foreach ($names as $name) {
+        $tag = (string) preg_replace('/[^\p{L}\p{N}]+/u', '', (string) $name);
+        if ($tag !== '' && mb_strlen($tag, 'UTF-8') <= 20) {
+            $tags[mb_strtolower($tag, 'UTF-8')] ??= $tag;
+        }
+    }
+    return array_slice(array_values($tags), 0, 5);
+}
+
+/** Title, text and tags for one article (a row of `articles`). A line starting with "## " is a heading. */
+function xhs_note(array $article, array $tagNames): array
+{
+    $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
+    $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));
+    $lead = $plain('brief') !== '' ? $plain('brief') : $plain('dek');
+    $lines = $lead !== '' && $lead !== ($paragraphs[0] ?? '') ? [$lead, ...$paragraphs] : $paragraphs;
+    if ($plain('why_it_matters') !== '') {
+        array_push($lines, '## 为什么重要', $plain('why_it_matters'));
+    }
+    $lines[] = '内容由智能体协助整理，经人工审核。仅供参考，不构成投资建议。';
+    return [
+        'title' => xhs_title((string) $article['title']),
+        'text' => xhs_clean(implode("\n\n", $lines)),
+        'tags' => xhs_tags([...$tagNames, '财经新闻', '钱潮']),
+    ];
+}
+
+/** The article's picture as JPEG (Word can't show WebP): [bytes, width, height], or null. */
+function xhs_picture(array $article): ?array
+{
+    $path = (string) parse_url((string) ($article['hero_image_path'] ?? ''), PHP_URL_PATH);
+    $file = preg_match('#^/?media/([\w-]+\.\w+)$#', $path, $m) ? article_media_dir() . '/' . $m[1]
+        : (preg_match('#^/?assets/[\w/.-]+$#', $path) && !str_contains($path, '..') ? APP_BASE_PATH . '/public/' . ltrim($path, '/') : '');
+    if ($file === '' || !is_file($file) || !function_exists('imagecreatefromstring')) {
+        return null;
+    }
+    $image = @imagecreatefromstring((string) file_get_contents($file));
+    if (!$image) {
+        return null;
+    }
+    ob_start();
+    imagejpeg($image, null, 88);
+    return [(string) ob_get_clean(), imagesx($image), imagesy($image)];
+}
+
+/** A Word file with the title, the picture and the text. */
+function xhs_word_file(string $title, string $text, array $tags, ?array $picture): string
+{
+    $xml = static fn (string $s): string => htmlspecialchars((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $s), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $line = static fn (string $s, string $style = ''): string => '<w:p>' . ($style !== '' ? '<w:pPr><w:pStyle w:val="' . $style . '"/></w:pPr>' : '')
+        . '<w:r><w:t xml:space="preserve">' . $xml($s) . '</w:t></w:r></w:p>';
+    $content = $line($title, 'Heading1');
+    if ($picture !== null) {
+        [$w, $h] = [5400000, (int) round(5400000 * $picture[2] / max(1, $picture[1]))]; // 15 cm wide
+        $content .= '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' . $w . '" cy="' . $h . '"/><wp:docPr id="1" name="picture"/>'
+            . '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="picture.jpg"/><pic:cNvPicPr/></pic:nvPicPr>'
+            . '<pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' . $w . '" cy="' . $h . '"/></a:xfrm>'
+            . '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+    }
+    foreach (preg_split('/\R+/u', $text) ?: [] as $row) {
+        $row = trim($row);
+        if ($row !== '') {
+            $content .= str_starts_with($row, '## ') ? $line(substr($row, 3), 'Heading2') : $line($row);
+        }
+    }
+    if ($tags) {
+        $content .= $line('#' . implode(' #', $tags));
+    }
+    $head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
+    $doc = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    $type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+    $style = static fn (string $id, string $name, int $level, int $size): string => '<w:style w:type="paragraph" w:styleId="' . $id . '"><w:name w:val="' . $name . '"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="240"/><w:outlineLvl w:val="' . $level . '"/></w:pPr><w:rPr><w:b/><w:sz w:val="' . $size . '"/></w:rPr></w:style>';
+    $files = [
+        '[Content_Types].xml' => $head . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>'
+            . '<Override PartName="/word/document.xml" ContentType="' . $type . 'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="' . $type . 'styles+xml"/></Types>',
+        '_rels/.rels' => $head . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' . $doc . '/officeDocument" Target="word/document.xml"/></Relationships>',
+        'word/_rels/document.xml.rels' => $head . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' . $doc . '/styles" Target="styles.xml"/>'
+            . ($picture !== null ? '<Relationship Id="rId2" Type="' . $doc . '/image" Target="media/picture.jpg"/>' : '') . '</Relationships>',
+        'word/styles.xml' => $head . '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="24"/></w:rPr></w:style>'
+            . $style('Heading1', 'heading 1', 0, 36) . $style('Heading2', 'heading 2', 1, 28) . '</w:styles>',
+        'word/document.xml' => $head . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' . $doc . '" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>' . $content . '<w:sectPr/></w:body></w:document>',
+    ];
+    if ($picture !== null) {
+        $files['word/media/picture.jpg'] = $picture[0];
+    }
+    return xhs_zip($files);
+}
+
+/** A plain, uncompressed zip: works whether or not the server has the zip extension. */
+function xhs_zip(array $files): string
+{
+    $data = $list = '';
+    foreach ($files as $name => $bytes) {
+        $entry = pack('vvvvvVVVvv', 20, 0x0800, 0, 0, 0x21, crc32($bytes), strlen($bytes), strlen($bytes), strlen($name), 0);
+        $list .= "PK\x01\x02" . pack('v', 20) . $entry . pack('vvvVV', 0, 0, 0, 0, strlen($data)) . $name;
+        $data .= "PK\x03\x04" . $entry . $name . $bytes;
+    }
+    return $data . $list . "PK\x05\x06" . pack('vvvvVVv', 0, 0, count($files), count($files), strlen($list), strlen($data), 0);
+}
+
+/** Remember that it is on 小红书: shown here, in 社交分发, and as a reminder when the article is withdrawn. */
+function xhs_mark_posted(int $articleId, bool $posted): bool
+{
+    ensure_social_posts_schema();
+    try {
+        db()->prepare("INSERT INTO social_posts (article_id, channel, status, posted_at) VALUES (:id, 'xiaohongshu', :status, " . ($posted ? 'CURRENT_TIMESTAMP' : 'NULL') . ')
+            ON DUPLICATE KEY UPDATE status = VALUES(status), posted_at = VALUES(posted_at)')
+            ->execute(['id' => $articleId, 'status' => $posted ? 'posted' : 'draft']);
+        return true;
+    } catch (Throwable $exception) {
+        return false;
+    }
+}

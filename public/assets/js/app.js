@@ -1504,3 +1504,65 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         button.textContent = '撤下';
     });
 })();
+
+// 小红书 file page: title counter, checks while typing, and unsent edits kept in this browser.
+(function () {
+    var form = document.querySelector('[data-xhs-form]');
+    if (!form) return;
+    var fields = ['title', 'intro', 'text', 'tags'].map(function (name) { return form.elements[name]; });
+    var original = fields.map(function (f) { return f.value; });
+    var key = 'mtXhs_' + form.getAttribute('data-xhs-form');
+    var checks = JSON.parse(form.getAttribute('data-checks')).map(function (c) { return { find: new RegExp(c.find, 'gu'), level: c.level, text: c.text }; });
+    var list = document.querySelector('[data-xhs-flags]'), ok = document.querySelector('[data-xhs-ok]'), count = form.querySelector('[data-xhs-count]');
+    try {
+        var kept = JSON.parse(localStorage.getItem(key) || 'null');
+        // Only while the article itself is unchanged.
+        if (kept && kept.original.join('\n') === original.join('\n')) fields.forEach(function (f, i) { f.value = kept.now[i]; });
+    } catch (e) { /* storage off */ }
+
+    function show(field, at, length) {
+        field.focus();
+        field.setSelectionRange(at, at + length);
+        field.scrollTop = Math.max(0, field.value.slice(0, at).length / Math.max(1, field.value.length) * field.scrollHeight - field.clientHeight / 2);
+    }
+    function check() {
+        count.textContent = Array.from(fields[0].value).length;
+        list.textContent = '';
+        var seen = {};
+        checks.forEach(function (c) {
+            fields.forEach(function (f) {
+                Array.from(f.value.matchAll(c.find)).forEach(function (hit) {
+                    if (seen[hit[0]]) return;
+                    seen[hit[0]] = true;
+                    var li = document.createElement('li'), badge = document.createElement('span'), box = document.createElement('span'), name = document.createElement('strong'), why = document.createElement('small'), go = document.createElement('button');
+                    li.className = 'review-flag sev-' + c.level;
+                    badge.className = 'review-flag-badge'; badge.textContent = c.level === 'high' ? '请改掉' : '看一下';
+                    box.className = 'review-flag-text'; name.textContent = hit[0]; why.textContent = c.text;
+                    go.type = 'button'; go.className = 'find-in-text'; go.textContent = '在稿件里找到它';
+                    go.addEventListener('click', function () { show(f, hit.index, hit[0].length); });
+                    box.append(name, why, go); li.append(badge, box); list.append(li);
+                });
+            });
+        });
+        var n = list.children.length;
+        ok.textContent = n ? '有 ' + n + ' 处要看。' : '没有发现网址、引流或荐股的说法。发布前仍要自己读一遍。';
+    }
+    var timer;
+    form.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            check();
+            try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }) })); } catch (e) { /* storage off */ }
+        }, 250);
+    });
+    document.querySelectorAll('[data-xhs-copy]').forEach(function (button) {
+        var label = button.textContent;
+        button.addEventListener('click', function () {
+            var field = document.getElementById(button.getAttribute('data-xhs-copy'));
+            var text = field.value.trim().split(/[\s,，、#＃]+/).filter(Boolean).map(function (t) { return '#' + t; }).join(' ');
+            var done = function () { button.textContent = '已复制'; setTimeout(function () { button.textContent = label; }, 1600); };
+            navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(done, function () { show(field, 0, field.value.length); }) : show(field, 0, field.value.length);
+        });
+    });
+    check();
+})();

@@ -7931,3 +7931,10 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 @media (prefers-reduced-motion: reduce) { .td-steps li { animation: none; } }
 .cms-form:has([data-td-notify]:not(:checked)) [data-td-reply] { display: none; }
 .td-form .button[aria-busy] { opacity: .7; cursor: progress; }
+
+/* 小红书 file page */
+.xhs-steps { margin: 0 0 14px; padding-left: 1.4em; line-height: 1.7; }
+.xhs-steps li { padding: 5px 0; }
+.xhs-steps li::marker { font-weight: 800; }
+.review-form > .td-check { font-weight: 700; }
+.review-bar > span { font-weight: 700; }

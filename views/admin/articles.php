@@ -91,6 +91,7 @@ $tabHref = static function (string $status) use ($baseQuery): string {
                 <div class="admin-row-actions">
                     <?php if ($article['status'] === 'published'): ?>
                         <a href="<?= e(url('article/' . $article['slug'])) ?>">查看</a>
+                        <a href="<?= e(url('admin/articles/' . $article['id'] . '/xiaohongshu')) ?>">小红书</a>
                         <?php if (can_archive_article()): ?><a href="<?= e(url('admin/takedowns/new') . '?article=' . $article['id']) ?>">撤下</a><?php endif; ?>
                     <?php endif; ?>
                     <a href="<?= e(url('admin/articles/' . $article['id'] . '/preview')) ?>">预览</a>

@@ -24,7 +24,7 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
     <?php if ($error !== ''): ?>
         <div class="status-banner is-error" role="alert"><strong>还没发布</strong><span><?= e($error) ?></span></div>
     <?php elseif ($flash !== ''): ?>
-        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span><?php if ($undo > 0): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $undo ?>"><button class="button button-small button-ghost" type="submit">撤销退回</button></form><?php endif; ?></div>
+        <div class="status-banner is-ready" role="status"><strong>提示</strong><span><?= e($flash) ?></span><?php if (($done = (int) ($_GET['done'] ?? 0)) > 0): ?><a class="button button-small button-ghost" href="<?= e(url('admin/articles/' . $done . '/xiaohongshu')) ?>">做成小红书文件</a><?php endif; ?><?php if ($undo > 0): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $undo ?>"><button class="button button-small button-ghost" type="submit">撤销退回</button></form><?php endif; ?></div>
     <?php endif; ?>
     <?php if (!$isOpen): ?>
         <div class="status-banner is-warning"><strong>这篇已经处理过了</strong><span><?= (string) $draft['status'] === 'rejected' ? '已退回，不会发布。' : '已发布或转为文章，请在文章管理里修改。' ?></span><?php if ((string) $draft['status'] === 'rejected'): ?><form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $id ?>"><button class="button button-small" type="submit">恢复到审稿台</button></form><?php endif; ?></div>

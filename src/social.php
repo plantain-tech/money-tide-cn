@@ -20,7 +20,7 @@ function social_channels(): array
         'xiaohongshu' => [
             'label' => '小红书',
             'limit' => 1000,
-            'hint' => '钩子开头 + 短段落 + 3-5 个 hashtag。',
+            'hint' => '钩子开头 + 短段落 + 3-5 个 hashtag。不放网址，不引导到其他平台。',
             'tone' => '更生活化、口语化，可以加 emoji。',
         ],
         'linkedin' => [
@@ -413,6 +413,9 @@ function generate_social_caption(int $articleId, string $channel): array
     $payload = $response['payload'];
     $content = trim((string) ($payload['content'] ?? ''));
     $hashtags = trim((string) ($payload['hashtags'] ?? ''));
+    if ($channel === 'xiaohongshu') {
+        $content = xhs_clean($content); // no web addresses there
+    }
     if ($content === '') {
         return ['ok' => false, 'message' => 'AI 返回空内容。'];
     }
