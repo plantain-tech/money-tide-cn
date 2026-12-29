@@ -7955,3 +7955,8 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .xhs-topic-list .is-on { background: var(--lime); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .xhs-tag, .xhs-topic-list button { transition: none; } }
 @media (min-width: 1200px) { .admin-filter-bar.has-xhs { grid-template-columns: minmax(150px, 1fr) 128px 186px 146px 146px 132px auto; gap: 10px; } .admin-filter-bar.has-xhs > * { padding-left: 10px; padding-right: 10px; } }
+
+/* 审稿: 北美生活 fields */
+.review-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 18px; margin: 18px 0 6px; }
+.review-guide label { display: grid; gap: 6px; font-weight: 800; }
+.review-guide select, .review-guide input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid #0a0a0a; background: #fff; font: inherit; font-weight: 400; }

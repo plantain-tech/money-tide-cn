@@ -14,6 +14,13 @@ $newsletterCta = $newsletterCta ?? newsletter_cta_for_category((string) ($articl
 $monetization = $monetization ?? monetization_settings();
 $sameCategoryRelated = array_values(array_filter($related, static fn (array $item): bool => $item['category'] === $article['category']));
 $otherRelated = array_values(array_filter($related, static fn (array $item): bool => $item['category'] !== $article['category']));
+$guide = article_guide((int) ($articleDbId ?? ($article['id'] ?? 0)));
+$isLife = $guide !== null || is_life_channel((string) $article['category']);
+if ($isLife) { // other guides are closer to this one than market news
+    $sameCategoryRelated = array_merge($sameCategoryRelated, array_values(array_filter(life_articles(12), static fn (array $item): bool => $item['slug'] !== $article['slug'] && $item['category'] !== $article['category'])));
+    $otherRelated = array_values(array_filter($otherRelated, static fn (array $item): bool => !is_life_channel((string) $item['category'])));
+}
+$showChecklist = ($article['category'] ?? '') === 'wealth' || ($isLife && ($guide['region'] ?? 'us') !== 'ca');
 $relatedArticles = array_slice(array_merge($sameCategoryRelated, $otherRelated), 0, 3);
 $newsArticleSchema = [
     '@type' => 'NewsArticle',
@@ -65,7 +72,7 @@ $tags = $tags ?? [];
 ?>
 <div class="prog" aria-hidden="true"></div>
 <article>
-<nav class="crumb" aria-label="位置"><a href="<?= e(url()) ?>">首页</a> / <a href="<?= e(url('category/' . $article['category'])) ?>"><?= e($article['category_name']) ?></a><?php if (!empty($article['is_premium'])): ?> / <?= e((string) ($monetization['premium_label'] ?? '会员内容')) ?><?php endif; ?></nav>
+<nav class="crumb" aria-label="位置"><a href="<?= e(url()) ?>">首页</a> / <?php if ($isLife): ?><a href="<?= e(url('life')) ?>">北美生活</a> / <?php endif; ?><a href="<?= e(url('category/' . $article['category'])) ?>"><?= e($article['category_name']) ?></a><?php if (!empty($article['is_premium'])): ?> / <?= e((string) ($monetization['premium_label'] ?? '会员内容')) ?><?php endif; ?></nav>
 <header class="ahead">
     <h1><?= e($article['title']) ?></h1>
     <?php if (trim((string) $article['dek']) !== ''): ?><p><?= e($article['dek']) ?></p><?php endif; ?>
@@ -92,6 +99,7 @@ $tags = $tags ?? [];
             <div class="k rv"><h2>一句话看懂</h2><p><?= e($article['brief']) ?></p></div>
             <div class="rv" style="--d:.1s"><h2>为什么重要</h2><p><?= e($article['why']) ?></p></div>
         </div>
+        <?= $guide ? ui_guide($guide, (string) $article['slug']) : '' ?>
         <?php if (count($numbers) >= 2): ?>
             <div class="facts rv" style="--n:<?= count($numbers) ?>"><?php foreach ($numbers as $number): ?><div><b><?= e((string) $number['value']) ?></b><span><?= e((string) $number['label']) ?></span></div><?php endforeach; ?></div>
         <?php endif; ?>
@@ -150,13 +158,13 @@ $tags = $tags ?? [];
             <?php if (!empty($article['is_premium'])): ?>
                 <aside class="sponsor-slot"><strong><?= e((string) ($monetization['premium_label'] ?? '会员内容')) ?></strong><p><?= e((string) ($article['premium_excerpt'] ?: ($monetization['member_price_note'] ?? '当前仍对所有读者开放阅读。'))) ?></p></aside>
             <?php endif; ?>
-            <?php if (($article['category'] ?? '') === 'wealth'): ?>
+            <?php if ($showChecklist): ?>
                 <aside class="boxed">
                     <h2>刚到美国？先办这<?= checklist_item_count() ?>件钱事</h2>
                     <p>免费的《新移民理财清单》：SSN、信用、401(k)、报税和跨境汇款，每件都附官方来源。</p>
                     <form method="post" action="<?= e(url('checklist')) ?>#get" data-checklist-signup>
                         <div class="field"><input type="email" name="email" placeholder="你的邮箱" aria-label="邮箱" autocomplete="email" required><button class="btn" type="submit">打开清单</button></div>
-                        <input type="hidden" name="from" value="wealth">
+                        <input type="hidden" name="from" value="<?= e((string) $article['category']) ?>">
                         <input type="hidden" name="ref" value="" data-referral-input>
                         <input type="text" name="website" tabindex="-1" autocomplete="off" class="nc-trap" aria-hidden="true">
                     </form>
@@ -194,7 +202,11 @@ $tags = $tags ?? [];
         <?php if ($tags): ?>
             <div class="ai rv"><h2>本文话题</h2><div class="tags"><?php foreach ($tags as $tag): ?><a href="<?= e(url('tag/' . $tag['slug'])) ?>"><?= e($tag['name']) ?></a><?php endforeach; ?></div></div>
         <?php endif; ?>
-        <?php if (($article['category'] ?? '') !== 'wealth'): // wealth articles already carry the checklist form ?>
+        <?php if ($isLife): ?>
+            <?php $dates = life_deadlines(4); ?>
+            <?php if ($dates): ?><div class="side-dates"><?= ui_head('接下来的日期', '', ['北美生活', 'life']) ?><?= ui_deadlines($dates) ?></div><?php endif; ?>
+        <?php endif; ?>
+        <?php if (!$showChecklist && ($guide['region'] ?? '') !== 'ca'): // those articles already carry the checklist form ?>
         <div class="poster rv">
             <?= ui_poster_picture('assets/img/art/newcomer-1.webp') ?>
             <h2>刚到美国？<br>先办这<?= checklist_item_count() ?>件钱事</h2>

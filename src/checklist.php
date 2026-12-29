@@ -147,7 +147,7 @@ function checklist_source($from): string
 function checklist_source_label(string $source): string
 {
     $tag = $source === 'checklist' ? '' : substr($source, strlen('checklist-'));
-    return ['' => '未标记来源', 'home' => '首页卡片', 'nav' => '顶部菜单', 'article' => '文章页卡片', 'wealth' => '理财文章', 'share' => '读者分享',
+    return ['' => '未标记来源', 'home' => '首页卡片', 'nav' => '顶部菜单', 'article' => '文章页卡片', 'wealth' => '理财文章', 'tax' => '报税文章', 'immigration' => '移民文章', 'housing' => '住房文章', 'saving' => '省钱文章', 'living' => '生活文章', 'life' => '北美生活页', 'share' => '读者分享',
         'xhs' => '小红书', 'wechat' => '微信', 'telegram' => 'Telegram'][$tag] ?? $tag;
 }
 

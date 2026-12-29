@@ -5,7 +5,7 @@ $editorName = editor_name();
 ?>
 <header class="ptop page-hero">
     <h1>关于钱潮</h1>
-    <p>钱潮 Money Tide 为中文读者解读全球财经、科技与商业新闻：发生了什么、为什么重要、和你有什么关系。</p>
+    <p>钱潮 Money Tide 为中文读者解读全球财经、科技与商业新闻：发生了什么、为什么重要、和你有什么关系。「北美生活」把美国和加拿大的报税、移民、住房和省钱消息写成指南：适合谁、要做什么、什么时候截止。</p>
 </header>
 
 <section class="newsletter-block">

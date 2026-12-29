@@ -37,7 +37,7 @@ function editorial_bot_template_defaults(): array
         'world' => ['name' => 'World Bot', 'prompt' => 'Focus on global events, geopolitics, supply chains, FX, and cross-market impact.'],
         'wealth' => ['name' => 'Wealth Bot', 'prompt' => 'Focus on savings, funds, insurance, pensions, consumption, and household cash flow.'],
         'global-china' => ['name' => 'Global China Bot', 'prompt' => 'Focus on Chinese companies going global, cross-border commerce, EVs, brands, channels, compliance, and pricing power.'],
-    ];
+    ] + array_map(static fn (array $c): array => ['name' => $c['name'] . '编辑', 'prompt' => '美国和加拿大的实用指南：' . $c['for'] . '。'], LIFE_CHANNELS);
 }
 
 function editorial_bot_templates(): array
@@ -271,12 +271,16 @@ function generate_ai_draft(array $input): array
     $template = $templates[$sectionSlug];
     $prompt = build_ai_draft_prompt($form, $sources, $template);
     ai_task_tier('heavy');
-    $response = call_ai_draft_api($prompt);
+    $guide = in_life_group($sectionSlug);
+    $response = call_ai_draft_api($prompt, $guide);
     log_ai_usage($provider['provider'], $provider['model'], $sectionSlug, strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : $response['message']);
     if (!$response['ok']) {
         return ['ok' => false, 'errors' => [$response['message']], 'form' => $form];
     }
 
+    if ($guide) {
+        $response['payload'] = life_payload($response['payload'], (string) ($form['material'] ?? $form['topic_angle']));
+    }
     $draftId = save_ai_draft_record($sectionSlug, $template['name'], $sources, $response['payload']);
     if ($draftId <= 0) {
         $saveError = last_ai_draft_save_error();
@@ -301,6 +305,9 @@ function normalize_source_links(string $value): array
 
 function build_ai_draft_prompt(array $form, array $sources, array $template): string
 {
+    if (in_life_group((string) $form['section_slug'])) {
+        return life_draft_prompt($form, $sources);
+    }
     $trendHint = function_exists('trend_hint_for_prompt') ? trend_hint_for_prompt() : '';
     $trendBlock = $trendHint !== ''
         ? "Trending across mainstream coverage in the last 2 weeks: {$trendHint}.\n"
@@ -332,16 +339,16 @@ function build_ai_draft_prompt(array $form, array $sources, array $template): st
         . ai_proper_noun_rule();
 }
 
-function call_ai_draft_api(string $prompt): array
+function call_ai_draft_api(string $prompt, bool $guide = false): array
 {
     $provider = (string) app_config('ai.provider', 'ollama_cloud');
     if ($provider !== 'openai') {
-        return call_ollama_cloud_draft_api($prompt);
+        return call_ollama_cloud_draft_api($prompt, $guide);
     }
     return call_openai_draft_api($prompt, (string) app_config('ai.api_key', ''));
 }
 
-function call_ollama_cloud_draft_api(string $prompt): array
+function call_ollama_cloud_draft_api(string $prompt, bool $guide = false): array
 {
     if (!function_exists('curl_init')) {
         return ['ok' => false, 'message' => 'Server cURL is not enabled.'];
@@ -350,6 +357,10 @@ function call_ollama_cloud_draft_api(string $prompt): array
     $apiKey = (string) app_config('ai.ollama_api_key', '');
     $model = (string) app_config('ai.model', 'gemma4:31b-cloud');
     $jsonInstruction = "\n\nReturn strict JSON only. No Markdown. Required keys: title, dek, brief, why_it_matters, body, body_outline, social_headline, newsletter_blurb, source_notes, risk_notes, tags, image_alt, image_scene, market_signal, signal_reason, key_numbers, disclaimer. body, body_outline, source_notes, risk_notes, and tags must be arrays of strings (tags: 3-6 short, de-duplicated topic tags). image_alt must be a single short Simplified-Chinese string describing the hero image.";
+    if ($guide) {
+        $jsonInstruction = str_replace('market_signal, signal_reason,', 'guide_region, guide_who, guide_steps, guide_deadline, guide_deadline_label,', $jsonInstruction)
+            . ' guide_steps must be an array of strings.';
+    }
     $payload = [
         'model' => $model,
         'stream' => false,

@@ -10,7 +10,12 @@ function db_categories(): ?array
     }
 
     try {
-        $rows = $pdo->query('SELECT slug, name, summary FROM categories ORDER BY sort_order ASC, name ASC')->fetchAll();
+        $list = static fn (): array => $pdo->query('SELECT slug, name, summary FROM categories ORDER BY sort_order ASC, name ASC')->fetchAll() ?: [];
+        $rows = $list();
+        if ($rows && array_diff(array_keys(LIFE_CHANNELS), array_column($rows, 'slug'))) {
+            add_life_channels($pdo); // first visit after the update that brought 北美生活
+            $rows = $list();
+        }
         return $rows ?: null;
     } catch (Throwable $exception) {
         return null;
@@ -686,7 +691,7 @@ function normalize_article_input(array $input): array
     $body = trim((string) ($input['body'] ?? ''));
     $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/u', $body) ?: [])));
     if ($status === 'published') {
-        $paragraphs = append_article_publish_disclaimer($paragraphs ?: [$body]);
+        $paragraphs = append_article_publish_disclaimer($paragraphs ?: [$body], article_input_is_life($input));
     }
 
     return [
@@ -711,9 +716,18 @@ function normalize_article_input(array $input): array
     ];
 }
 
-function append_article_publish_disclaimer(array $paragraphs): array
+const ARTICLE_DISCLAIMER = '本文内容仅供参考，不构成投资建议。';
+const GUIDE_DISCLAIMER = '本文内容仅供参考，不构成税务、法律或投资建议。';
+
+function article_input_is_life(array $input): bool
 {
-    $disclaimer = '本文内容仅供参考，不构成投资建议。';
+    $slug = array_search((int) ($input['category_id'] ?? 0), array_combine(array_keys(LIFE_CHANNELS), array_map('category_id_by_slug', array_keys(LIFE_CHANNELS))), true);
+    return $slug !== false;
+}
+
+function append_article_publish_disclaimer(array $paragraphs, bool $guide = false): array
+{
+    $disclaimer = $guide ? GUIDE_DISCLAIMER : ARTICLE_DISCLAIMER;
     $removedNotes = [
         'Editor note: This article was AI-assisted. Verify sources, facts, numbers, and tone before publishing.',
         'This is for information only and is not investment advice.',
@@ -722,7 +736,7 @@ function append_article_publish_disclaimer(array $paragraphs): array
     $cleaned = [];
     foreach ($paragraphs as $paragraph) {
         $paragraph = trim((string) $paragraph);
-        if ($paragraph === '' || $paragraph === $disclaimer || in_array($paragraph, $removedNotes, true)) {
+        if (in_array($paragraph, ['', ARTICLE_DISCLAIMER, GUIDE_DISCLAIMER], true) || in_array($paragraph, $removedNotes, true)) {
             continue;
         }
         $cleaned[] = $paragraph;
@@ -998,7 +1012,7 @@ function transition_article_status(int $id, string $status): array
         if (!is_array($bodyParagraphs)) {
             $bodyParagraphs = preg_split('/\R{2,}/u', trim((string) ($article['body'] ?? ''))) ?: [];
         }
-        $bodyParagraphs = append_article_publish_disclaimer($bodyParagraphs);
+        $bodyParagraphs = append_article_publish_disclaimer($bodyParagraphs, article_input_is_life($article));
         $checklistData['body'] = json_encode($bodyParagraphs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $errors = publish_checklist_errors($checklistData);
         if ($errors) {

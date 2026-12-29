@@ -13,6 +13,12 @@ function ui_icon(string $name): string
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'lock' => '<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>',
+        'tax' => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+        'immigration' => '<path d="M5 3h14v18H5z"/><circle cx="12" cy="10" r="3.5"/><path d="M9 17h6"/>',
+        'housing' => '<path d="m3 11 9-8 9 8M6 9v12h12V9M10 21v-6h4v6"/>',
+        'saving' => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.3"/>',
+        'living' => '<path d="M3 4h3l3 12h9l3-9H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
+        'wealth' => '<path d="M3 7h18v13H3zM3 7l13-4v4M21 11h-5v5h5"/>',
         'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
     ];
     return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
@@ -54,12 +60,12 @@ function ui_signal_bar(?int $mood): string
     return $mood === null ? '' : '<div class="bar s' . $mood . '" aria-hidden="true"><i></i><i></i><i></i></div>';
 }
 
-function ui_picture(string $image, ?int $mood = null, string $caption = '', bool $eager = false): string
+function ui_picture(string $image, ?int $mood = null, string $caption = '', bool $eager = false, string $mark = ''): string
 {
     page_pictures($image);
     return '<figure class="pic' . ($mood === null ? '' : ' m' . $mood) . '"><img src="' . e(image_thumb($image)) . '" alt="" width="640" height="360"'
         . ($eager ? '' : ' loading="lazy"') . ' decoding="async">'
-        . ($caption !== '' || $mood !== null ? '<figcaption><span>' . $caption . '</span><b>' . e(article_mood_label($mood)) . '</b></figcaption>' : '')
+        . ($caption !== '' || $mood !== null ? '<figcaption><span>' . $caption . '</span><b>' . e($mark !== '' ? $mark : article_mood_label($mood)) . '</b></figcaption>' : '')
         . '</figure>';
 }
 
@@ -67,12 +73,13 @@ function ui_card(array $article, int $index = 0, bool $withDek = false): string
 {
     $mood = article_mood((int) ($article['id'] ?? 0));
     $time = time_ago_html($article['published_at_full'] ?? $article['published_at'] ?? '');
+    $guide = article_guide((int) ($article['id'] ?? 0));
     return '<article class="card rv" style="--d:' . number_format($index % 3 * 0.08, 2) . 's">'
         . '<div class="meta"><span>' . e((string) $article['category_name']) . (!empty($article['is_premium']) ? '，会员内容' : '') . '</span>' . ui_save_button($article) . '</div>'
         . '<h3><a href="' . e(url('article/' . $article['slug'])) . '">' . e($article['title']) . '</a></h3>'
         . ($withDek && trim((string) ($article['dek'] ?? '')) !== '' ? '<p class="dek">' . e((string) $article['dek']) . '</p>' : '')
         . ui_signal_bar($mood['mood'])
-        . ui_picture((string) $article['hero_image'], $mood['mood'], $time)
+        . ui_picture((string) $article['hero_image'], $mood['mood'], $time, false, $guide ? guide_mark($guide) : '')
         . '</article>';
 }
 
@@ -137,6 +144,56 @@ function ui_mood_panel(): string
         . '<div class="scale"><span>悲观</span><span>中性</span><span>乐观</span></div>'
         . '<ul class="mm-parts">' . $rows . '</ul>'
         . '<p class="how">从 50 分起，由上面几项加减得出，仅供参考。</p></div>';
+}
+
+/* ── 北美生活 ─────────────────────────────────────────────────────────────── */
+
+/** Links to the six channels, each with its drawing-line icon. */
+function ui_life_tiles(string $current = ''): string
+{
+    $tiles = LIFE_CHANNELS + [LIFE_MONEY => ['name' => category_name_by_slug(LIFE_MONEY), 'line' => '信用、保险、退休']];
+    $html = '';
+    foreach ($tiles as $slug => $tile) {
+        $html .= '<a href="' . e(url('category/' . $slug)) . '"' . ($slug === $current ? ' aria-current="page"' : '') . '>' . ui_icon($slug)
+            . '<b>' . e($tile['name']) . '</b><small>' . e($tile['line']) . '</small></a>';
+    }
+    return '<nav class="lt" aria-label="北美生活频道">' . $html . '</nav>';
+}
+
+/** Coming dates with the days left; public.js keeps the count right on pages left open. */
+function ui_deadlines(array $deadlines): string
+{
+    $html = '';
+    foreach ($deadlines as $i => $d) {
+        $title = e($d['label']);
+        $html .= '<li class="rv' . ($d['days'] <= 14 ? ' soon' : '') . '" data-region="' . e($d['region']) . '" style="--d:' . number_format($i * 0.06, 2) . 's;--p:' . round(max(0.04, 1 - $d['days'] / 150), 3) . '">'
+            . '<time datetime="' . e($d['date']) . '">' . e(deadline_text($d['date'])) . '</time>'
+            . '<div><b>' . (!empty($d['slug']) ? '<a href="' . e(url('article/' . $d['slug'])) . '">' . $title . '</a>' : $title) . '</b>'
+            . '<small>' . e(LIFE_REGIONS[$d['region']] . ($d['note'] !== '' ? '，' . $d['note'] : '')) . '</small></div>'
+            . '<span class="left" data-left="' . e($d['date']) . '">' . ui_days_left($d['days']) . '</span><i aria-hidden="true"></i></li>';
+    }
+    return $html === '' ? '' : '<ol class="dl">' . $html . '</ol>';
+}
+
+function ui_days_left(int $days): string
+{
+    return $days < 0 ? '已截止' : ($days === 0 ? '<b>今天</b>截止' : '还剩 <b>' . $days . '</b> 天');
+}
+
+/** On a guide article: who it is for, the date, and steps the reader can tick off (kept in their browser). */
+function ui_guide(array $guide, string $slug): string
+{
+    $steps = '';
+    foreach ($guide['steps'] as $i => $step) {
+        $steps .= '<li><label><input type="checkbox" data-step="' . $i . '"><span>' . e($step) . '</span></label></li>';
+    }
+    $days = $guide['deadline'] !== '' ? days_until($guide['deadline']) : null;
+    return '<section class="guide rv" data-guide="' . e($slug) . '">'
+        . '<div class="g-top"><div><h2>适合谁看</h2><p>' . e($guide['who']) . '</p><span class="g-place">' . e(LIFE_REGIONS[$guide['region']] ?? '') . '</span></div>'
+        . ($days !== null ? '<div class="g-due' . ($days >= 0 && $days <= 14 ? ' soon' : '') . '"><small>' . e($guide['label']) . '</small><strong>' . e(deadline_text($guide['deadline'])) . '</strong><span data-left="' . e($guide['deadline']) . '">' . ui_days_left($days) . '</span></div>' : '')
+        . '</div>'
+        . ($steps !== '' ? '<div class="g-do"><h2>要做什么</h2><span class="g-count" data-guide-count role="status"></span><ol>' . $steps . '</ol><i class="g-bar" aria-hidden="true"></i></div>' : '')
+        . '<p class="g-note">每个人的情况不同，办理前以官方网站的最新说明为准。</p></section>';
 }
 
 /** First sentence, short enough for a bullet. */

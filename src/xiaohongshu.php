@@ -36,7 +36,14 @@ function xhs_topic_guess(array $article): string
 {
     $title = (string) ($article['title'] ?? '');
     $all = $title . ' ' . (string) ($article['dek'] ?? '');
-    if (preg_match('/' . XHS_NOT . '/u', $all) || !preg_match('/' . XHS_PLACE . '/iu', $all)) {
+    if (preg_match('/' . XHS_NOT . '/u', $all)) {
+        return '';
+    }
+    $channel = (string) ($article['category'] ?? '');
+    if (is_life_channel($channel)) {
+        return LIFE_CHANNELS[$channel]['xhs'];
+    }
+    if (!preg_match('/' . XHS_PLACE . '/iu', $all)) {
         return '';
     }
     foreach ([$title, $all] as $text) { // the title decides if it can
@@ -72,7 +79,8 @@ function xhs_topics(bool $fresh = false): array
     $topics = [];
     try {
         ensure_xhs_topics_schema();
-        $rows = db()->query("SELECT a.id, a.title, a.dek, x.topic FROM articles a
+        $rows = db()->query("SELECT a.id, a.title, a.dek, c.slug AS category, x.topic FROM articles a
+            LEFT JOIN categories c ON c.id = a.category_id
             LEFT JOIN article_xhs_topics x ON x.article_id = a.id WHERE a.status = 'published'")->fetchAll(PDO::FETCH_ASSOC);
         foreach ($rows as $row) {
             $chosen = $row['topic'] !== null && ($row['topic'] === '' || isset(XHS_TOPICS[$row['topic']]));
@@ -216,7 +224,7 @@ function xhs_note(array $article, array $tagNames, string $topic = ''): array
     $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
     $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));
     // The closing line below already says this once.
-    $paragraphs = array_values(array_filter($paragraphs, static fn (string $p): bool => mb_strlen($p, 'UTF-8') > 45 || !preg_match('/不构成.{0,8}建议/u', $p)));
+    $paragraphs = array_values(array_filter($paragraphs, static fn (string $p): bool => mb_strlen($p, 'UTF-8') > 45 || !preg_match('/不构成.{0,12}建议/u', $p)));
     $lead = $plain('brief') !== '' ? $plain('brief') : $plain('dek');
     $lines = $lead !== '' && $lead !== ($paragraphs[0] ?? '') ? [$lead, ...$paragraphs] : $paragraphs;
     if ($plain('why_it_matters') !== '') {

@@ -110,24 +110,25 @@ $stages = [
 try {
     if ($stage === 'ingest') {
         if (function_exists('ingest_all_news_sources')) {
-            $r = ingest_all_news_sources();
+            $r = ingest_all_news_sources(null, 60, 120); // fetch-news.php read most of them minutes ago
             $stages['ingest']['new_items'] = (int) ($r['new_items'] ?? 0);
             stage_out('ingest: +' . $stages['ingest']['new_items'] . ' items (' . (int) ($r['sources'] ?? 0) . ' sources)');
         }
-        foreach ((function_exists('get_categories') ? get_categories() : []) as $c) {
+        foreach (channels_for_selection() as $c) {
             if ($elapsed() > $budgetSec) {
                 stage_out('budget reached — remaining categories resume next ingest tick.');
                 break;
             }
             $slug = (string) $c['slug'];
-            if (function_exists('category_paused') && category_paused($slug)) {
+            $life = in_life_group($slug); // one call for the whole 北美生活 group
+            if (!$life && category_paused($slug)) {
                 stage_out('cluster ' . $slug . ': paused — skipped');
                 continue;
             }
             $cr = cluster_news_for_category($slug);
             $stages['cluster']['clusters'] += (int) ($cr['clusters'] ?? 0);
-            stage_out('cluster ' . $slug . ': +' . (int) ($cr['clusters'] ?? 0)
-                . (empty($cr['ok']) && !empty($cr['message']) ? ' · ' . $cr['message'] : ''));
+            stage_out('cluster ' . ($life ? '北美生活' : $slug) . ': +' . (int) ($cr['clusters'] ?? 0)
+                . (($life || empty($cr['ok'])) && !empty($cr['message']) ? ' · ' . $cr['message'] : ''));
             sleep(2);
         }
     } elseif ($stage === 'synthesize') {
@@ -141,6 +142,8 @@ try {
                 $byCat[(string) $cl['category_slug']][] = (int) $cl['id'];
             }
         }
+        // 北美生活 first: at most three a day, and other channels must not use up their turn.
+        uksort($byCat, static fn (string $a, string $b): int => in_life_group($b) <=> in_life_group($a));
         $ids = [];
         while (count($ids) < $limit && $byCat) {
             foreach (array_keys($byCat) as $cat) {

@@ -17,7 +17,7 @@ function subscribe_email(string $email, array $topics = [], string $source = '')
 
     $topics = array_values(array_unique(array_filter(array_map(static function ($topic): string {
         return preg_replace('/[^a-z0-9_-]/i', '', (string) $topic);
-    }, $topics))));
+    }, expand_topics($topics)))));
 
     try {
         $pdo->beginTransaction();
@@ -46,6 +46,8 @@ function subscribe_email(string $email, array $topics = [], string $source = '')
             foreach ($topics as $topic) {
                 $preference->execute(['id' => $subscriberId, 'topic' => $topic]);
             }
+            // Boxes used to be ticked in advance, so older sign-ups don't say what the reader wanted.
+            $pdo->prepare('UPDATE subscribers SET topics_chosen = 1 WHERE id = :id')->execute(['id' => $subscriberId]);
         }
 
         $pdo->commit();
@@ -81,12 +83,27 @@ function normalize_referral_code(string $value): string
     return substr(preg_replace('/[^a-z0-9]/i', '', $value) ?: '', 0, 40);
 }
 
+function ensure_topics_chosen_column(): void
+{
+    static $done = false;
+    if (!$done && ($pdo = db()) instanceof PDO) {
+        try {
+            if (!$pdo->query("SHOW COLUMNS FROM subscribers LIKE 'topics_chosen'")->fetch()) {
+                $pdo->exec('ALTER TABLE subscribers ADD COLUMN topics_chosen TINYINT(1) NOT NULL DEFAULT 0');
+            }
+            $done = true;
+        } catch (Throwable $exception) {
+        }
+    }
+}
+
 function ensure_newsletter_growth_columns(): void
 {
     $pdo = db();
     if (!$pdo instanceof PDO) {
         return;
     }
+    ensure_topics_chosen_column();
 
     try {
         $pdo->exec('ALTER TABLE subscribers ADD COLUMN referred_by_code VARCHAR(40) NULL AFTER referral_code');

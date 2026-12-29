@@ -78,6 +78,7 @@ function ensure_digest_schema(): void
     } catch (Throwable $exception) {
     }
     ensure_timezone_column();
+    ensure_topics_chosen_column();
 }
 
 function digest_now(): DateTimeImmutable
@@ -221,6 +222,22 @@ function digest_pick(array $pool, array $channels, int $max, int $minNews = 0): 
     return $picked;
 }
 
+/** 北美生活 stories (and 理财 guides) make up their own part of the email. */
+function digest_is_life(array $story): bool
+{
+    return is_life_channel((string) $story['category']) || article_guide((int) $story['id']) !== null;
+}
+
+/** News first, then up to three 北美生活 stories, so neither crowds out the other. */
+function digest_pick_edition(array $pool, array $channels, int $max): array
+{
+    $life = digest_pick(array_values(array_filter($pool, 'digest_is_life')), $channels, $max);
+    $news = digest_pick(array_values(array_filter($pool, static fn (array $a): bool => !digest_is_life($a))), $channels, $max);
+    $room = max(min(3, intdiv($max, 2)), $max - count($news));
+    $life = array_slice($life, 0, $room);
+    return array_merge(array_slice($news, 0, $max - count($life)), $life);
+}
+
 /** Active subscribers with their preferences; readers who waited longest go first. */
 function digest_readers(): array
 {
@@ -231,7 +248,7 @@ function digest_readers(): array
     $readers = [];
     try {
         $rows = $pdo->query("SELECT s.email, u.id AS user_id, COALESCE(rp.digest_frequency, 'daily') AS frequency,
-                    s.timezone, ls.last_sent
+                    s.timezone, ls.last_sent, s.id AS subscriber_id, s.topics_chosen, rp.user_id AS has_preferences
                 FROM subscribers s
                 LEFT JOIN users u ON u.email = s.email
                 LEFT JOIN reader_preferences rp ON rp.user_id = u.id
@@ -254,6 +271,13 @@ function digest_readers(): array
         }
     } catch (Throwable $exception) {
     }
+    $signup = []; // ticked on the sign-up form; the account page overrides them
+    try {
+        foreach ($pdo->query('SELECT subscriber_id, topic FROM newsletter_preferences')->fetchAll() ?: [] as $t) {
+            $signup[(int) $t['subscriber_id']][] = (string) $t['topic'];
+        }
+    } catch (Throwable $exception) {
+    }
     foreach ($rows as $r) {
         $email = strtolower(trim((string) $r['email']));
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -263,7 +287,9 @@ function digest_readers(): array
             'email' => $email,
             'frequency' => (string) $r['frequency'],
             'timezone' => clean_timezone($r['timezone']),
-            'channels' => $r['user_id'] !== null ? ($topics[(int) $r['user_id']] ?? []) : [],
+            'channels' => ($r['has_preferences'] ?? null) !== null
+                ? ($topics[(int) $r['user_id']] ?? [])
+                : (!empty($r['topics_chosen']) ? ($signup[(int) $r['subscriber_id']] ?? []) : []),
         ];
     }
     return $readers;
@@ -312,11 +338,11 @@ function digest_build_for(array $reader, string $kind, array $pools, DateTimeImm
     $s = digest_settings();
     $channels = $reader['channels'];
     if ($kind === 'alert') {
-        $stories = digest_pick($pools['day'], $channels, 3, $s['alert_threshold']);
+        $stories = digest_pick(array_values(array_filter($pools['day'], static fn (array $a): bool => !digest_is_life($a))), $channels, 3, $s['alert_threshold']);
     } elseif ($kind === 'weekly') {
-        $stories = digest_pick($pools['week'], $channels, $s['max_stories']);
+        $stories = digest_pick_edition($pools['week'], $channels, $s['max_stories']);
     } else {
-        $stories = digest_pick($pools['day'], $channels, $s['max_stories']);
+        $stories = digest_pick_edition($pools['day'], $channels, $s['max_stories']);
     }
     if (!$stories) {
         return null;
@@ -353,8 +379,13 @@ function digest_render_html(array $digest, string $email, ?string $sponsorHtml =
     $blocks = '';
     foreach ($digest['stories'] as $i => $a) {
         $url = $h($base . '/article/' . rawurlencode((string) $a['slug']) . $utm);
-        $cat = $h($a['category_name'] ?? '');
+        $guide = article_guide((int) $a['id']);
+        $cat = $h(($a['category_name'] ?? '') . ($guide ? ' · ' . guide_mark($guide) : ''));
         $title = $h($a['title']);
+        if ($i > 0 && digest_is_life($a) && !digest_is_life($digest['stories'][$i - 1])) {
+            $blocks .= '<p style="margin:30px 0 18px;padding:0 0 8px;border-bottom:2px solid #0a0a0a;font-size:18px;font-weight:900;color:#0a0a0a;">北美生活 '
+                . '<a href="' . $h($base . '/life' . $utm) . '" style="font-size:13px;font-weight:700;color:#0a0a0a;">全部指南</a></p>';
+        }
         if ($i === 0) {
             $summary = $h(trim((string) ($a['brief'] ?: $a['dek'])));
             $why = trim((string) ($a['why_it_matters'] ?? ''));
@@ -426,7 +457,7 @@ HTML;
 钱潮 Money Tide · <a href="{$base}" style="color:#dcff00;text-decoration:none;">{$host}</a><br>
 <a href="{$prefs}" style="color:#dcff00;">调整邮件频率和栏目</a>{$unsubLink}<br>
 {$timing}
-<span style="color:#999;">内容仅供参考，不构成投资建议。</span>
+<span style="color:#999;">内容仅供参考，不构成投资、税务或法律建议。</span>
 </td></tr>
 </table>
 </td></tr></table>

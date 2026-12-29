@@ -18,6 +18,8 @@ $used = array_fill_keys(array_column(array_filter(array_merge([$lead, $sideStory
 $unused = static function (array $article) use (&$used): bool {
     return !isset($used[$article['slug']]);
 };
+$lifeStories = array_slice(array_values(array_filter($lifeStories ?? [], $unused)), 0, 3);
+$used += array_fill_keys(array_column($lifeStories, 'slug'), true);
 $channelLatest = $channelLatest ?? [];
 $mixed = [];
 foreach ($channelLatest as $rows) {
@@ -59,6 +61,7 @@ $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
                     <div class="chs">
                         <?php foreach ($categories as $category): ?>
                             <?php $row = $tally['channels'][$category['slug']] ?? ['good' => 0, 'bad' => 0]; ?>
+                            <?php if (in_life_group($category['slug']) && $row['good'] + $row['bad'] === 0) { continue; } // guides carry no 利好 / 利空 ?>
                             <a href="<?= e(url('signals')) ?>#<?= e($category['slug']) ?>" aria-label="<?= e($category['name'] . '：利好 ' . $row['good'] . ' 篇，利空 ' . $row['bad'] . ' 篇') ?>">
                                 <span><?= e($category['name']) ?></span>
                                 <span class="t"><i class="g" style="width:<?= round($row['good'] / $maxTally * 100) ?>%"></i><i class="r" style="width:<?= round($row['bad'] / $maxTally * 100) ?>%"></i></span>
@@ -77,6 +80,13 @@ $daysLeft = (int) floor(($taxDay->getTimestamp() - time()) / 86400);
     <?php else: ?>
         <?= ui_empty('还没有文章', '发布第一篇文章后，这里会自动更新。') ?>
     <?php endif; ?>
+</section>
+
+<section id="life">
+    <?= ui_head('北美生活', '住在美国和加拿大，报税、移民、住房和花钱的事', ['全部指南', 'life']) ?>
+    <?= ui_life_tiles() ?>
+    <?php if ($lifeStories): ?><?= ui_grid($lifeStories, 0, false, 'list') ?><?php endif; ?>
+    <?php if ($deadlines): ?><h3 class="dl-title">接下来的日期</h3><?= ui_deadlines($deadlines) ?><?php endif; ?>
 </section>
 
 <?php if ($mixed): ?>

@@ -70,7 +70,7 @@ function ensure_news_schema(): void
  */
 function default_news_sources(): array
 {
-    return [
+    return array_merge(life_news_sources(), [
         // markets
         ['name' => 'Bloomberg · Markets', 'feed_url' => 'https://feeds.bloomberg.com/markets/news.rss', 'category_slug' => 'markets', 'credibility' => 'trusted'],
         ['name' => 'FT · Markets', 'feed_url' => 'https://www.ft.com/markets?format=rss', 'category_slug' => 'markets', 'credibility' => 'trusted'],
@@ -92,11 +92,11 @@ function default_news_sources(): array
         ['name' => 'BBC · Business', 'feed_url' => 'https://feeds.bbci.co.uk/news/business/rss.xml', 'category_slug' => 'world', 'credibility' => 'trusted'],
         // wealth
         ['name' => 'Kiplinger', 'feed_url' => 'https://www.kiplinger.com/feeds/all', 'category_slug' => 'wealth', 'credibility' => 'standard'],
-        ['name' => 'Motley Fool', 'feed_url' => 'https://www.fool.com/a/feeds/foolwatch?format=rss2&id=foolwatch&apikey=foolwatch-feed', 'category_slug' => 'wealth', 'credibility' => 'standard'],
-        ['name' => 'Seeking Alpha', 'feed_url' => 'https://seekingalpha.com/feed.php', 'category_slug' => 'wealth', 'credibility' => 'standard'],
+        ['name' => 'Motley Fool', 'feed_url' => 'https://www.fool.com/a/feeds/foolwatch?format=rss2&id=foolwatch&apikey=foolwatch-feed', 'category_slug' => 'markets', 'credibility' => 'standard'],
+        ['name' => 'Seeking Alpha', 'feed_url' => 'https://seekingalpha.com/feed.php', 'category_slug' => 'markets', 'credibility' => 'standard'],
         // global-china
         ['name' => 'SCMP · Business', 'feed_url' => 'https://www.scmp.com/rss/92/feed', 'category_slug' => 'global-china', 'credibility' => 'standard'],
-    ];
+    ]);
 }
 
 /**
@@ -139,7 +139,7 @@ function seed_news_sources(): int
  * Only invoked on explicit admin action — never auto-runs, so a source the owner
  * deleted won't silently reappear during ingestion.
  */
-function topup_default_news_sources(): int
+function topup_default_news_sources(?array $sources = null): int
 {
     ensure_news_schema();
     $pdo = db();
@@ -150,7 +150,7 @@ function topup_default_news_sources(): int
         $inserted = 0;
         $statement = $pdo->prepare('INSERT IGNORE INTO news_sources (name, feed_url, category_slug, credibility)
             VALUES (:name, :url, :cat, :cred)');
-        foreach (default_news_sources() as $src) {
+        foreach ($sources ?? default_news_sources() as $src) {
             $statement->execute([
                 'name' => $src['name'],
                 'url' => $src['feed_url'],
@@ -170,8 +170,9 @@ function topup_default_news_sources(): int
  * datacenter IPs (CNBC 403 from server, Yahoo rssindex 404, Investopedia 403)
  * and add their replacements. Guarded by a pipeline_setting flag so it runs once;
  * deactivated rows are kept (history intact) and can be re-enabled in admin.
+ * v2 (2026-12-29) adds the 北美生活 sources.
  */
-const NEWS_SOURCES_MIGRATION = 'feeds-2026-12-v1';
+const NEWS_SOURCES_MIGRATION = 'feeds-2026-12-v2';
 
 function migrate_news_sources(): void
 {
@@ -183,6 +184,12 @@ function migrate_news_sources(): void
         return;
     }
     try {
+        if (pipeline_setting('news_sources_migration', '') === 'feeds-2026-12-v1') {
+            topup_default_news_sources(life_news_sources()); // only these, so a source the owner removed stays removed
+            move_stock_feeds_to_markets($pdo);
+            set_pipeline_setting('news_sources_migration', NEWS_SOURCES_MIGRATION);
+            return;
+        }
         $dead = [
             'https://www.cnbc.com/id/100003114/device/rss/rss.html',
             'https://finance.yahoo.com/news/rssindex',
@@ -193,6 +200,7 @@ function migrate_news_sources(): void
             $off->execute(['url' => $url]);
         }
         topup_default_news_sources();
+        move_stock_feeds_to_markets($pdo);
         set_pipeline_setting('news_sources_migration', NEWS_SOURCES_MIGRATION);
     } catch (Throwable $exception) {
         // retry next run
@@ -346,6 +354,11 @@ function fetch_rss_feed(string $url): array
         return ['ok' => false, 'message' => 'HTTP ' . ($status ?: '?') . ($error ? ' · ' . $error : ''), 'items' => []];
     }
 
+    if (str_starts_with($url, 'https://www.irs.gov/newsroom/')) {
+        $items = parse_irs_news((string) $raw);
+        return $items ? ['ok' => true, 'message' => 'ok', 'items' => $items] : ['ok' => false, 'message' => '页面里没有找到公告', 'items' => []];
+    }
+
     $prev = libxml_use_internal_errors(true);
     $xml = simplexml_load_string((string) $raw, 'SimpleXMLElement', LIBXML_NOCDATA | LIBXML_NONET);
     libxml_clear_errors();
@@ -444,7 +457,7 @@ function news_clean_summary(string $html): string
 
 function news_parse_date(string $value): ?string
 {
-    $value = trim($value);
+    $value = trim(str_replace('|', ' ', $value)); // FTC writes "December 21, 2026 | 11:19"
     if ($value === '') {
         return null;
     }
@@ -497,6 +510,9 @@ function ingest_news_source(array $source): array
                 (source_id, category_slug, title, url, url_hash, summary, author, published_at)
                 VALUES (:sid, :cat, :title, :url, :hash, :summary, :author, :pub)');
             foreach ($result['items'] as $item) {
+                if (life_item_is_old((string) $source['category_slug'], $item['published_at'])) {
+                    continue;
+                }
                 $insert->execute([
                     'sid' => (int) $source['id'],
                     'cat' => (string) $source['category_slug'],
@@ -528,8 +544,13 @@ function ingest_news_source(array $source): array
 /**
  * Fetch all active sources (or a single category). Pipeline + CLI entrypoint.
  */
-function ingest_all_news_sources(?string $categorySlug = null): array
+/**
+ * $skipFreshMinutes leaves out sources read that recently; $maxSeconds stops starting new ones,
+ * so slow sites can't use up the time a caller needs for its next step.
+ */
+function ingest_all_news_sources(?string $categorySlug = null, int $skipFreshMinutes = 0, int $maxSeconds = 0): array
 {
+    $startedAt = microtime(true);
     ensure_news_schema();
     seed_news_sources();
     migrate_news_sources();
@@ -539,7 +560,20 @@ function ingest_all_news_sources(?string $categorySlug = null): array
     }
     $sources = news_sources($filters);
     $summary = ['sources' => 0, 'ok' => 0, 'failed' => 0, 'new_items' => 0, 'seen' => 0, 'details' => []];
+    if ($maxSeconds > 0) { // longest-waiting first, so none is always the one left out
+        usort($sources, static fn (array $a, array $b): int => strcmp((string) $a['last_fetched_at'], (string) $b['last_fetched_at']));
+    }
+    $fresh = [];
+    if ($skipFreshMinutes > 0 && ($pdo = db()) instanceof PDO) {
+        $fresh = $pdo->query('SELECT id FROM news_sources WHERE last_fetched_at >= NOW() - INTERVAL ' . $skipFreshMinutes . ' MINUTE')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    }
     foreach ($sources as $source) {
+        if (in_array((int) $source['id'], array_map('intval', $fresh), true)) {
+            continue;
+        }
+        if ($maxSeconds > 0 && microtime(true) - $startedAt > $maxSeconds) {
+            break;
+        }
         $r = ingest_news_source($source);
         $summary['sources']++;
         $summary['new_items'] += (int) $r['new'];

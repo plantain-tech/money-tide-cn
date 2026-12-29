@@ -556,6 +556,7 @@ if (preg_match('#^admin/articles/(\d+)/edit$#', $route, $matches)) {
             if (isset($_POST['market_signal'])) {
                 set_article_mood($articleId, article_mood_value($_POST['market_signal']), (string) ($_POST['signal_reason'] ?? ''));
             }
+            save_article_guide($articleId, $_POST); // does nothing unless the guide fields were on the form
             header('Location: ' . url('admin/articles/' . $articleId . '/edit') . '?flash=' . rawurlencode('已保存。'));
             exit;
         }
@@ -2361,7 +2362,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         'categories' => $categories,
         'draft' => $draft,
         'categoryName' => category_name_by_slug((string) $draft['section_slug']) ?: (string) $draft['section_slug'],
-        'fields' => review_draft_fields(),
+        'fields' => review_draft_fields(draft_is_guide((array) $draft['draft_payload'])),
         'problems' => draft_text_problems((array) $draft['draft_payload']),
         'review' => auto_review_for_draft($draftId),
         'severityLabels' => auto_review_severity_labels(),
@@ -3202,10 +3203,22 @@ if ($route === 'home') {
         'categories' => $categories,
         'articles' => $articles,
         'featured' => $featured,
-        'channelLatest' => channel_latest_articles($categories),
+        'channelLatest' => channel_latest_articles(split_channels($categories)[0]),
+        'lifeStories' => life_articles(8),
+        'deadlines' => life_deadlines(3),
         'issues' => newsletter_issues_with_covers(public_newsletter_archive(4)),
         'mostRead' => most_read_articles(6, 7),
         'popularTags' => array_slice(all_tags(), 0, 8),
+    ]);
+    exit;
+}
+
+if ($route === 'life') {
+    render_page('life', [
+        'site' => $site,
+        'categories' => $categories,
+        'stories' => life_articles(60),
+        'deadlines' => life_deadlines(6),
     ]);
     exit;
 }
@@ -3471,7 +3484,7 @@ if (strpos($route, 'article/') === 0) {
     $fallbackRelated = related_articles($article);
 
     // Resolve article id for short-format + social image.
-    $articleDbId = 0;
+    $articleDbId = (int) ($article['id'] ?? 0);
     $pdoArticle = db();
     if ($pdoArticle instanceof PDO) {
         try {

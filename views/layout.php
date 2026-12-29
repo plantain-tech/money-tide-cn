@@ -22,7 +22,7 @@ $cssVersion = @filemtime(APP_BASE_PATH . '/public/assets/css/app.css') ?: '1';
 $jsVersion  = @filemtime(APP_BASE_PATH . '/public/assets/js/app.js')  ?: '1';
 $isAdminArea = strpos($currentPath, 'admin') === 0;
 $publicVersion = static fn (string $file): string => (string) (@filemtime(APP_BASE_PATH . '/public/assets/' . $file) ?: '1');
-$channels = $categories ?? get_categories();
+[$channels, $lifeChannels] = split_channels($categories ?? get_categories());
 $readerNow = !$isAdminArea && function_exists('reader_session') ? reader_session() : null;
 $isActive = static fn (string $path): string => $currentPath === $path || ($path !== '' && strpos($currentPath, $path . '/') === 0) ? ' class="on" aria-current="page"' : '';
 ?>
@@ -125,10 +125,16 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
             <nav class="nav" id="nav" aria-label="主导航">
                 <a href="<?= e(url()) ?>"<?= $isActive('') ?>>首页</a>
                 <a href="<?= e(url('latest')) ?>"<?= $isActive('latest') ?>>最新</a>
+                <a href="<?= e(url('life')) ?>"<?= $isActive('life') ?>>北美生活</a>
                 <details class="drop">
                     <summary>频道<?= ui_icon('down') ?></summary>
                     <div>
+                        <b>财经</b>
                         <?php foreach ($channels as $navCategory): ?>
+                            <a href="<?= e(url('category/' . $navCategory['slug'])) ?>"<?= $isActive('category/' . $navCategory['slug']) ?>><?= e($navCategory['name']) ?></a>
+                        <?php endforeach; ?>
+                        <b>北美生活</b>
+                        <?php foreach ($lifeChannels as $navCategory): ?>
                             <a href="<?= e(url('category/' . $navCategory['slug'])) ?>"<?= $isActive('category/' . $navCategory['slug']) ?>><?= e($navCategory['name']) ?></a>
                         <?php endforeach; ?>
                     </div>
@@ -171,9 +177,13 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
             </div></section>
         <?php endif; ?>
         <footer class="site-footer"><div class="wrap">
-            <div><b>钱潮 Money Tide</b><p>面向中文读者的全球财经、科技与商业简报。内容仅供参考，不构成投资建议。</p></div>
-            <nav aria-label="频道"><b>频道</b>
+            <div><b>钱潮 Money Tide</b><p>面向中文读者的全球财经、科技与商业简报，以及美国和加拿大的生活指南。内容仅供参考，不构成投资、税务或法律建议。</p></div>
+            <nav aria-label="财经频道"><b>财经</b>
                 <?php foreach ($channels as $navCategory): ?><a href="<?= e(url('category/' . $navCategory['slug'])) ?>"><?= e($navCategory['name']) ?></a><?php endforeach; ?>
+            </nav>
+            <nav aria-label="北美生活"><b>北美生活</b>
+                <a href="<?= e(url('life')) ?>">全部指南</a>
+                <?php foreach ($lifeChannels as $navCategory): ?><a href="<?= e(url('category/' . $navCategory['slug'])) ?>"><?= e($navCategory['name']) ?></a><?php endforeach; ?>
             </nav>
             <nav aria-label="订阅"><b>订阅</b>
                 <a href="<?= e(url('subscribe')) ?>">免费早报</a>
@@ -208,9 +218,10 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 <input type="hidden" name="source" value="slidein">
                 <input type="hidden" name="ref" value="" data-referral-input>
                 <div class="slidein-topics">
-                    <label><input type="checkbox" name="topics[]" value="markets" checked> 市场</label>
-                    <label><input type="checkbox" name="topics[]" value="tech" checked> 科技</label>
-                    <label><input type="checkbox" name="topics[]" value="wealth"> 理财</label>
+                    <label><input type="checkbox" name="topics[]" value="markets"> 市场</label>
+                    <label><input type="checkbox" name="topics[]" value="tech"> 科技</label>
+                    <label><input type="checkbox" name="topics[]" value="life"> 北美生活</label>
+                    <small>不选就是全部频道</small>
                 </div>
                 <button class="button button-small" type="submit">订阅</button>
             </form>

@@ -46,17 +46,23 @@ function synthesize_cluster_to_draft(int $clusterId): array
         }
     }
 
+    $guide = in_life_group((string) $cluster['category_slug']);
+    if ($guide) {
+        $material = life_material($members);
+    }
+
     $topicAngle = "选题：" . (string) $cluster['headline'] . "\n"
         . "报道角度：" . (string) ($cluster['angle'] ?? '') . "\n"
         . "为什么重要：" . (string) ($cluster['why_it_matters'] ?? '') . "\n\n"
-        . "以下是这条新闻的多来源英文素材（标题 + 摘要）。请综合这些素材，写一篇钱潮 Money Tide 的【原创】中文解读文章："
+        . ($guide ? "Write an original guide from this material; do not translate or copy sentences.\n\nMaterial:\n" . $material : "以下是这条新闻的多来源英文素材（标题 + 摘要）。请综合这些素材，写一篇钱潮 Money Tide 的【原创】中文解读文章："
         . "整合多个来源的信息，补充背景、来龙去脉和对中文读者的影响分析；"
         . "绝不照搬、翻译或逐句复制任何来源原文；只引用其中的事实与数据，不要编造素材中没有的数字或引述。\n\n"
-        . "素材：\n" . $material;
+        . "素材：\n" . $material);
 
     $result = generate_ai_draft([
         'section_slug' => (string) $cluster['category_slug'],
         'topic_angle' => $topicAngle,
+        'material' => $material,
         'source_links' => implode("\n", $links),
         'urgency' => 'normal',
     ]);

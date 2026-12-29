@@ -118,16 +118,21 @@ function ensure_article_media_schema(): bool
 
 function article_media_prompt_rule(): string
 {
+    return article_scene_prompt_rule()
+        . "Also return `market_signal`: exactly one of \"good\", \"neutral\" or \"bad\", judging whether the news itself is favourable for the "
+        . "companies, market or economy it covers; use \"neutral\" when mixed or unclear. "
+        . "Also return `signal_reason`: one plain Simplified-Chinese sentence (max 40 characters) saying why, based only on the facts in "
+        . "the article, with no advice to buy or sell. ";
+}
+
+function article_scene_prompt_rule(): string
+{
     return "Also return `image_scene`: ONE English sentence (max 45 words) describing an illustration for this story: "
         . "a concrete place with objects and scenery that tell the story at a glance. No people's faces or named people, no brand names, "
         . "no logos, no flags, no written words or numbers, nothing violent. For tragic or sensitive news use a calm symbolic scene. "
         . "Every scene must look different from the others, even for the same company or topic: choose a new place AND a new main object "
         . "taken from what is specific to this story, and avoid stock choices such as a glowing chip, server racks, a robot arm, a pile of coins or a skyline. "
-        . recent_scenes_prompt()
-        . "Also return `market_signal`: exactly one of \"good\", \"neutral\" or \"bad\", judging whether the news itself is favourable for the "
-        . "companies, market or economy it covers; use \"neutral\" when mixed or unclear. "
-        . "Also return `signal_reason`: one plain Simplified-Chinese sentence (max 40 characters) saying why, based only on the facts in "
-        . "the article, with no advice to buy or sell. ";
+        . recent_scenes_prompt();
 }
 
 /** The latest scenes, so the next one is not drawn again in another article. */
@@ -227,6 +232,11 @@ function save_article_media_note(int $articleId, array $payload, string $body = 
     }
     try {
         $pdo = db();
+        $channel = $pdo->prepare('SELECT c.slug FROM articles a INNER JOIN categories c ON c.id = a.category_id WHERE a.id = :id');
+        $channel->execute(['id' => $articleId]);
+        if (is_life_channel((string) $channel->fetchColumn())) {
+            $mood = null; // 利好 / 利空 is for market news
+        }
         $exists = $pdo->prepare('SELECT 1 FROM article_media WHERE article_id = :id');
         $exists->execute(['id' => $articleId]);
         $sql = $exists->fetchColumn()
@@ -545,6 +555,9 @@ function serve_article_media(string $file): void
 /** Channel drawing number $n (any integer; it wraps around). */
 function channel_art_path(string $categorySlug, int $n = 0): string
 {
+    if (isset(LIFE_ART[$categorySlug])) {
+        return 'assets/img/art/' . LIFE_ART[$categorySlug][abs($n) % count(LIFE_ART[$categorySlug])] . '.webp';
+    }
     $slug = in_array($categorySlug, ['markets', 'business', 'tech', 'crypto', 'policy', 'world', 'wealth', 'global-china'], true) ? $categorySlug : 'world';
     return 'assets/img/art/' . $slug . '-' . (abs($n) % CHANNEL_ART_COUNT + 1) . '.webp';
 }

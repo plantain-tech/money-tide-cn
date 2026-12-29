@@ -85,7 +85,16 @@ function ai_bot_profile_defaults(): array
             'prompt_template' => 'Focus on Chinese companies going global, cross-border commerce, EVs, brands, channels, compliance, and pricing power.',
             'status' => 'active',
         ],
-    ];
+    ] + array_combine(array_keys(LIFE_CHANNELS), array_map(static fn (string $slug, array $c): array => [
+        'name' => $c['name'] . '编辑 Bot',
+        'section_slug' => $slug,
+        'tone' => '像懂行的朋友一样说清楚：先给答案，再讲怎么做。',
+        'target_reader' => '住在美国和加拿大的华人家庭，很多是新移民。',
+        'source_requirements' => '优先使用官方网站（IRS、USCIS、CFPB、FTC、CRA、IRCC）。',
+        'risk_rules' => '不猜金额、日期和资格；不承诺退税或获批；个人情况建议咨询报税师或移民律师。',
+        'prompt_template' => '美国和加拿大的实用指南：' . $c['for'] . '。',
+        'status' => 'active',
+    ], array_keys(LIFE_CHANNELS), LIFE_CHANNELS));
 }
 
 function ensure_ai_bots_schema(): void

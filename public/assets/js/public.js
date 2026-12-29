@@ -219,6 +219,50 @@ if (filter) {
     if (start) only(start.dataset.only);
 }
 
+/* 北美生活: show one country and channel; /life#ca and /life#tax open filtered */
+const life = $('[data-life]');
+if (life && $('[data-life-pick]', life)) {
+    const chosen = { region: '', channel: '' };
+    const paint = () => {
+        const fits = (el) => (!chosen.region || [chosen.region, 'both'].includes(el.dataset.region));
+        let shown = 0;
+        $$('[data-story]', life).forEach((el) => {
+            const on = fits(el) && (!chosen.channel || el.dataset.channel === chosen.channel);
+            if (on && el.hidden) $$('.rv', el).forEach((c) => { c.classList.remove('rv'); c.classList.add('swap'); });
+            el.hidden = !on;
+            shown += on;
+        });
+        $$('.dl [data-region]', life).forEach((el) => { el.hidden = !fits(el); });
+        $('[data-life-none]', life).hidden = shown > 0;
+        $$('[data-life-pick]', life).forEach((group) => $$('[data-value]', group).forEach((b) => b.setAttribute('aria-pressed', b.dataset.value === chosen[group.dataset.lifePick])));
+    };
+    life.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-value]');
+        if (b) { chosen[b.closest('[data-life-pick]').dataset.lifePick] = b.dataset.value; paint(); }
+    });
+    const start = $$('[data-value]', life).find((b) => b.dataset.value && b.dataset.value === location.hash.slice(1));
+    if (start) { chosen[start.closest('[data-life-pick]').dataset.lifePick] = start.dataset.value; paint(); }
+}
+
+/* Steps on a guide: ticks stay in this browser */
+const guide = $('[data-guide]');
+if (guide) {
+    const boxes = $$('[data-step]', guide), key = 'mt_guide_' + guide.dataset.guide;
+    const paint = () => {
+        const done = boxes.filter((b) => b.checked).length;
+        $('[data-guide-count]', guide).textContent = done === boxes.length ? '全部完成' : `已完成 ${done} / ${boxes.length}`;
+        guide.style.setProperty('--done', done / boxes.length);
+    };
+    if (boxes.length) {
+        try { const kept = JSON.parse(localStorage.getItem(key) || '[]'); boxes.forEach((b) => { b.checked = kept.includes(b.dataset.step); }); } catch (e) { /* storage is off */ }
+        guide.addEventListener('change', () => {
+            paint();
+            try { localStorage.setItem(key, JSON.stringify(boxes.filter((b) => b.checked).map((b) => b.dataset.step))); } catch (e) { /* storage is off */ }
+        });
+        paint();
+    }
+}
+
 const menu = $('.menu'), nav = $('.nav'), find = $('dialog.find');
 document.addEventListener('click', (e) => {
     const hit = (s) => e.target.closest(s);
@@ -287,6 +331,13 @@ const tick = () => {
         const hours = Math.max(0, new Date(el.dataset.until) - now) / 36e5;
         $('[data-days]', el).textContent = Math.floor(hours / 24);
         $('[data-hours]', el).textContent = Math.floor(hours % 24);
+    });
+    // Dates in North America: count in calendar days on New York's clock, like the server.
+    const parts = (d) => Date.UTC(...d.split('-').map((n, i) => (i === 1 ? n - 1 : +n)));
+    const today = parts(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now));
+    $$('[data-left]').forEach((el) => {
+        const days = Math.round((parts(el.dataset.left) - today) / 864e5), text = days < 0 ? '已截止' : days === 0 ? '<b>今天</b>截止' : `还剩 <b>${days}</b> 天`;
+        if (el.innerHTML !== text) el.innerHTML = text;
     });
 };
 tick();

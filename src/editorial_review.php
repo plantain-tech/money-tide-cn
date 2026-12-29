@@ -64,8 +64,17 @@ function return_ai_approved_drafts(): int
 /* ── Reading a draft before it goes out ───────────────────────────────────── */
 
 /** Fields a person can edit on the review page: key => [label, rows (1 = single line), max length]. */
-function review_draft_fields(): array
+function review_draft_fields(bool $guide = false): array
 {
+    if ($guide) { // 北美生活: no 利好 / 利空, but what the reader has to do
+        $fields = review_draft_fields();
+        unset($fields['signal_reason']);
+        return array_slice($fields, 0, 4, true) + [
+            'guide_who' => ['适合谁看', 2, 160],
+            'guide_steps' => ['要做什么（一行一步，读者可以逐条打勾）', 6, 700],
+            'guide_deadline_label' => ['这一天要完成什么', 1, 40],
+        ] + $fields;
+    }
     return [
         'title' => ['标题', 1, 120],
         'dek' => ['副标题', 2, 300],
@@ -81,7 +90,7 @@ function draft_field_text(array $payload, string $field): string
 {
     $value = $payload[$field] ?? '';
     return is_array($value)
-        ? trim(implode("\n\n", array_map(static fn ($v): string => trim((string) $v), $value)))
+        ? trim(implode($field === 'guide_steps' ? "\n" : "\n\n", array_map(static fn ($v): string => trim((string) $v), $value)))
         : trim((string) $value);
 }
 
@@ -95,8 +104,8 @@ function draft_signal(array $payload): string
 
 function draft_needs_signal(array $payload): bool
 {
-    return draft_signal($payload) === ''
-        || (draft_field_text($payload, 'signal_reason') === '' && empty($payload['_no_reason']));
+    return !draft_is_guide($payload) && (draft_signal($payload) === ''
+        || (draft_field_text($payload, 'signal_reason') === '' && empty($payload['_no_reason'])));
 }
 
 /** The AI's reason if it is safe to show: Chinese, short, no trading advice, no figure the draft doesn't contain. */
@@ -213,7 +222,7 @@ function draft_text_problems(array $payload): array
         '/作为(?:一个|一名)?\s*(?:AI|人工智能|语言模型)(?:模型|助手|编辑)?[，,]/iu',
         '/[（(【\[]?\s*(?:待核实|待确认|待补充|\bTODO\b|\bTBD\b)\s*[）)】\]]?/iu',
     ];
-    foreach (review_draft_fields() as $key => [$label]) {
+    foreach (review_draft_fields(draft_is_guide($payload)) as $key => [$label]) {
         $text = draft_field_text($payload, $key);
         if ($text === '') {
             continue;
@@ -243,6 +252,10 @@ function draft_text_problems(array $payload): array
                 $problems[] = ['level' => 'warn', 'field' => $key, 'find' => $hit, 'text' => $label . '里有英文单词，看看要不要改成中文。'];
             }
         }
+    }
+    $deadline = draft_is_guide($payload) ? draft_field_text($payload, 'guide_deadline') : '';
+    if ($deadline !== '' && days_until($deadline) < 0) {
+        $problems[] = ['level' => 'warn', 'field' => 'guide_deadline', 'find' => $deadline, 'text' => '截止日期已经过了，看看这篇还要不要发。'];
     }
     return $problems;
 }
@@ -331,7 +344,8 @@ function save_reviewed_draft(int $draftId, array $input): array
     }
     $payload = is_array($draft['draft_payload'] ?? null) ? $draft['draft_payload'] : [];
     $new = $payload;
-    foreach (review_draft_fields() as $key => [, $rows, $max]) {
+    $guide = draft_is_guide($payload);
+    foreach (review_draft_fields($guide) as $key => [, $rows, $max]) {
         if (!isset($input[$key]) || !is_string($input[$key])) {
             continue;
         }
@@ -339,6 +353,18 @@ function save_reviewed_draft(int $draftId, array $input): array
         $new[$key] = $key === 'body'
             ? array_values(array_filter(array_map('trim', preg_split('/\n{2,}/', $text) ?: []), static fn (string $p): bool => $p !== ''))
             : ($rows === 1 ? (string) preg_replace('/\s*\n\s*/u', ' ', $text) : $text);
+    }
+    if ($guide) {
+        foreach (['guide_region', 'guide_deadline'] as $key) {
+            if (is_string($input[$key] ?? null)) {
+                $new[$key] = $input[$key];
+            }
+        }
+        $label = $new['guide_deadline_label'] ?? '';
+        $new = array_replace($new, clean_guide($new));
+        if ($new['guide_deadline'] !== '' && $label === '') {
+            return ['ok' => false, 'message' => '填了截止日期，也请写「这一天要完成什么」。'];
+        }
     }
     if (in_array($input['market_signal'] ?? null, ['good', 'neutral', 'bad'], true)) {
         $new['market_signal'] = $input['market_signal'];

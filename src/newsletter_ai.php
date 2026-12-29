@@ -15,6 +15,7 @@ function newsletter_theme_blocks(): array
         'tech_ai' => ['label' => '科技与 AI', 'description' => 'AI、芯片、平台公司、产品发布。'],
         'crypto' => ['label' => '加密市场', 'description' => 'BTC/ETH、监管、ETF、链上资金流。'],
         'global_china' => ['label' => '中国公司出海', 'description' => '中国品牌、产业链、并购、海外扩张。'],
+        'life' => ['label' => '北美生活', 'description' => '报税、移民、住房、省钱和日常生活：谁要注意、做什么、什么时候截止。'],
         'watch' => ['label' => '今日值得关注', 'description' => '未来 24 小时值得关注的数据、事件或财报。'],
     ];
 }
@@ -25,6 +26,7 @@ function newsletter_theme_to_categories(string $themeKey): array
         'global_markets' => ['markets', 'policy'],
         'tech_ai' => ['tech'],
         'crypto' => ['crypto'],
+        'life' => array_keys(LIFE_CHANNELS),
         'global_china' => ['global-china', 'business'],
         default => [],
     };

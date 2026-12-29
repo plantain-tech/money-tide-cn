@@ -95,7 +95,9 @@ function assess_draft(int $draftId): array
         . "副标题：" . (string) ($p['dek'] ?? '') . "\n"
         . "一句话看懂：" . (string) ($p['brief'] ?? '') . "\n"
         . "为什么重要：" . (string) ($p['why_it_matters'] ?? '') . "\n"
-        . "正文：\n" . mb_substr($body, 0, 4000, 'UTF-8');
+        . "正文：\n" . mb_substr($body, 0, 4000, 'UTF-8')
+        . (draft_is_guide($p) ? "\n适合谁：" . draft_field_text($p, 'guide_who') . "\n要做什么：\n" . draft_field_text($p, 'guide_steps')
+            . "\n截止：" . draft_field_text($p, 'guide_deadline') . ' ' . draft_field_text($p, 'guide_deadline_label') : '');
     $sourceList = implode("\n", array_map('strval', (array) ($draft['source_links'] ?? [])));
 
     $prompt = "你是钱潮 Money Tide 的事实核查主编。下面是一篇由 AI 生成、等待发布的中文文章草稿及其声称的来源链接。\n\n"

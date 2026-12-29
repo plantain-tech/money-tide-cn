@@ -203,6 +203,9 @@ function newsletter_cta_for_category(string $categorySlug): array
         'wealth' => ['label' => '理财笔记', 'title' => '把长期投资和风险教育放进邮箱。', 'copy' => '少一点噪音，多一点可执行的个人财务判断。'],
     ];
 
+    if (is_life_channel($categorySlug)) {
+        return ['label' => '北美生活', 'title' => '报税、移民和省钱的消息，每天早上发到邮箱。', 'copy' => '每条都写清适合谁、要做什么、什么时候截止。免费，随时可退订。'];
+    }
     return $map[$categorySlug] ?? ['label' => '钱潮早报', 'title' => '把下一组市场信号发到你的邮箱。', 'copy' => '每天 5 分钟，读懂全球市场、科技、加密与中国公司出海。'];
 }
 

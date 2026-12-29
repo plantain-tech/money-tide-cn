@@ -33,6 +33,13 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
     <div class="review-page">
         <form class="review-form" id="review-form" method="post" action="<?= e(url('admin/review/' . $id)) ?>" data-review-form>
             <?php foreach ($fields as $key => [$label, $rows, $max]): ?>
+                <?php if ($key === 'guide_deadline_label'): ?>
+                    <div class="review-guide">
+                        <label>适用地区<select name="guide_region"<?= $isOpen ? '' : ' disabled' ?>><?php foreach (LIFE_REGIONS as $value => $name): ?><option value="<?= e($value) ?>"<?= draft_field_text($payload, 'guide_region') === $value ? ' selected' : '' ?>><?= e($name) ?></option><?php endforeach; ?></select></label>
+                        <label>截止日期（没有就留空）<input type="date" name="guide_deadline" value="<?= e(draft_field_text($payload, 'guide_deadline')) ?>"<?= $isOpen ? '' : ' readonly' ?>></label>
+                    </div>
+                    <p class="signal-note">日期会在文章、首页和北美生活页倒计时，请对照来源再看一眼。</p>
+                <?php endif; ?>
                 <?php if ($key === 'signal_reason'): ?>
                     <fieldset class="review-signal"<?= $fillSignal ? ' data-signal-url="' . e(url('admin/review/' . $id . '/signal')) . '"' : '' ?>><legend>对市场的影响</legend>
                         <?php foreach (['good' => '利好', 'neutral' => '中性', 'bad' => '利空'] as $value => $name): ?>

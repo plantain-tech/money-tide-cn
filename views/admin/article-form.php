@@ -280,6 +280,29 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
             </label>
             <?php if ($mode === 'edit' && $articleId > 0): ?>
                 <?php $signal = article_mood($articleId); ?>
+                <?php $guide = article_guide($articleId); ?>
+                <?php if ($guide || is_life_channel((string) (array_column($adminCategories, 'slug', 'id')[(int) ($form['category_id'] ?? 0)] ?? ''))): ?>
+                <label>
+                    适合谁看
+                    <textarea name="guide_who" rows="2" maxlength="160"><?= e((string) ($guide['who'] ?? '')) ?></textarea>
+                </label>
+                <label>
+                    要做什么（一行一步）
+                    <textarea name="guide_steps" rows="5" maxlength="700"><?= e(implode("\n", $guide['steps'] ?? [])) ?></textarea>
+                </label>
+                <label>
+                    适用地区
+                    <select name="guide_region"><?php foreach (LIFE_REGIONS as $value => $label): ?><option value="<?= e($value) ?>"<?= ($guide['region'] ?? 'us') === $value ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select>
+                </label>
+                <label>
+                    截止日期（没有就留空）
+                    <input type="date" name="guide_deadline" value="<?= e((string) ($guide['deadline'] ?? '')) ?>">
+                </label>
+                <label>
+                    这一天要完成什么
+                    <input type="text" name="guide_deadline_label" maxlength="40" value="<?= e((string) ($guide['label'] ?? '')) ?>">
+                </label>
+                <?php else: ?>
                 <label>
                     利好 / 利空标记
                     <select name="market_signal">
@@ -293,6 +316,7 @@ if ($heroPreview !== '' && !preg_match('#^https?://#i', $heroPreview)) {
                     标记理由
                     <input type="text" name="signal_reason" maxlength="120" value="<?= e($signal['reason']) ?>">
                 </label>
+                <?php endif; ?>
             <?php endif; ?>
             <label>
                 SEO 标题

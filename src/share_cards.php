@@ -29,6 +29,11 @@ function share_card_palette(string $categorySlug): array
         'world' => ['bg' => '#06231d', 'accent' => '#6ee7b7', 'fg' => '#ffffff'],
         'wealth' => ['bg' => '#1c1a05', 'accent' => '#f4e04d', 'fg' => '#ffffff'],
         'global-china' => ['bg' => '#2a0a0a', 'accent' => '#ff6b6b', 'fg' => '#ffffff'],
+        'tax' => ['bg' => '#0d2230', 'accent' => '#8fd3ff', 'fg' => '#ffffff'],
+        'immigration' => ['bg' => '#0a2420', 'accent' => '#7ee0c3', 'fg' => '#ffffff'],
+        'housing' => ['bg' => '#2a1508', 'accent' => '#ffb480', 'fg' => '#ffffff'],
+        'saving' => ['bg' => '#122408', 'accent' => '#b5e86b', 'fg' => '#ffffff'],
+        'living' => ['bg' => '#2a0f1e', 'accent' => '#ff9ec4', 'fg' => '#ffffff'],
     ];
     return $map[$categorySlug] ?? ['bg' => '#0a0a0a', 'accent' => '#dcff00', 'fg' => '#ffffff'];
 }

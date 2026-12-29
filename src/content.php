@@ -7,7 +7,7 @@ function site_meta(): array
     return [
         'name' => '钱潮 Money Tide',
         'tagline' => '每天5分钟，看懂全球市场。',
-        'description' => '面向中文读者的全球财经、科技与商业简报平台。',
+        'description' => '面向中文读者的全球财经、科技与商业简报，以及美国和加拿大的生活指南。',
     ];
 }
 
@@ -33,6 +33,9 @@ function get_categories(): array
         ['slug' => 'wealth', 'name' => '理财', 'summary' => '个人理财、长期投资与风险教育。'],
         ['slug' => 'global-china', 'name' => '出海', 'summary' => '中国公司全球化、品牌出海与海外市场。'],
     ];
+    foreach (LIFE_CHANNELS as $slug => $channel) {
+        $cache[] = ['slug' => $slug, 'name' => $channel['name'], 'summary' => $channel['summary']];
+    }
     return $cache;
 }
 

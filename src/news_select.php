@@ -62,6 +62,9 @@ function cluster_status_labels(): array
  */
 function cluster_news_for_category(string $categorySlug, int $topN = 3): array
 {
+    if (in_life_group($categorySlug)) {
+        return select_life_stories(); // these six channels are chosen together, in one call
+    }
     ensure_news_schema();
     ensure_clusters_schema();
     $pdo = db();
@@ -247,7 +250,7 @@ function cluster_all_categories(int $topN = 3, int $pauseSec = 2, int $maxTries 
     ensure_clusters_schema();
     ensure_news_schema();
     $summary = ['categories' => 0, 'ok' => 0, 'failed' => 0, 'skipped' => 0, 'clusters' => 0, 'details' => []];
-    $cats = function_exists('get_categories') ? get_categories() : [];
+    $cats = channels_for_selection();
     $total = count($cats);
 
     foreach ($cats as $index => $c) {
@@ -255,14 +258,14 @@ function cluster_all_categories(int $topN = 3, int $pauseSec = 2, int $maxTries 
         $name = (string) $c['name'];
 
         // Day 10·7 — per-category pause: skip categories the owner paused.
-        if (function_exists('category_paused') && category_paused($slug)) {
+        if (!in_life_group($slug) && category_paused($slug)) {
             $summary['skipped']++;
             $summary['details'][] = ['category' => $slug, 'name' => $name, 'ok' => false, 'skipped' => true, 'message' => '该栏目已暂停（per-category pause）'];
             continue;
         }
 
         // Skip categories with no fresh material — silent, not a failure.
-        if (count(news_items(['category_slug' => $slug, 'status' => 'new', 'limit' => 1])) === 0) {
+        if (!in_life_group($slug) && count(news_items(['category_slug' => $slug, 'status' => 'new', 'limit' => 1])) === 0) {
             $summary['skipped']++;
             $summary['details'][] = ['category' => $slug, 'name' => $name, 'ok' => false, 'skipped' => true, 'message' => '无待处理素材，已跳过'];
             continue;

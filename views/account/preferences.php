@@ -48,14 +48,17 @@ $currentFreq = (string) $account['preferences']['digest_frequency'];
                         <button type="button" class="prefs-link" data-topics="none">清空</button>
                     </span>
                 </div>
+                <?php foreach (array_combine(['财经', '北美生活'], split_channels($categories)) as $group => $rows): ?>
+                <p class="prefs-label"><?= e($group) ?></p>
                 <div class="prefs-topics">
-                    <?php foreach ($categories as $cat): ?>
+                    <?php foreach ($rows as $cat): ?>
                         <label class="prefs-chip">
                             <input type="checkbox" name="topics[]" value="<?= e($cat['slug']) ?>" <?= in_array($cat['slug'], $account['topics'], true) ? 'checked' : '' ?>>
                             <span><?= e($cat['name']) ?></span>
                         </label>
                     <?php endforeach; ?>
                 </div>
+                <?php endforeach; ?>
             </fieldset>
 
             <div class="cms-form-actions">

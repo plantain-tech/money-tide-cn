@@ -167,6 +167,7 @@ function publish_one_approved_draft(int $draftId): array
     // Picture + 利好/利空 mark. Drawn before the channel posts so their link
     // previews already show it; best-effort — it must never fail the publish.
     try {
+        save_article_guide($articleId, $payload);
         save_article_media_note($articleId, $payload, $bodyText);
         draw_article_image_on_publish($articleId, $payload);
     } catch (Throwable $exception) {
@@ -242,11 +243,14 @@ function assemble_category_newsletter(string $categorySlug, ?string $date = null
         return ['ok' => false, 'message' => '数据库未连接。', 'articles' => 0];
     }
     $date = $date ?: date('Y-m-d');
-    $categoryId = category_id_by_slug($categorySlug);
-    if ($categoryId <= 0) {
+    // The five life channels share one issue: each has a story a day at most.
+    $life = $categorySlug === 'life' || is_life_channel($categorySlug);
+    $categoryIds = array_filter(array_map('category_id_by_slug', $life ? array_keys(LIFE_CHANNELS) : [$categorySlug]));
+    if (!$categoryIds) {
         return ['ok' => false, 'message' => '未知栏目。', 'articles' => 0];
     }
-    $catName = $categorySlug;
+    $categorySlug = $life ? 'life' : $categorySlug;
+    $catName = $life ? '北美生活' : $categorySlug;
     foreach ((function_exists('get_categories') ? get_categories() : []) as $c) {
         if ($c['slug'] === $categorySlug) {
             $catName = (string) $c['name'];
@@ -257,9 +261,9 @@ function assemble_category_newsletter(string $categorySlug, ?string $date = null
     // Today's published articles in this category.
     try {
         $st = $pdo->prepare("SELECT id, title, brief, dek FROM articles
-            WHERE status = 'published' AND category_id = :cid AND DATE(published_at) = :d
+            WHERE status = 'published' AND category_id IN (" . implode(',', $categoryIds) . ") AND DATE(published_at) = :d
             ORDER BY published_at ASC, id ASC");
-        $st->execute(['cid' => $categoryId, 'd' => $date]);
+        $st->execute(['d' => $date]);
         $articles = $st->fetchAll() ?: [];
     } catch (Throwable $exception) {
         return ['ok' => false, 'message' => '查询文章失败：' . $exception->getMessage(), 'articles' => 0];
@@ -273,8 +277,8 @@ function assemble_category_newsletter(string $categorySlug, ?string $date = null
         return ['ok' => false, 'code' => 'withdrawn', 'message' => '这一期已撤下，不再更新。', 'articles' => 0];
     }
     $subject = '钱潮·' . $catName . '早报 · ' . $date;
-    $intro = '今天「' . $catName . '」栏目精选，' . count($articles) . ' 条值得读的信号。';
-    $outro = '本文内容仅供参考，不构成投资建议。';
+    $intro = '今天「' . $catName . '」栏目精选，' . count($articles) . ' 条值得读的' . ($life ? '消息。' : '信号。');
+    $outro = $life ? '内容仅供参考，不构成税务、法律或投资建议。' : '本文内容仅供参考，不构成投资建议。';
 
     // Find existing auto issue for this category+date, else create.
     $issueId = 0;
@@ -315,7 +319,7 @@ function assemble_daily_newsletters(?string $date = null): array
 {
     ensure_auto_publish_schema();
     $summary = ['categories' => 0, 'issues' => 0, 'skipped' => 0, 'details' => []];
-    foreach ((function_exists('get_categories') ? get_categories() : []) as $c) {
+    foreach (array_merge(split_channels(get_categories())[0], [['slug' => 'life', 'name' => '北美生活']]) as $c) {
         $slug = (string) $c['slug'];
         $r = assemble_category_newsletter($slug, $date);
         $summary['categories']++;

@@ -15,9 +15,14 @@ $topicLabels = [
     'global-china' => '出海',
 ];
 $topics = [];
+$lifeTopics = [];
 foreach ((function_exists('get_categories') ? get_categories() : ($categories ?? [])) as $cat) {
     $slug = (string) ($cat['slug'] ?? '');
     if ($slug === '') {
+        continue;
+    }
+    if (is_life_channel($slug)) {
+        $lifeTopics[$slug] = (string) $cat['name'];
         continue;
     }
     $topics[$slug] = $topicLabels[$slug] ?? (string) ($cat['name'] ?? $slug);
@@ -27,8 +32,8 @@ foreach ((function_exists('get_categories') ? get_categories() : ($categories ??
     <?= ui_poster_picture('assets/img/art/markets-2.webp', true) ?>
     <div class="sub-copy">
         <h1>每天早上，用中文看懂钱往哪里流。</h1>
-        <p>钱潮早报把全球市场、商业、科技、加密、政策和理财新闻，整理成一封几分钟读完的中文邮件。</p>
-        <div class="nums"><div><b>5</b><span>分钟读完</span></div><div><b><?= e((string) count($topics)) ?></b><span>个频道</span></div><div><b>0</b><span>元</span></div></div>
+        <p>钱潮早报把全球市场、商业、科技新闻，以及北美的报税、移民和省钱消息，整理成一封几分钟读完的中文邮件。</p>
+        <div class="nums"><div><b>5</b><span>分钟读完</span></div><div><b><?= e((string) count($topics) + count($lifeTopics)) ?></b><span>个频道</span></div><div><b>0</b><span>元</span></div></div>
     </div>
     <div class="sub-form">
         <h2>免费订阅</h2>
@@ -42,12 +47,15 @@ foreach ((function_exists('get_categories') ? get_categories() : ($categories ??
             <input type="hidden" name="source" value="subscribe-page">
             <input type="hidden" name="ref" value="<?= e($referralCode) ?>" data-referral-input>
             <fieldset>
-                <legend>选择你关心的主题</legend>
-                <div class="prefs-topics">
-                    <?php foreach ($topics as $value => $label): ?>
-                        <label class="prefs-chip"><input type="checkbox" name="topics[]" value="<?= e($value) ?>" <?= in_array($value, ['markets', 'tech', 'business'], true) ? 'checked' : '' ?>><span><?= e($label) ?></span></label>
-                    <?php endforeach; ?>
-                </div>
+                <legend>只想看某些频道？<small>不选就是全部</small></legend>
+                <?php foreach (['财经' => $topics, '北美生活' => $lifeTopics] as $group => $rows): ?>
+                    <p class="prefs-label"><?= e($group) ?></p>
+                    <div class="prefs-topics">
+                        <?php foreach ($rows as $value => $label): ?>
+                            <label class="prefs-chip"><input type="checkbox" name="topics[]" value="<?= e($value) ?>"><span><?= e($label) ?></span></label>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endforeach; ?>
             </fieldset>
             <button class="button full-width" type="submit">开始免费订阅</button>
         </form>
