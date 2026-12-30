@@ -270,7 +270,8 @@ function review_desk(): array
         return [];
     }
     try {
-        $rows = $pdo->query("SELECT ar.draft_id, ar.confidence, ar.flags, ar.assessment, d.section_slug, d.draft_payload, d.source_links, d.created_at,
+        $rows = $pdo->query("SELECT ar.draft_id, ar.confidence, ar.flags, ar.assessment, d.section_slug, d.draft_payload, d.source_links, d.created_at, d.status,
+                TIMESTAMPDIFF(SECOND, d.created_at, NOW()) AS age_seconds,
                 (SELECT MAX(sc.score) FROM story_clusters sc WHERE sc.draft_id = d.id) AS news_score
             FROM auto_reviews ar
             INNER JOIN ai_drafts d ON d.id = ar.draft_id
@@ -282,6 +283,7 @@ function review_desk(): array
     foreach ($rows as &$row) {
         $payload = json_decode((string) ($row['draft_payload'] ?? '{}'), true) ?: [];
         unset($row['draft_payload']);
+        $row['seconds_left'] = (string) $row['status'] === 'needs_review' ? draft_seconds_left((int) $row['age_seconds'], $payload) : null;
         $row['draft_id'] = (int) $row['draft_id'];
         $row['title'] = (string) ($payload['title'] ?? '') ?: ('草稿 #' . $row['draft_id']);
         $row['dek'] = (string) ($payload['dek'] ?? '');
@@ -420,40 +422,90 @@ function approve_and_publish_draft(int $draftId): array
     return $result;
 }
 
-/**
- * Drafts sent back in the last 30 days, the editor's own rejections first.
- * Nothing is deleted, so any of them can return to the desk.
- */
-function rejected_drafts(int $limit = 40): array
+/* ── How long a draft waits, and the drafts that were sent back ───────────── */
+
+/** Days a waiting draft is kept: market news goes stale quickly, 北美生活 guides stay useful longer. */
+function draft_keep_days(bool $guide = false): int
 {
-    ensure_auto_review_schema();
-    $pdo = db();
-    if (!$pdo instanceof PDO) {
-        return [];
-    }
-    try {
-        $rows = $pdo->query("SELECT d.id, d.section_slug, d.draft_payload, d.created_at, ar.decided_by, ar.decided_at
-            FROM ai_drafts d LEFT JOIN auto_reviews ar ON ar.draft_id = d.id
-            WHERE d.status = 'rejected' AND COALESCE(ar.decided_at, d.created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-            ORDER BY CASE WHEN COALESCE(ar.decided_by, 'auto_ttl') = 'auto_ttl' THEN 1 ELSE 0 END,
-                COALESCE(ar.decided_at, d.created_at) DESC, d.id DESC LIMIT " . max(1, $limit))->fetchAll() ?: [];
-    } catch (Throwable $exception) {
-        return [];
-    }
-    return array_map(static function (array $row): array {
-        $payload = json_decode((string) $row['draft_payload'], true) ?: [];
-        return [
-            'draft_id' => (int) $row['id'],
-            'section_slug' => (string) $row['section_slug'],
-            'title' => draft_field_text($payload, 'title') ?: ('草稿 #' . (int) $row['id']),
-            'created_at' => (string) $row['created_at'],
-            'rejected_at' => (string) ($row['decided_at'] ?: $row['created_at']),
-            'by_person' => !in_array((string) $row['decided_by'], system_reviewers(), true),
-        ];
-    }, $rows);
+    [$key, $default] = $guide ? ['guide_ttl_days', 7] : ['draft_ttl_days', 3];
+    $days = (int) pipeline_setting($key, (string) $default);
+    return max(1, min(60, $days > 0 ? $days : $default));
 }
 
-/** Put a rejected draft back on the desk, with a fresh 3 days before it expires. It is not published. */
+/** Seconds before an unreviewed draft is sent back. One the editor brought back gets the full time again. */
+function draft_seconds_left(int $ageSeconds, array $payload): int
+{
+    $restored = (int) ($payload['_restored_at'] ?? 0);
+    return draft_keep_days(draft_is_guide($payload)) * 86400 - min($ageSeconds, $restored > 0 ? max(0, time() - $restored) : $ageSeconds);
+}
+
+/** The rule in one sentence, for the desk and the reminder email. */
+function draft_keep_text(): string
+{
+    $news = draft_keep_days();
+    $guide = draft_keep_days(true);
+    return $news === $guide ? $news . ' 天没处理的稿件会自动退回' : '新闻稿 ' . $news . ' 天、北美生活指南 ' . $guide . ' 天没处理会自动退回';
+}
+
+/**
+ * Drafts that were sent back, newest first. Nothing is ever deleted, so any of
+ * them can return to the desk. $filters: q, channel, by ('you' or 'auto').
+ */
+function returned_drafts(array $filters = [], int $page = 1, int $perPage = 20): array
+{
+    ensure_auto_review_schema();
+    $out = ['rows' => [], 'total' => 0, 'page' => 1, 'pages' => 1, 'counts' => ['' => 0, 'you' => 0, 'auto' => 0]];
+    $pdo = db();
+    if (!$pdo instanceof PDO) {
+        return $out;
+    }
+    $system = "'" . implode("','", system_reviewers()) . "'";
+    $by = "CASE WHEN COALESCE(ar.decided_by, '') IN ({$system}) THEN 'auto' ELSE 'you' END";
+    $from = "FROM ai_drafts d LEFT JOIN auto_reviews ar ON ar.draft_id = d.id WHERE d.status = 'rejected'";
+    $params = [];
+    if (($channel = (string) ($filters['channel'] ?? '')) !== '') {
+        $from .= ' AND d.section_slug = :channel';
+        $params['channel'] = $channel;
+    }
+    // Every word must appear in the title or the line under it.
+    foreach (array_slice(preg_split('/\s+/u', trim((string) ($filters['q'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 6) as $i => $word) {
+        $from .= " AND LOWER(CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(d.draft_payload, '$.title')), ''), ' ',
+            COALESCE(JSON_UNQUOTE(JSON_EXTRACT(d.draft_payload, '$.dek')), ''))) LIKE :w{$i} ESCAPE '|'";
+        $params['w' . $i] = '%' . strtr(mb_strtolower($word, 'UTF-8'), ['|' => '||', '%' => '|%', '_' => '|_']) . '%';
+    }
+    try {
+        $count = $pdo->prepare("SELECT {$by} AS who, COUNT(*) AS n {$from} GROUP BY who");
+        $count->execute($params);
+        foreach ($count->fetchAll() ?: [] as $row) {
+            $out['counts'][(string) $row['who']] = (int) $row['n'];
+            $out['counts'][''] += (int) $row['n'];
+        }
+        $who = in_array($filters['by'] ?? '', ['you', 'auto'], true) ? (string) $filters['by'] : '';
+        $out['total'] = $out['counts'][$who];
+        $out['pages'] = max(1, (int) ceil($out['total'] / max(1, $perPage)));
+        $out['page'] = max(1, min($out['pages'], $page));
+        $st = $pdo->prepare("SELECT d.id, d.section_slug, d.draft_payload, d.created_at, ar.decided_at, {$by} AS who {$from}"
+            . ($who !== '' ? " AND {$by} = '{$who}'" : '')
+            . ' ORDER BY COALESCE(ar.decided_at, d.created_at) DESC, d.id DESC LIMIT ' . max(1, $perPage) . ' OFFSET ' . ($out['page'] - 1) * max(1, $perPage));
+        $st->execute($params);
+        foreach ($st->fetchAll() ?: [] as $row) {
+            $payload = json_decode((string) $row['draft_payload'], true) ?: [];
+            $out['rows'][] = [
+                'draft_id' => (int) $row['id'],
+                'section_slug' => (string) $row['section_slug'],
+                'title' => draft_field_text($payload, 'title') ?: ('草稿 #' . (int) $row['id']),
+                'dek' => draft_field_text($payload, 'dek'),
+                'created_at' => (string) $row['created_at'],
+                'returned_at' => (string) ($row['decided_at'] ?: $row['created_at']),
+                'by_person' => $row['who'] === 'you',
+            ];
+        }
+    } catch (Throwable $exception) {
+    }
+    return $out;
+}
+
+/** Put a rejected draft back on the desk, with its full waiting time again. It is not published. */
 function restore_rejected_draft(int $draftId): array
 {
     ensure_auto_review_schema();
@@ -783,7 +835,7 @@ function send_review_reminder(): string
     }
     $html = '<div style="font-family:system-ui,sans-serif;max-width:560px;line-height:1.6">'
         . '<h2 style="margin:0 0 6px">今天先看这 ' . count($picks) . ' 篇</h2>'
-        . '<p style="margin:0 0 16px;color:#444">共 ' . count($desk) . ' 篇等你审稿。没有你的批准，文章不会发布；3 天没处理的稿件会自动退回。</p>'
+        . '<p style="margin:0 0 16px;color:#444">共 ' . count($desk) . ' 篇等你审稿。没有你的批准，文章不会发布；' . draft_keep_text() . '。</p>'
         . '<ol style="padding-left:20px;margin:0 0 20px">' . $items . '</ol>'
         . '<p><a href="' . $esc(canonical_url('admin/review-queue')) . '" style="display:inline-block;background:#111;color:#fff;padding:11px 18px;text-decoration:none;font-weight:700">打开审稿台</a></p></div>';
     $result = send_email_via_provider($settings['email'], '钱潮审稿：' . count($desk) . ' 篇等你批准', $html);

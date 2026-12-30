@@ -686,7 +686,8 @@ function prune_old_news_items(int $days = 30): int
  *
  *   news_ttl_days     (default 10) — unprocessed/clustered raw items older than this
  *   cluster_ttl_days  (default 4)  — candidate/selected topics never written in time
- *   draft_ttl_days    (default 7)  — drafts stuck in human review, auto-retired
+ *   draft_ttl_days    (default 3)  — news drafts nobody reviewed, sent back (never deleted)
+ *   guide_ttl_days    (default 7)  — the same for 北美生活 guides
  */
 function pipeline_cleanup(): array
 {
@@ -701,7 +702,6 @@ function pipeline_cleanup(): array
     };
     $newsTtl = $ttl('news_ttl_days', 10, 2, 60);
     $clusterTtl = $ttl('cluster_ttl_days', 4, 1, 30);
-    $draftTtl = $ttl('draft_ttl_days', 3, 1, 60);
 
     try {
         // 1) Stale raw news: unprocessed 'new'/'clustered' past the news TTL, plus
@@ -728,14 +728,13 @@ function pipeline_cleanup(): array
     try {
         // 3) Stale review drafts: auto-retire drafts stuck in the human queue past the
         //    TTL so they don't pile up as garbage. Mark rejected + close their review row.
-        $ids = $pdo->prepare("SELECT id, draft_payload FROM ai_drafts WHERE status = 'needs_review' AND created_at < DATE_SUB(NOW(), INTERVAL :d DAY)");
-        $ids->bindValue('d', $draftTtl, PDO::PARAM_INT);
+        $ids = $pdo->prepare("SELECT id, draft_payload, TIMESTAMPDIFF(SECOND, created_at, NOW()) AS age FROM ai_drafts
+            WHERE status = 'needs_review' AND created_at < DATE_SUB(NOW(), INTERVAL :d DAY)");
+        $ids->bindValue('d', min(draft_keep_days(), draft_keep_days(true)), PDO::PARAM_INT);
         $ids->execute();
         $list = [];
         foreach ($ids->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-            // One the editor brought back gets the full time again.
-            $restored = (int) ((json_decode((string) $row['draft_payload'], true) ?: [])['_restored_at'] ?? 0);
-            if ($restored < time() - $draftTtl * 86400) {
+            if (draft_seconds_left((int) $row['age'], json_decode((string) $row['draft_payload'], true) ?: []) <= 0) {
                 $list[] = (int) $row['id'];
             }
         }

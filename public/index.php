@@ -2149,11 +2149,14 @@ if ($route === 'admin/autopilot') {
             if (isset($_POST['draft_ttl_days'])) {
                 set_pipeline_setting('draft_ttl_days', (string) max(1, min(60, (int) $_POST['draft_ttl_days'])));
             }
+            if (isset($_POST['guide_ttl_days'])) {
+                set_pipeline_setting('guide_ttl_days', (string) max(1, min(60, (int) $_POST['guide_ttl_days'])));
+            }
             $flash = '已保存流水线设置。';
         } elseif ($action === 'cleanup') {
             @set_time_limit(120);
             $cl = function_exists('pipeline_cleanup') ? pipeline_cleanup() : ['news' => 0, 'clusters' => 0, 'drafts' => 0];
-            $flash = '🧹 清理完成：过期素材 ' . (int) $cl['news'] . ' 条 · 过期选题 ' . (int) $cl['clusters'] . ' 个 · 过期草稿 ' . (int) $cl['drafts'] . ' 篇已清理。';
+            $flash = '🧹 清理完成：过期素材 ' . (int) $cl['news'] . ' 条 · 过期选题 ' . (int) $cl['clusters'] . ' 个已删除 · 过期草稿 ' . (int) $cl['drafts'] . ' 篇已移到「已退回」。';
         } elseif ($action === 'save_pauses') {
             // Per-category pause: POST sends the slugs that should KEEP running;
             // anything not checked is paused.
@@ -2297,7 +2300,7 @@ if ($route === 'admin/review-queue') {
         'adminCategories' => admin_categories(),
         'picks' => $picks,
         'others' => $others,
-        'rejected' => rejected_drafts(),
+        'returned' => returned_drafts([], 1, 5),
         'undo' => (int) ($_GET['undo'] ?? 0),
         'approvedToday' => reviewed_today_count(),
         'summary' => auto_review_summary(),
@@ -2305,6 +2308,24 @@ if ($route === 'admin/review-queue') {
         'editorName' => editor_name(),
         'flash' => $flash,
         'aiReady' => ai_provider_status(),
+    ]);
+    exit;
+}
+
+// Every draft that was sent back, by the editor or because its time ran out.
+if ($route === 'admin/returned') {
+    require_admin();
+    $filters = [
+        'q' => mb_substr(trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : ''), 0, 80, 'UTF-8'),
+        'channel' => is_string($_GET['channel'] ?? null) ? $_GET['channel'] : '',
+        'by' => is_string($_GET['by'] ?? null) ? $_GET['by'] : '',
+    ];
+    render_page('admin/returned', [
+        'site' => $site,
+        'categories' => $categories,
+        'adminCategories' => admin_categories(),
+        'filters' => $filters,
+        'returned' => returned_drafts($filters, (int) ($_GET['page'] ?? 1)),
     ]);
     exit;
 }

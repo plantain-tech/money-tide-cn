@@ -2,14 +2,22 @@
 $pageTitle = '审稿台 - 钱潮 Money Tide';
 $catName = array_column($adminCategories, 'name', 'slug');
 $total = count($picks) + count($others);
-$row = static function (array $item) use ($catName): string {
+// How long before a waiting draft goes to 已退回
+$left = static function (?int $seconds): string {
+    if ($seconds === null) {
+        return '';
+    }
+    $text = $seconds <= 0 ? '马上自动退回' : ($seconds < 86400 ? max(1, (int) floor($seconds / 3600)) . ' 小时后自动退回' : '还剩 ' . (int) floor($seconds / 86400) . ' 天');
+    return '<b class="desk-left' . ($seconds < 86400 ? ' is-soon' : '') . '">' . $text . '</b>';
+};
+$row = static function (array $item) use ($catName, $left): string {
     $facts = [$item['sources'] . ' 个来源', $item['flags'] ? count($item['flags']) . ' 处要核对' : 'AI 没标出疑点'];
     if ($item['high_flags'] > 0) {
         $facts[] = '其中 ' . $item['high_flags'] . ' 处高风险';
     }
     return '<li class="desk-item">'
         . '<a class="desk-link" href="' . e(url('admin/review/' . $item['draft_id'])) . '">'
-        . '<small>' . e((string) ($catName[(string) $item['section_slug']] ?? $item['section_slug'])) . '，' . time_ago_html($item['created_at']) . '</small>'
+        . '<small>' . e((string) ($catName[(string) $item['section_slug']] ?? $item['section_slug'])) . '，' . time_ago_html($item['created_at']) . $left($item['seconds_left']) . '</small>'
         . '<strong>' . e($item['title']) . '</strong>'
         . ($item['dek'] !== '' ? '<span>' . e($item['dek']) . '</span>' : '')
         . '<em' . ($item['high_flags'] > 0 ? ' class="is-high"' : '') . '>' . e(implode('，', $facts)) . '</em></a>'
@@ -21,9 +29,10 @@ $row = static function (array $item) use ($catName): string {
     <div class="admin-topbar">
         <div>
             <h1>审稿台</h1>
-            <p>没有你的批准，任何文章都不会发布。每天批准 3 到 5 篇就够了，3 天没处理的稿件会自动退回。</p>
+            <p>没有你的批准，任何文章都不会发布。每天批准 3 到 5 篇就够了，<?= e(draft_keep_text()) ?>，不会删除。</p>
         </div>
         <div class="admin-actions">
+            <a class="ghost-link" href="<?= e(url('admin/returned')) ?>">已退回</a>
             <a class="ghost-link" href="<?= e(url('admin/articles')) ?>">文章管理</a>
             <a class="ghost-link" href="<?= e(url('admin')) ?>">工作台</a>
         </div>
@@ -56,20 +65,12 @@ $row = static function (array $item) use ($catName): string {
         </details>
     <?php endif; ?>
 
-    <?php if ($rejected): ?>
+    <?php if ($returned['total'] > 0): ?>
         <details class="desk-more" id="rejected">
-            <summary>已退回 <?= count($rejected) ?> 篇，可以恢复</summary>
-            <p class="news-action-hint">最近 30 天退回的稿件，你自己退回的排在前面。恢复后会回到待审，不会直接发布。</p>
-            <ul class="desk-list"><?php foreach ($rejected as $item): ?>
-                <li class="desk-item">
-                    <a class="desk-link" href="<?= e(url('admin/review/' . $item['draft_id'])) ?>">
-                        <small><?= e((string) ($catName[$item['section_slug']] ?? $item['section_slug'])) ?>，<?= time_ago_html($item['created_at']) ?>写好</small>
-                        <strong><?= e($item['title']) ?></strong>
-                        <span><?= $item['by_person'] ? '你' : '超过 3 天没处理，自动' ?>退回，<?= time_ago_html($item['rejected_at']) ?></span>
-                    </a>
-                    <form method="post" action="<?= e(url('admin/review-queue')) ?>"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="<?= $item['draft_id'] ?>"><button class="button button-small" type="submit" aria-label="恢复：<?= e($item['title']) ?>">恢复</button></form>
-                </li>
-            <?php endforeach; ?></ul>
+            <summary>已退回 <?= number_format($returned['total']) ?> 篇，可以恢复</summary>
+            <p class="news-action-hint">稿件不会删除。恢复后回到待审，不会直接发布。</p>
+            <ul class="desk-list"><?php foreach ($returned['rows'] as $item): ?><?php require __DIR__ . '/partials/returned-item.php'; ?><?php endforeach; ?></ul>
+            <p><a class="button button-small" href="<?= e(url('admin/returned')) ?>"><?= $returned['pages'] > 1 ? '搜索和查看全部 ' . number_format($returned['total']) . ' 篇' : '搜索已退回的稿件' ?></a></p>
         </details>
     <?php endif; ?>
 
