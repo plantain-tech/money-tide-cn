@@ -223,10 +223,11 @@ if (top) {
             change.textContent = '';
             if (mark) { const arrow = document.createElement('span'); arrow.className = 'ticker-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = mark; change.append(arrow); }
             change.append(line);
-            change.className = m.dir > 0 ? 'is-up' : m.dir < 0 ? 'is-down' : '';
+            const good = key === 'vix' ? -m.dir : m.dir; // a rising VIX is bad news
+            change.className = good > 0 ? 'is-up' : good < 0 ? 'is-down' : '';
         }
         if (closed.hidden === !!m.closed) closed.hidden = !m.closed;
-        const title = `数据截至北京时间 ${m.asof}，点击查看实时行情（Yahoo Finance）`;
+        const title = (key === 'vix' ? 'VIX 上涨代表市场更紧张，所以涨为红、跌为绿。' : '') + `数据截至北京时间 ${m.asof}，点击查看实时行情（Yahoo Finance）`;
         if (m.asof && $('a', item).title !== title) $('a', item).title = title;
         if (text(price, m.price || '—')) replay(price, 'market-flash');
     });
@@ -270,7 +271,15 @@ if (top) {
             row.style.setProperty('--p', part / 25);
             row.classList.toggle('is-up', part > 0);
             row.classList.toggle('is-down', part < 0);
-            if (text($('b', row), (part < 0 ? '-' : '+') + Math.abs(part).toFixed(1))) replay($('b', row), 'market-flash');
+            if (text($('b', row), (part < 0 ? '-' : '+') + Math.abs(part).toFixed(1) + ' 分')) replay($('b', row), 'market-flash');
+            const fact = (m.facts || {})[row.dataset.moodPart];
+            if (fact) {
+                const [before, move, after] = $('small', row).children;
+                text(before, fact[0]);
+                text(move, fact[1]);
+                move.className = fact[2];
+                text(after, fact[3]);
+            }
         });
         if (moved) {
             const delta = $('[data-mood-delta]', panel);

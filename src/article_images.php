@@ -728,7 +728,8 @@ function signal_tally(int $hours = 24): array
  * the four stock indexes' moves, the VIX, and today's good/bad news.
  * Null when there is no market data, so nothing is ever made up.
  *
- * parts: how far each of the three moved the score from 50.
+ * parts: how many points each of the three moved the score from 50.
+ * facts: the real numbers behind the points, as [text, move, colour class, text].
  * state: live (last trade under 3 minutes old) | late (trading, but the source is behind) | closed.
  */
 function market_mood(?array $market = null): ?array
@@ -756,14 +757,23 @@ function market_mood(?array $market = null): ?array
         return null;
     }
     $clamp = static fn (float $value, float $max): float => max(-$max, min($max, $value));
-    $parts = ['index' => $clamp(array_sum($moves) / count($moves) * 15, 25)];
+    $arrow = static fn (float $pct): string => (round($pct, 2) > 0 ? '▲' : (round($pct, 2) < 0 ? '▼' : '')) . sprintf('%.2f%%', abs($pct));
+    $average = array_sum($moves) / count($moves);
+    $parts = ['index' => $clamp($average * 15, 25)];
+    $facts = ['index' => ['平均', $arrow($average), round($average, 2) <=> 0.0, '']];
+    // VIX measures fear, so a high or rising VIX takes points away: its level against 20, then today's move.
     $vix = $number($market['vix']['price'] ?? '');
     if ($vix !== null) {
-        $parts['vix'] = $clamp((20 - $vix) * 1.5, 15);
+        $rise = $number($market['vix']['pct'] ?? '');
+        $parts['vix'] = $clamp($clamp((20 - $vix) * 1.5, 15) - ($rise ?? 0) * 0.5, 15);
+        $level = $vix < 15 ? '平静' : ($vix < 20 ? '偏平静' : ($vix < 25 ? '偏紧张' : ($vix < 30 ? '紧张' : '高度紧张')));
+        $turn = $rise === null || abs($rise) < 1 ? '' : ($rise > 0 ? '，恐慌在升温' : '，恐慌在降温');
+        $facts['vix'] = [number_format($vix, 2), $rise === null ? '' : $arrow($rise), 0.0 <=> round($rise ?? 0, 2), $level . $turn];
     }
     [$good, $bad] = signal_balance();
     if ($good + $bad >= 4) {
         $parts['news'] = ($good - $bad) / ($good + $bad) * 10;
+        $facts['news'] = ['24 小时内利好 ' . $good . ' 条，利空 ' . $bad . ' 条', '', 0, ''];
     }
     $score = (int) round(max(0, min(100, 50 + array_sum($parts))));
     $label = $score < 25 ? '悲观' : ($score < 45 ? '谨慎' : ($score <= 55 ? '中性' : ($score < 75 ? '偏乐观' : '乐观')));
@@ -774,6 +784,7 @@ function market_mood(?array $market = null): ?array
         'label' => $label,
         'tone' => $score < 45 ? 'low' : ($score <= 55 ? 'mid' : 'high'),
         'parts' => array_map(static fn (float $part): float => round($part, 1), $parts),
+        'facts' => array_map(static fn (array $f): array => [$f[0], $f[1], $f[2] > 0 ? 'is-up' : ($f[2] < 0 ? 'is-down' : ''), $f[3]], $facts),
         'state' => $state,
         'note' => ['live' => '实时', 'closed' => '休市中', 'late' => '盘中，约晚 ' . max(5, (int) round($lag / 300) * 5) . ' 分钟'][$state],
         'time' => $newest,

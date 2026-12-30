@@ -134,8 +134,10 @@ function ui_mood_panel(): string
     $rows = '';
     foreach (['index' => '四大股指涨跌', 'vix' => 'VIX 恐慌指数', 'news' => '今日利好利空'] as $key => $name) {
         $part = $mood['parts'][$key] ?? null;
+        $fact = $mood['facts'][$key] ?? ['', '', '', ''];
         $rows .= '<li data-mood-part="' . $key . '" class="' . ($part > 0 ? 'is-up' : ($part < 0 ? 'is-down' : '')) . '" style="--p:' . round(($part ?? 0) / 25, 3) . '"' . ($part === null ? ' hidden' : '') . '>'
-            . '<span>' . $name . '</span><i aria-hidden="true"></i><b>' . sprintf('%+.1f', $part ?? 0) . '</b></li>';
+            . '<span>' . $name . '</span><i aria-hidden="true"></i><b>' . sprintf('%+.1f 分', $part ?? 0) . '</b>'
+            . '<small><span>' . e($fact[0]) . '</span><em class="' . $fact[2] . '">' . e($fact[1]) . '</em><span>' . e($fact[3]) . '</span></small></li>';
     }
     return '<div class="rv mm s-' . $mood['state'] . '" id="mood" data-mood-panel style="--s:' . $mood['score'] . '">'
         . '<div class="head s"><h2>今日市场情绪</h2>' . ui_mood_chip() . '</div>'
@@ -144,7 +146,11 @@ function ui_mood_panel(): string
         . '<div class="gauge"><div><s></s><i></i></div><em data-mood-delta aria-hidden="true"></em></div>'
         . '<div class="scale"><span>悲观</span><span>中性</span><span>乐观</span></div>'
         . '<ul class="mm-parts">' . $rows . '</ul>'
-        . '<p class="how">从 50 分起，由上面几项加减得出，仅供参考。</p></div>';
+        . '<details class="mm-how"><summary>分数怎么算？</summary><p>从 50 分起，加减上面三项，仅供参考，不是投资建议。</p><dl>'
+        . '<dt>四大股指涨跌</dt><dd>标普500、纳斯达克、道指和恒生的平均涨跌。每涨 1% 加 15 分，每跌 1% 减 15 分，最多 25 分。</dd>'
+        . '<dt>VIX 恐慌指数</dt><dd>VIX 越高，市场越害怕。以 20 为界，每低 1 点加 1.5 分，每高 1 点减 1.5 分。当天每上涨 1% 再减 0.5 分，下跌则加分。合计最多 15 分。</dd>'
+        . '<dt>今日利好利空</dt><dd>过去 24 小时利好多就加分，利空多就减分，最多 10 分。</dd>'
+        . '<dt>怎么看总分</dt><dd>0 到 24 悲观，25 到 44 谨慎，45 到 55 中性，56 到 74 偏乐观，75 到 100 乐观。</dd></dl></details></div>';
 }
 
 /* ── 北美生活 ─────────────────────────────────────────────────────────────── */
@@ -328,9 +334,9 @@ function next_tax_day(): DateTimeImmutable
 }
 
 /** Moving market strip; public.js keeps the numbers current. */
-function market_title(string $asOf): string
+function market_title(string $asOf, string $key = ''): string
 {
-    return ($asOf !== '' ? '数据截至北京时间 ' . $asOf . '，' : '') . '点击查看实时行情（Yahoo Finance）';
+    return ($key === 'vix' ? 'VIX 上涨代表市场更紧张，所以涨为红、跌为绿。' : '') . ($asOf !== '' ? '数据截至北京时间 ' . $asOf . '，' : '') . '点击查看实时行情（Yahoo Finance）';
 }
 
 function ui_market_strip(): string
@@ -340,10 +346,11 @@ function ui_market_strip(): string
     foreach (['sp500', 'nasdaq', 'dow', 'hsi', 'gold', 'btc', 'brent', 'vix'] as $key) {
         $m = is_array($market[$key] ?? null) ? $market[$key] : [];
         $dir = (int) ($m['dir'] ?? 0);
-        $html .= '<li data-market-item="' . $key . '"><a href="' . e(market_page_url($key)) . '" target="_blank" rel="noopener" title="' . e(market_title((string) ($m['asof'] ?? ''))) . '">'
+        $good = $key === 'vix' ? -$dir : $dir; // a rising VIX is bad news
+        $html .= '<li data-market-item="' . $key . '"><a href="' . e(market_page_url($key)) . '" target="_blank" rel="noopener" title="' . e(market_title((string) ($m['asof'] ?? ''), $key)) . '">'
             . '<b>' . e((string) ($m['label'] ?? strtoupper($key))) . '</b>'
             . '<span data-market-price>' . e((string) ($m['price'] ?? '—')) . '</span>'
-            . '<span data-market-change class="' . ($dir > 0 ? 'is-up' : ($dir < 0 ? 'is-down' : '')) . '">'
+            . '<span data-market-change class="' . ($good > 0 ? 'is-up' : ($good < 0 ? 'is-down' : '')) . '">'
             . ($dir !== 0 ? '<span class="ticker-arrow" aria-hidden="true">' . ($dir > 0 ? '▲' : '▼') . '</span>' : '')
             . e(trim((string) ($m['change'] ?? '') . ' ' . (string) ($m['pct'] ?? ''))) . '</span>'
             . '<i data-market-closed' . (empty($m['closed']) ? ' hidden' : '') . '>休市</i></a></li>';
