@@ -2135,10 +2135,12 @@ if ($route === 'admin/autopilot') {
             set_pipeline_setting('autopilot_enabled', $now);
             $flash = $now === '1' ? '🟢 自动驾驶已开启 —— Cron 将按计划自动运行整条流水线。' : '🔴 自动驾驶已关闭 —— Cron 运行时会跳过，所有动作回到手动。';
         } elseif ($action === 'save_settings') {
-            set_pipeline_setting('synthesize_limit', (string) max(1, min(24, (int) ($_POST['synthesize_limit'] ?? 8))));
-            set_pipeline_setting('assess_limit', (string) max(1, min(24, (int) ($_POST['assess_limit'] ?? 8))));
-            set_pipeline_setting('publish_limit', (string) max(1, min(50, (int) ($_POST['publish_limit'] ?? 12))));
-            set_pipeline_setting('stage_pause', (string) max(0, min(60, (int) ($_POST['stage_pause'] ?? 8))));
+            // Two forms on the page save here: change only the fields that were sent.
+            foreach (['synthesize_limit' => [1, 24], 'assess_limit' => [1, 24], 'publish_limit' => [1, 50], 'stage_pause' => [0, 60]] as $key => [$min, $max]) {
+                if (isset($_POST[$key])) {
+                    set_pipeline_setting($key, (string) max($min, min($max, (int) $_POST[$key])));
+                }
+            }
             // Freshness TTLs (auto-cleanup of stale backlog).
             if (isset($_POST['news_ttl_days'])) {
                 set_pipeline_setting('news_ttl_days', (string) max(2, min(60, (int) $_POST['news_ttl_days'])));
@@ -2199,6 +2201,11 @@ if ($route === 'admin/autopilot') {
                     $flash = '重建失败：' . $exception->getMessage();
                 }
             }
+        }
+        // Load the page again: it then shows the new values, and a refresh repeats nothing.
+        if ($runResult === null) {
+            header('Location: ' . url('admin/autopilot') . '?flash=' . rawurlencode($flash));
+            exit;
         }
     }
     // Day 10·6 — unified revenue + automation overview (one screen).

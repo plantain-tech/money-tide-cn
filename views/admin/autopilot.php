@@ -175,7 +175,8 @@ $on = !empty($config['enabled']);
             </form>
             <form method="post" action="<?= e(url('admin/autopilot')) ?>" class="cms-form" style="margin-top:.6rem">
                 <input type="hidden" name="action" value="cleanup">
-                <div class="cms-form-actions"><button class="button" type="submit">🧹 立即清理过期内容</button></div>
+                <div class="cms-form-actions"><button class="button" type="submit" aria-describedby="cleanup-note" data-confirm="现在清理过期内容？" data-confirm-sub="过期的素材和选题会从数据库永久删除，无法恢复。过期的稿件只会移到「已退回」，可以恢复。已发布的文章和早报不受影响。" data-confirm-title="清理过期内容" data-confirm-confirm="清理" data-confirm-variant="danger">🧹 立即清理过期内容</button></div>
+                <p class="news-action-hint" id="cleanup-note"><strong>永久删除：</strong>过期的素材（从新闻源收集的标题和摘要）和选题。<br><strong>保留：</strong>过期的稿件会移到<a href="<?= e(url('admin/returned')) ?>">已退回</a>，可以恢复；已发布的文章和早报不受影响。<br>系统每 4 小时自动清理一次，平时不用手动点。</p>
             </form>
             <?php if ($lastCleanAt !== ''): ?>
                 <p class="news-action-hint">上次清理：<?= e($lastCleanAt) ?><?= $lastCleanSum !== '' ? '（' . e($lastCleanSum) . '）' : '' ?></p>

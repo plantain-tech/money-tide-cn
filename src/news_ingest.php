@@ -754,7 +754,7 @@ function pipeline_cleanup(): array
 
     if (($out['news'] + $out['clusters'] + $out['drafts']) > 0 && function_exists('set_pipeline_setting')) {
         set_pipeline_setting('last_cleanup_at', date('Y-m-d H:i:s'));
-        set_pipeline_setting('last_cleanup_summary', '素材 ' . $out['news'] . ' · 选题 ' . $out['clusters'] . ' · 草稿 ' . $out['drafts']);
+        set_pipeline_setting('last_cleanup_summary', '删除素材 ' . $out['news'] . ' 条、选题 ' . $out['clusters'] . ' 个，' . $out['drafts'] . ' 篇稿件移到已退回');
     }
     return $out;
 }
