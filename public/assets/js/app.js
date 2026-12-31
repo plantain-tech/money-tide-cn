@@ -1568,9 +1568,13 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         ok.textContent = n ? '有 ' + n + ' 处要看。' : flags ? '已对照小红书规则，没有发现问题。发布前自己再读一遍。' : '没有发现网址、引流或荐股的说法。';
     }
     var saveTimer;
+    // Did the editor change anything, or is this still the AI's own text?
+    function touched() {
+        return !!(note && note.edited) || fields[2].value !== (version === 'note' && note ? note.text : original[2]) || !!fields[1].value.trim() || fields[0].value !== original[0];
+    }
     function keep() {
         texts[version] = fields[2].value;
-        try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }), version: version, texts: texts, stamp: note && note.stamp || '' })); } catch (e) { /* storage off */ }
+        try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }), version: version, texts: texts, stamp: note && note.stamp || '', mine: touched() || fields[3].value !== original[3] })); } catch (e) { /* storage off */ }
         clearTimeout(saveTimer);
         saveTimer = version === 'note' && note ? setTimeout(save, 1200) : 0;
     }
@@ -1582,7 +1586,7 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         saveTimer = 0;
         if (version !== 'note' || !note) return;
         // Untouched AI text stays the AI's, so the hourly job may still improve it.
-        if (!note.edited && fields[2].value === note.text && !fields[1].value.trim() && fields[0].value === original[0]) return;
+        if (!touched()) return;
         ask('save', { title: fields[0].value, intro: fields[1].value, text: fields[2].value }).then(function (r) {
             if (!r.ok) return;
             note.stamp = r.stamp;
@@ -1776,7 +1780,7 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
             if (kept) fields[3].value = kept.now[3];
             if (mine && mine !== note.text && mine !== original[2]) older = mine;
             if (prepared.stale) message = '文章在你修改之后有变动，请再核对一遍。';
-        } else if (kept && kept.now.join('\n') !== kept.original.join('\n')) {
+        } else if (kept && kept.mine !== false && kept.now.join('\n') !== kept.original.join('\n')) {
             fields.forEach(function (f, i) { f.value = kept.now[i]; });
             version = kept.version || 'article';
             if (kept.texts && kept.texts.note) texts.note = kept.texts.note;
