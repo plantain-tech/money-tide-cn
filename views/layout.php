@@ -131,7 +131,6 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
             <nav class="nav" id="nav" aria-label="主导航">
                 <a href="<?= e(url()) ?>"<?= $isActive('') ?>>首页</a>
                 <a href="<?= e(url('latest')) ?>"<?= $isActive('latest') ?>>最新</a>
-                <a href="<?= e(url('life')) ?>"<?= $isActive('life') ?>>北美生活</a>
                 <details class="drop">
                     <summary>频道<?= ui_icon('down') ?></summary>
                     <div>
@@ -147,8 +146,6 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                 </details>
                 <a href="<?= e(url('newsletter')) ?>"<?= $isActive('newsletter') ?>>早报</a>
                 <a href="<?= e(url('topics')) ?>"<?= $isActive('topics') ?>>话题</a>
-                <a href="<?= e(url('checklist')) ?>?from=nav"<?= $isActive('checklist') ?>>新移民清单</a>
-                <a href="<?= e(url('services')) ?>"<?= $isActive('services') ?>>企业服务</a>
             </nav>
             <div class="right">
                 <?= ui_mood_chip(true) ?>
