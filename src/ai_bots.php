@@ -413,7 +413,7 @@ function call_ollama_story_brief_api(string $prompt): array
     ];
     [$raw, $error, $status] = ai_http_post('https://ollama.com/api/chat', $payload, (string) app_config('ai.ollama_api_key', ''), 90);
     if ($raw === false || $status >= 400) {
-        return ['ok' => false, 'message' => 'Ollama Cloud API failed: ' . ($error ?: 'HTTP ' . $status)];
+        return ['ok' => false, 'message' => 'AI 没有回应：' . ($error ?: 'HTTP ' . $status)];
     }
     $decoded = json_decode((string) $raw, true);
     $payload = decode_ai_json_object((string) ($decoded['message']['content'] ?? ''));

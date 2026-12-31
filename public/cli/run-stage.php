@@ -98,6 +98,7 @@ set_pipeline_setting($lockKey, date('Y-m-d H:i:s'));
 $budgetSec = $stage === 'ingest' ? 840 : 1200; // the strong models take a minute or two per call
 $cfg = pipeline_config();
 $elapsed = static fn (): float => microtime(true) - $startedAt;
+$skipped = []; // why a channel got no new topics: code => count
 $stages = [
     'ingest' => ['new_items' => 0],
     'cluster' => ['clusters' => 0],
@@ -127,6 +128,10 @@ try {
             }
             $cr = cluster_news_for_category($slug);
             $stages['cluster']['clusters'] += (int) ($cr['clusters'] ?? 0);
+            if (empty($cr['clusters'])) {
+                $why = $life ? 'life' : (string) ($cr['code'] ?? '');
+                $skipped[$why] = ($skipped[$why] ?? 0) + 1;
+            }
             stage_out('cluster ' . ($life ? '北美生活' : $slug) . ': +' . (int) ($cr['clusters'] ?? 0)
                 . (($life || empty($cr['ok'])) && !empty($cr['message']) ? ' · ' . $cr['message'] : ''));
             sleep(2);
@@ -157,6 +162,7 @@ try {
             }
         }
         stage_out('synthesize: ' . count($ids) . ' clusters queued');
+        $stages['synthesize']['queued'] = count($ids);
         foreach ($ids as $cid) {
             if ($elapsed() > $budgetSec) {
                 stage_out('budget reached during synthesis — remaining resume next tick.');
@@ -215,6 +221,17 @@ $summary = sprintf(
     $stages['publish']['articles'],
     $stages['assemble']['issues']
 );
+
+if ($stage === 'ingest' && $stages['cluster']['clusters'] === 0 && $skipped) {
+    $reasons = [];
+    foreach (['backlog' => '%d 个栏目还有待写的选题', 'thin' => '%d 个栏目新素材太少', 'empty' => '%d 个栏目没有新素材', 'life' => '北美生活今天已选好或没有新素材',
+        'ai_error' => '%d 个栏目 AI 没有回应', 'parse' => '%d 个栏目 AI 返回无效', 'quota' => '免费额度用完'] as $code => $text) {
+        if (isset($skipped[$code])) {
+            $reasons[] = sprintf($text, $skipped[$code]);
+        }
+    }
+    $summary .= $reasons ? ' · 没选新题：' . implode('，', $reasons) : '';
+}
 
 db(true);
 log_pipeline_run('cron:' . $stage, 'ok', $stages, $summary, $duration);

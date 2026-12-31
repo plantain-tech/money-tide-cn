@@ -73,6 +73,8 @@ function synthesize_cluster_to_draft(int $clusterId): array
 
     $input = cluster_draft_input($cluster);
     if ($input === null) {
+        // It can never be written. Left as 'selected' it would take a slot in every run and block its channel.
+        db()->exec("UPDATE story_clusters SET status = 'skipped' WHERE id = " . $clusterId . " AND status = 'selected'");
         return ['ok' => false, 'code' => 'empty', 'message' => '该 cluster 没有可用的来源素材。'];
     }
     $material = $input['material'];

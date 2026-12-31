@@ -111,8 +111,14 @@ function pipeline_analytics_summary(int $days = 14): array
             $durationSum += $dur;
             $durationRuns++;
         }
-        // Throttle heuristic: had material (selected clusters) but 0 drafts.
-        if ($c['draft'] === 0 && $c['cluster'] > 0) {
+        // Likely throttled: there were topics to write, but no draft came out. The split crons
+        // pick, write and publish in separate runs, so only a run that writes can tell.
+        $toWrite = match ((string) ($run['trigger_type'] ?? '')) {
+            'cron:ingest', 'cron:publish' => 0,
+            'cron:synthesize' => (int) ($run['stages']['synthesize']['queued'] ?? 0),
+            default => $c['cluster'],
+        };
+        if ($c['draft'] === 0 && $toWrite > 0) {
             $zeroDraftRuns++;
         }
         $dayKey = date('Y-m-d', strtotime((string) $run['started_at']));

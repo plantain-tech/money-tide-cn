@@ -183,10 +183,10 @@ function cluster_news_for_category(string $categorySlug, int $topN = 3): array
                 $ids[] = $rid;
             }
         }
-        $primaryUrl = '';
-        if ($ids) {
-            $primaryUrl = (string) ($idIndex[$ids[0]]['url'] ?? '');
+        if (!$ids) {
+            continue; // no real source behind it: nothing to write from, and the AI may have made it up
         }
+        $primaryUrl = (string) ($idIndex[$ids[0]]['url'] ?? '');
         $score = max(0, min(100, (int) round((float) ($cl['score'] ?? 0))));
         $normalized[] = [
             'headline' => mb_substr($headline, 0, 480, 'UTF-8'),
@@ -196,6 +196,9 @@ function cluster_news_for_category(string $categorySlug, int $topN = 3): array
             'ids' => $ids,
             'primary_url' => $primaryUrl,
         ];
+    }
+    if (!$normalized) {
+        return ['ok' => false, 'code' => 'parse', 'message' => 'AI 给的选题都没有来源。', 'clusters' => 0];
     }
     usort($normalized, static fn ($a, $b): int => $b['score'] <=> $a['score']);
 
