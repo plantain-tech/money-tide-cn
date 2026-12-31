@@ -187,7 +187,7 @@ function xhs_title_ideas(array $article): array
     if (!$provider['ready'] || !ai_usage_allowed()) {
         return ['ok' => false, 'message' => $provider['ready'] ? '今天的 AI 额度用完了，请自己写一个。' : (string) $provider['message']];
     }
-    $prompt = '请为下面这篇财经文章写 3 个小红书标题。每个标题 10 到 18 个字，必须是意思完整的一句话，只写文章里有的事实。'
+    $prompt = '请为下面这篇文章写 3 个小红书标题。每个标题 10 到 18 个字，必须是意思完整的一句话，只写文章里有的事实。'
         . '不夸张，不预测涨跌，不给买卖建议，不用 emoji、书名号和网址，三个标题角度不同。'
         . "\n\n原标题：" . $article['title'] . "\n摘要：" . $article['dek'] . "\n一句话看懂：" . $article['brief'] . "\n为什么重要：" . $article['why_it_matters']
         . "\n\n公司名和人名只写中文，不加英文括注。"
@@ -221,12 +221,32 @@ function xhs_tags(array $names): array
 /** Title, text and tags for one article (a row of `articles`). A line starting with "## " is a heading. */
 function xhs_note(array $article, array $tagNames, string $topic = ''): array
 {
+    $guide = article_guide((int) ($article['id'] ?? 0));
     $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
     $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));
     // The closing line below already says this once.
     $paragraphs = array_values(array_filter($paragraphs, static fn (string $p): bool => mb_strlen($p, 'UTF-8') > 45 || !preg_match('/不构成.{0,12}建议/u', $p)));
     $lead = $plain('brief') !== '' ? $plain('brief') : $plain('dek');
-    $lines = $lead !== '' && $lead !== ($paragraphs[0] ?? '') ? [$lead, ...$paragraphs] : $paragraphs;
+    $lines = $lead !== '' && $lead !== ($paragraphs[0] ?? '') ? [$lead] : [];
+    if ($guide !== null) {
+        // What a reader saves a guide for comes first: who it is for, the date, the steps.
+        if ($guide['who'] !== '') {
+            array_push($lines, '## 适合谁看', $guide['who']);
+        }
+        if ($guide['deadline'] !== '' && $guide['label'] !== '' && days_until($guide['deadline']) >= 0) {
+            array_push($lines, '## 重要日期', (int) substr($guide['deadline'], 0, 4) . '年' . deadline_text($guide['deadline']) . '：' . $guide['label']);
+        }
+        if ($guide['steps']) {
+            $lines[] = '## 要做什么';
+            foreach (array_values($guide['steps']) as $i => $step) {
+                $lines[] = ($i + 1) . '. ' . $step;
+            }
+        }
+        if (count($lines) > 1 && $paragraphs) {
+            $lines[] = '## 详细说明';
+        }
+    }
+    $lines = [...$lines, ...$paragraphs];
     if ($plain('why_it_matters') !== '') {
         array_push($lines, '## 为什么重要', $plain('why_it_matters'));
     }
