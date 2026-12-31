@@ -726,6 +726,9 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
             $field = static fn (string $key): string => is_string($_POST[$key] ?? null) ? trim(str_replace("\r\n", "\n", $_POST[$key])) : '';
             $title = xhs_title($field('title') !== '' ? $field('title') : (string) $article['title']);
             $text = xhs_clean(trim($field('intro') . "\n\n" . $field('text')));
+            if (preg_match('/' . XHS_BLANK . '/u', $text)) {
+                $back('还有没填的空（【你……】）。换成你自己的经历，或者删掉那句，再下载。');
+            }
             $name = trim((string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', ' ', $title)) . ($op === 'word' ? '.docx' : '.md');
             $file = $op === 'word' ? xhs_word_file($title, $text, empty($_POST['picture']) ? null : xhs_picture($article))
                 : $text . "\n";
@@ -734,6 +737,25 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
             header('Content-Length: ' . strlen($file));
             header('Cache-Control: no-store');
             echo $file;
+            exit;
+        }
+        // Write or check with the AI; each step is one request, because a page may only wait about a minute.
+        if (in_array($op, ['prepare', 'rewrite', 'openings', 'review'], true)) {
+            session_write_close();
+            @set_time_limit(120);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            $field = static fn (string $key, int $max): string => is_string($_POST[$key] ?? null) ? mb_substr(trim(str_replace("\r\n", "\n", $_POST[$key])), 0, $max, 'UTF-8') : '';
+            $plain = xhs_note($article, [], xhs_topic($articleId));
+            if ($op === 'openings') {
+                $answer = xhs_openings($field('title', 60), $field('text', 20000));
+            } elseif ($op === 'review') {
+                $answer = xhs_review($field('title', 60), trim($field('intro', 500) . "\n\n" . $field('text', 20000)), $plain['text']);
+            } else {
+                $state = xhs_prepare($articleId, $plain, xhs_topic($articleId), $op === 'rewrite');
+                $answer = ['ok' => $state['message'] === '', 'message' => $state['message'], 'note' => $state['note'], 'flags' => $state['flags']];
+            }
+            echo json_encode($answer, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             exit;
         }
         if ($op === 'titles') {
@@ -750,6 +772,7 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
         }
     }
     $post = social_posts_for_article($articleId)['xiaohongshu'] ?? [];
+    $note = xhs_note($article, array_map(static fn (array $t): string => (string) $t['name'], article_tags($articleId)), xhs_topic($articleId));
     render_page('admin/article-xiaohongshu', [
         'site' => $site,
         'categories' => $categories,
@@ -757,7 +780,8 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
         'categorySlug' => (string) (array_column(admin_categories(), 'slug', 'id')[(int) $article['category_id']] ?? ''),
         'topic' => xhs_topic($articleId),
         'topicBy' => (string) (xhs_topics()[$articleId]['by'] ?? 'auto'),
-        'note' => xhs_note($article, array_map(static fn (array $t): string => (string) $t['name'], article_tags($articleId)), xhs_topic($articleId)),
+        'note' => $note,
+        'prepared' => xhs_prepared($articleId, $note),
         'checks' => xhs_checks(),
         'hasPicture' => trim((string) ($article['hero_image_path'] ?? '')) !== '' && xhs_picture($article) !== null,
         'postedAt' => ($post['status'] ?? '') === 'posted' ? (string) ($post['posted_at'] ?? '') : '',

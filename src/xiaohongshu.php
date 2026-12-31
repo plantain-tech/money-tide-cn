@@ -17,43 +17,28 @@ const XHS_TITLE_MAX = 20;
 /**
  * The only subjects that go to 小红书 (the owner's decision, 2026-12-29): practical life in the
  * US and Canada. Market news stays off it: their 金融生态公约 bans stock picks and market calls.
- * 'find' suggests a subject from the title and 导语; an editor can always choose another.
  */
 const XHS_TOPICS = [
-    'tax' => ['label' => '报税', 'tags' => ['美国报税', '北美生活'], 'find' => '报税|税表|退税|个税|所得税|税务局|扣缴|抵税|W-?2|1040|1099|8843|IRS'],
-    'immigration' => ['label' => '移民生活', 'tags' => ['新移民', '北美生活'], 'find' => '绿卡|签证|移民局|新移民|入籍|工卡|社安号|枫叶卡|H-?1B|OPT|USCIS'],
-    'home' => ['label' => '买房租房', 'tags' => ['北美买房', '北美生活'], 'find' => '买房|租房|首付|房贷|过户|房东|租约|租客|房屋保险|自住房|地税|房产税'],
-    'saving' => ['label' => '省钱', 'tags' => ['省钱攻略', '北美生活'], 'find' => '省钱|存钱|储蓄|储蓄账户|折扣|优惠券|返现|会员日|账单|手续费'],
-    'money' => ['label' => '理财常识', 'tags' => ['理财常识', '北美生活'], 'find' => '信用分|信用卡|信用记录|401\\(?k|IRA|退休账户|应急金|银行账户|开户|医疗保险|医保|车险|助学贷款|汇款|诈骗'],
-    'life' => ['label' => '日常生活', 'tags' => ['北美生活', '华人生活'], 'find' => '超市|买菜|杂货|日用品|物价|水电|驾照|看病|搬家|小费|快递|保质期|食品召回'],
+    'tax' => ['label' => '报税', 'tags' => ['美国报税', '北美生活']],
+    'immigration' => ['label' => '移民生活', 'tags' => ['新移民', '北美生活']],
+    'home' => ['label' => '买房租房', 'tags' => ['北美买房', '北美生活']],
+    'saving' => ['label' => '省钱', 'tags' => ['省钱攻略', '北美生活']],
+    'money' => ['label' => '理财常识', 'tags' => ['理财常识', '北美生活']],
+    'life' => ['label' => '日常生活', 'tags' => ['北美生活', '华人生活']],
 ];
 /** Market, crypto, politics and mainland business: never suggested. */
 const XHS_NOT = '股|(?<![A-Za-z])(?:IPO|ETF)(?![A-Za-z])|标普|纳斯达克|道琼斯|华尔街|大盘|指数|牛市|熊市|抛售|回撤|估值|目标价|资本|上市|期货|大宗商品|比特币|以太坊|加密|稳定币|代币|虚拟货币|高净值|海外资产|资产配置|抄底|军事|战争|制裁|地缘|总统|国会|特朗普|选举|财报|营收';
-const XHS_PLACE = '美国|加拿大|北美|美加|美元|加元|留学生|华人|新移民|绿卡|枫叶卡|纽约|加州|德州|多伦多|温哥华|(?<![A-Za-z])(?:IRS|USCIS|CRA|401k|FDIC|Costco|OPT|H-?1B)(?![A-Za-z])';
 
-/** The suggested subject for an article, or '' when it should stay off 小红书. */
+/**
+ * The suggested subject for an article, or '' when it should stay off 小红书. Only guides from the
+ * 北美生活 channels: words in a title once let in market, crypto and company news. An editor can
+ * still choose a subject for any article.
+ */
 function xhs_topic_guess(array $article): string
 {
-    $title = (string) ($article['title'] ?? '');
-    $all = $title . ' ' . (string) ($article['dek'] ?? '');
-    if (preg_match('/' . XHS_NOT . '/u', $all)) {
-        return '';
-    }
     $channel = (string) ($article['category'] ?? '');
-    if (is_life_channel($channel)) {
-        return LIFE_CHANNELS[$channel]['xhs'];
-    }
-    if (!preg_match('/' . XHS_PLACE . '/iu', $all)) {
-        return '';
-    }
-    foreach ([$title, $all] as $text) { // the title decides if it can
-        foreach (XHS_TOPICS as $key => $topic) {
-            if (preg_match('/' . $topic['find'] . '/u', $text)) {
-                return $key;
-            }
-        }
-    }
-    return '';
+    return is_life_channel($channel) && !preg_match('/' . XHS_NOT . '/u', ($article['title'] ?? '') . ' ' . ($article['dek'] ?? ''))
+        ? LIFE_CHANNELS[$channel]['xhs'] : '';
 }
 
 function ensure_xhs_topics_schema(): void
@@ -119,6 +104,7 @@ function xhs_set_topic(int $articleId, string $topic): bool
 function xhs_checks(): array
 {
     return [
+        ['find' => XHS_BLANK, 'level' => 'high', 'text' => '这里要换成你自己的真实经历，或者把这句删掉。填好才能下载。'],
         ['find' => '(?:https?://|www\\.)\\S+|[A-Za-z0-9-]+\\.(?:com|cn|net|org|io|ai|gov)(?![A-Za-z])', 'level' => 'high', 'text' => '像是网址。小红书不允许放网址；如果是公司名，去掉「.com」。'],
         ['find' => '加微信|微信号|加群|进群|私信我|V我|主页有|资料包|[Tt]elegram|订阅早报|邮件订阅', 'level' => 'high', 'text' => '像是把读者引到别的平台，小红书会限流或处罚。'],
         ['find' => '稳赚|保本|保息|零风险|无风险|必涨|必跌|翻倍|内幕', 'level' => 'high', 'text' => '像是承诺收益或内幕消息，小红书禁止。'],
@@ -218,6 +204,11 @@ function xhs_tags(array $names): array
     return array_slice(array_values($tags), 0, 5);
 }
 
+function xhs_closing_line(): string
+{
+    return '内容由智能体协助整理，经人工审核。仅供参考，不构成投资、税务或法律建议。';
+}
+
 /** Title, text and tags for one article (a row of `articles`). A line starting with "## " is a heading. */
 function xhs_note(array $article, array $tagNames, string $topic = ''): array
 {
@@ -250,7 +241,7 @@ function xhs_note(array $article, array $tagNames, string $topic = ''): array
     if ($plain('why_it_matters') !== '') {
         array_push($lines, '## 为什么重要', $plain('why_it_matters'));
     }
-    $lines[] = '内容由智能体协助整理，经人工审核。仅供参考，不构成投资、税务或法律建议。';
+    $lines[] = xhs_closing_line();
     return [
         'title' => xhs_title((string) $article['title']),
         'titleIsCut' => xhs_title_is_cut((string) $article['title']),

@@ -50,6 +50,7 @@ require_once __DIR__ . '/channels/x.php';
 require_once __DIR__ . '/channels/wechat.php';
 require_once __DIR__ . '/assisted_export.php';
 require_once __DIR__ . '/xiaohongshu.php';
+require_once __DIR__ . '/xhs_writer.php';
 require_once __DIR__ . '/social_publish.php';
 require_once __DIR__ . '/news_publish.php';
 require_once __DIR__ . '/editorial_review.php';

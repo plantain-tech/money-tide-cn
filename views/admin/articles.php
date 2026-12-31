@@ -92,7 +92,7 @@ $tabHref = static function (string $status) use ($baseQuery): string {
                     <small><?= e($article['slug']) ?> · <?= e((string) $article['read_time_minutes']) ?> 分钟</small>
                     <small>作者：<?= e((string) ($article['author_name'] ?? '钱潮编辑部')) ?><?= !empty($article['editor_name']) ? ' · 责任编辑：' . e((string) $article['editor_name']) : '' ?></small>
                 </div>
-                <span><?= e($article['category_name']) ?><?php if ($article['status'] === 'published'): ?><a class="xhs-tag<?= $xhs !== '' ? ' is-on' : '' ?>" href="<?= e(url('admin/articles/' . $article['id'] . '/xiaohongshu')) ?>"><?= $xhs !== '' ? '小红书 · ' . e(XHS_TOPICS[$xhs]['label']) : '不发小红书' ?></a><?php endif; ?></span>
+                <span><?= e($article['category_name']) ?><?php if ($article['status'] === 'published'): ?><a class="xhs-tag<?= $xhs !== '' ? ' is-on' : '' ?>" href="<?= e(url('admin/articles/' . $article['id'] . '/xiaohongshu')) ?>"><?= $xhs !== '' ? '小红书 · ' . e(XHS_TOPICS[$xhs]['label']) . (['posted' => ' · 已发布', 'ready' => ' · 已备好'][xhs_states()[(int) $article['id']] ?? ''] ?? '') : '不发小红书' ?></a><?php endif; ?></span>
                 <span><mark><?= e($statusLabels[$article['status']] ?? $article['status']) ?></mark></span>
                 <span><?= e($article['published_at'] ? date('Y-m-d H:i', strtotime((string) $article['published_at'])) : '未发布') ?></span>
                 <div class="admin-row-actions">

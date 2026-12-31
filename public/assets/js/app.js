@@ -1505,25 +1505,44 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
 })();
 
-// 小红书 file page: title counter, checks while typing, and unsent edits kept in this browser.
+// 小红书 file page: openings to pick, the note or the article's own text, checks while typing,
+// and unsent edits kept in this browser.
 (function () {
     var form = document.querySelector('[data-xhs-form]');
     if (!form) return;
+    var one = function (name) { return document.querySelector('[data-xhs-' + name + ']'); };
     var fields = ['title', 'intro', 'text', 'tags'].map(function (name) { return form.elements[name]; });
     var original = fields.map(function (f) { return f.value; });
     var key = 'mtXhs_' + form.getAttribute('data-xhs-form');
     var checks = JSON.parse(form.getAttribute('data-checks')).map(function (c) { return { find: new RegExp(c.find, 'gu'), level: c.level, text: c.text }; });
-    var list = document.querySelector('[data-xhs-flags]'), ok = document.querySelector('[data-xhs-ok]'), count = form.querySelector('[data-xhs-count]');
-    try {
-        var kept = JSON.parse(localStorage.getItem(key) || 'null');
-        // Only while the article itself is unchanged.
-        if (kept && kept.original.join('\n') === original.join('\n')) fields.forEach(function (f, i) { f.value = kept.now[i]; });
-    } catch (e) { /* storage off */ }
+    var blank = checks[0].find;
+    var prepared = JSON.parse(form.getAttribute('data-prepared'));
+    var note = prepared.note, flags = prepared.flags; // flags: null = not checked against the rules yet
+    var texts = { article: original[2], note: note && note.text || '' }, version = 'article';
+    var list = one('flags'), ok = one('ok'), count = one('count'), openings = one('openings'), reviewButton = one('review');
 
     function show(field, at, length) {
         field.focus();
         field.setSelectionRange(at, at + length);
         field.scrollTop = Math.max(0, field.value.slice(0, at).length / Math.max(1, field.value.length) * field.scrollHeight - field.clientHeight / 2);
+    }
+    function firstBlank() {
+        for (var i = 0; i < fields.length; i++) {
+            blank.lastIndex = 0;
+            var hit = blank.exec(fields[i].value);
+            blank.lastIndex = 0;
+            if (hit) return { field: fields[i], at: hit.index, length: hit[0].length };
+        }
+        return null;
+    }
+    function addFlag(level, title, why, goText, go) {
+        var li = document.createElement('li'), badge = document.createElement('span'), box = document.createElement('span'), name = document.createElement('strong'), small = document.createElement('small'), button = document.createElement('button');
+        li.className = 'review-flag sev-' + level;
+        badge.className = 'review-flag-badge'; badge.textContent = level === 'high' ? '请改掉' : '看一下';
+        box.className = 'review-flag-text'; name.textContent = title; small.textContent = why;
+        button.type = 'button'; button.className = 'find-in-text'; button.textContent = goText;
+        button.addEventListener('click', go);
+        box.append(name, small, button); li.append(badge, box); list.append(li);
     }
     function check() {
         var cut = form.querySelector('[data-xhs-cut]');
@@ -1536,26 +1555,182 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
                 Array.from(f.value.matchAll(c.find)).forEach(function (hit) {
                     if (seen[hit[0]]) return;
                     seen[hit[0]] = true;
-                    var li = document.createElement('li'), badge = document.createElement('span'), box = document.createElement('span'), name = document.createElement('strong'), why = document.createElement('small'), go = document.createElement('button');
-                    li.className = 'review-flag sev-' + c.level;
-                    badge.className = 'review-flag-badge'; badge.textContent = c.level === 'high' ? '请改掉' : '看一下';
-                    box.className = 'review-flag-text'; name.textContent = hit[0]; why.textContent = c.text;
-                    go.type = 'button'; go.className = 'find-in-text'; go.textContent = '在稿件里找到它';
-                    go.addEventListener('click', function () { show(f, hit.index, hit[0].length); });
-                    box.append(name, why, go); li.append(badge, box); list.append(li);
+                    addFlag(c.level, hit[0], c.text, '在稿件里找到它', function () { show(f, hit.index, hit[0].length); });
                 });
             });
         });
+        (flags || []).forEach(function (flag) { // gone as soon as the words are changed
+            var f = fields.filter(function (x) { return x.value.indexOf(flag.quote) >= 0; })[0];
+            if (f && !seen[flag.quote]) addFlag(flag.level, flag.quote, flag.why, '在稿件里找到它', function () { show(f, f.value.indexOf(flag.quote), flag.quote.length); });
+        });
+        if (!fields[1].value.trim()) addFlag('medium', '还没写开场白', '整篇都是 AI 写的，容易被限流。选一个开场白，改成你自己的话。', '去写开场白', function () { fields[1].focus(); });
         var n = list.children.length;
-        ok.textContent = n ? '有 ' + n + ' 处要看。' : '没有发现网址、引流或荐股的说法。发布前仍要自己读一遍。';
+        ok.textContent = n ? '有 ' + n + ' 处要看。' : flags ? '已对照小红书规则，没有发现问题。发布前自己再读一遍。' : '没有发现网址、引流或荐股的说法。';
+    }
+    function keep() {
+        texts[version] = fields[2].value;
+        try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }), version: version, texts: texts })); } catch (e) { /* storage off */ }
     }
     var timer;
     form.addEventListener('input', function () {
         clearTimeout(timer);
-        timer = setTimeout(function () {
-            check();
-            try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }) })); } catch (e) { /* storage off */ }
-        }, 250);
+        timer = setTimeout(function () { check(); keep(); }, 250);
+    });
+    function put(field, value) {
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    // Which text: the note, or the article as published. Each keeps its own edits.
+    function versions(message) {
+        document.querySelectorAll('[data-xhs-version]').forEach(function (b) {
+            var name = b.getAttribute('data-xhs-version');
+            b.setAttribute('aria-pressed', String(name === version));
+            b.disabled = name === 'note' && !texts.note;
+        });
+        if (message !== undefined) one('version-note').textContent = message;
+    }
+    function use(name) {
+        texts[version] = fields[2].value;
+        version = name;
+        fields[2].value = texts[name];
+        versions();
+        check();
+    }
+    document.querySelectorAll('[data-xhs-version]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (b.getAttribute('data-xhs-version') === version) return;
+            use(b.getAttribute('data-xhs-version'));
+            keep();
+        });
+    });
+
+    // Openings: a tap fills the box and selects the part only the editor can write.
+    var labels = ['提醒一句', '问一个问题', '讲你的经历'];
+    function drawOpenings(items) {
+        openings.textContent = '';
+        (items || []).forEach(function (text, i) {
+            var b = document.createElement('button'), tag = document.createElement('small'), body = document.createElement('span');
+            blank.lastIndex = 0;
+            tag.textContent = blank.test(text) ? labels[2] : labels[Math.min(i, 1)];
+            blank.lastIndex = 0;
+            text.split(/(【你[^】]*】)/u).forEach(function (part, j) {
+                var piece = document.createElement(j % 2 ? 'mark' : 'span');
+                piece.textContent = part;
+                body.append(piece);
+            });
+            b.type = 'button'; b.className = 'xhs-opening'; b.style.animationDelay = i * 70 + 'ms';
+            b.setAttribute('aria-pressed', String(fields[1].value.trim() === text));
+            b.append(tag, body);
+            b.addEventListener('click', function () {
+                var before = fields[1].value;
+                put(fields[1], text);
+                openings.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+                var gap = firstBlank();
+                if (gap && gap.field === fields[1]) show(fields[1], gap.at, gap.length); else fields[1].focus();
+                if (before.trim() && items.indexOf(before.trim()) < 0) undo(before); else say('已填好，改成你自己的话。');
+            });
+            openings.append(b);
+        });
+    }
+    function say(text) { one('write-note').textContent = text; }
+    function undo(before) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'link-button'; b.textContent = '换回我写的';
+        b.addEventListener('click', function () { put(fields[1], before); say('已换回。'); });
+        say('已填好。');
+        one('write-note').append(' ', b);
+    }
+    function drawTitles(titles) {
+        form.querySelectorAll('[data-xhs-idea]').forEach(function (b) { b.remove(); });
+        (titles || []).forEach(function (title) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'xhs-idea'; b.setAttribute('data-xhs-idea', ''); b.textContent = title;
+            b.addEventListener('click', function () { put(fields[0], title); fields[0].focus(); });
+            one('idea-note').after(b);
+        });
+    }
+
+    function ask(op, data) {
+        return fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams(Object.assign({ op: op }, data || {})) }).then(function (r) { return r.json(); });
+    }
+    function busy(on) {
+        [one('more'), one('rewrite'), reviewButton].forEach(function (b) { b.disabled = on; });
+        openings.classList.toggle('is-waiting', on && !openings.querySelector('.xhs-opening'));
+    }
+    function takeNote(fresh, replace) {
+        var before = fields[2].value, edited = version === 'note' && note && before !== note.text;
+        var untouched = (replace && version === 'note') || (version === 'note' ? fields[2].value === (note && note.text) : fields[2].value === original[2]);
+        note = fresh.note; flags = fresh.flags;
+        if (!note) return;
+        drawOpenings(note.openings);
+        if (note.titles.length) { drawTitles(note.titles); one('idea-note').textContent = '点一个就会填进标题，还可以再改：'; }
+        if (!note.text) { versions('笔记版没有通过检查（' + note.why + '），先用原文，或者点「重写笔记版」。'); return; }
+        if (untouched) {
+            if (version === 'article') texts.article = before;
+            version = 'note';
+            fields[2].value = texts.note = note.text;
+        } else if (version === 'article') {
+            texts.note = note.text; // offered, never swapped over the editor's own work
+        }
+        versions(untouched ? '' : version === 'article' ? '笔记版写好了，点「笔记版」就能看。你改过的正文没有动。' : '');
+        check();
+        keep();
+        if (replace && edited) {
+            var back = document.createElement('button');
+            back.type = 'button'; back.className = 'link-button'; back.textContent = '换回我改过的';
+            back.addEventListener('click', function () { put(fields[2], before); one('version-note').textContent = '已换回。'; });
+            one('version-note').textContent = '已重写。';
+            one('version-note').append(' ', back);
+        }
+    }
+    function finish(promise, waiting, fail) {
+        say(waiting); busy(true);
+        return promise.catch(function () { return { ok: false, message: fail || '没有连上 AI，请再试一次。' }; }).then(function (r) { busy(false); return r; });
+    }
+    function prepare(op) {
+        return finish(ask(op), op === 'rewrite' ? '正在重写，大约半分钟…' : '正在准备开场白和笔记版，大约半分钟…').then(function (r) {
+            if (r.ok && r.note) takeNote(r, op === 'rewrite');
+            say(r.ok ? '' : r.message);
+            if (r.ok && !r.flags) review(true);
+        });
+    }
+    // The stored check covers the note as written; after edits, the editor's own text is sent.
+    function review(stored) {
+        reviewButton.textContent = '正在对照…';
+        return finish(stored ? ask('prepare') : ask('review', { title: fields[0].value, intro: fields[1].value, text: fields[2].value }), stored ? '正在对照小红书规则…' : '').then(function (r) {
+            reviewButton.textContent = '改完了，重新对照规则';
+            say(stored && !r.ok ? r.message : '');
+            if (r.ok) { flags = r.flags; check(); } else if (!stored) ok.textContent = r.message;
+        });
+    }
+    one('rewrite').addEventListener('click', function () {
+        prepare('rewrite');
+    });
+    reviewButton.addEventListener('click', function () { review(false); });
+    one('more').addEventListener('click', function () {
+        finish(ask('openings', { title: fields[0].value, text: fields[2].value }), '正在想，大约十几秒…').then(function (r) {
+            say(r.ok ? '' : r.message);
+            if (r.ok) drawOpenings(r.openings);
+        });
+    });
+    var ideas = one('ideas');
+    ideas.addEventListener('click', function () {
+        ideas.disabled = true;
+        one('idea-note').textContent = 'AI 正在想，大约十几秒…';
+        ask('titles').then(function (r) {
+            one('idea-note').textContent = r.ok ? '点一个就会填进标题，还可以再改：' : r.message;
+            if (r.ok) drawTitles(r.titles);
+        }).catch(function () { one('idea-note').textContent = '没有连上 AI，请再试一次。'; })
+            .then(function () { ideas.disabled = false; });
+    });
+
+    form.addEventListener('submit', function (event) {
+        var gap = firstBlank();
+        if (!gap) return;
+        event.preventDefault();
+        say('先把【你……】换成你自己的经历，或者删掉那句，再下载。');
+        show(gap.field, gap.at, gap.length);
     });
     document.querySelectorAll('[data-xhs-copy]').forEach(function (button) {
         var label = button.textContent;
@@ -1567,26 +1742,31 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         });
     });
 
-    var ideas = form.querySelector('[data-xhs-ideas]'), note = form.querySelector('[data-xhs-idea-note]');
-    ideas.addEventListener('click', function () {
-        ideas.disabled = true;
-        note.textContent = 'AI 正在想，大约十几秒…';
-        form.querySelectorAll('[data-xhs-idea]').forEach(function (b) { b.remove(); });
-        fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams({ op: 'titles' }) })
-            .then(function (r) { return r.json(); })
-            .then(function (r) {
-                note.textContent = r.ok ? '点一个就会填进标题，还可以再改：' : r.message;
-                (r.titles || []).forEach(function (title) {
-                    var b = document.createElement('button');
-                    b.type = 'button'; b.className = 'xhs-idea'; b.setAttribute('data-xhs-idea', ''); b.textContent = title;
-                    b.addEventListener('click', function () { fields[0].value = title; fields[0].dispatchEvent(new Event('input', { bubbles: true })); fields[0].focus(); });
-                    note.after(b);
-                });
-            })
-            .catch(function () { note.textContent = '没有连上 AI，请再试一次。'; })
-            .then(function () { ideas.disabled = false; });
-    });
+    // Start: the note first, unless the editor already changed something here.
+    var message;
+    try {
+        var kept = JSON.parse(localStorage.getItem(key) || 'null');
+        if (kept && kept.now.join('\n') !== kept.original.join('\n')) {
+            fields.forEach(function (f, i) { f.value = kept.now[i]; });
+            version = kept.version || 'article';
+            if (kept.texts && kept.texts.note) texts.note = kept.texts.note;
+            if (kept.original.join('\n') !== original.join('\n')) message = '文章在你修改之后有变动，请再核对一遍。';
+            else if (version === 'article' && kept.now[2] !== kept.original[2] && texts.note) message = '这里是你上次改的正文。笔记版写好了，点「笔记版」可以看。';
+            else if (!kept.version && kept.now[2] === kept.original[2] && texts.note) { version = 'note'; fields[2].value = texts.note; }
+        } else if (texts.note) {
+            version = 'note';
+            fields[2].value = texts.note;
+        }
+    } catch (e) { /* storage off */ }
+    if (note) {
+        drawOpenings(note.openings);
+        if (note.titles.length) { drawTitles(note.titles); one('idea-note').textContent = '点一个就会填进标题，还可以再改：'; }
+        if (!note.text) message = '笔记版没有通过检查（' + note.why + '），先用原文，或者点「重写笔记版」。';
+    }
+    versions(message);
     check();
+    if (!prepared.posted && !note) prepare('prepare');
+    else if (!prepared.posted && !flags) review(true);
 })();
 
 // Dashboard AI bar: show the model in use as it changes.

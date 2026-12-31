@@ -7954,6 +7954,27 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .xhs-idea:hover, .xhs-idea:focus-visible { background: var(--lime); }
 @keyframes xhs-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .xhs-idea { animation: none; } }
+.xhs-openings { display: grid; gap: 10px; margin-top: 4px; }
+.xhs-openings:not(:empty) { margin-bottom: 4px; }
+.xhs-opening { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--ink); background: var(--white); color: var(--ink); font: inherit; line-height: 1.7; text-align: left; cursor: pointer; animation: xhs-in .35s ease both; transition: background .15s, box-shadow .15s, transform .15s; }
+.xhs-opening small { color: var(--muted); font-weight: 700; }
+.xhs-opening mark { padding: 1px 4px; background: var(--lime); color: var(--ink); }
+.xhs-opening:hover, .xhs-opening:focus-visible { box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.xhs-opening[aria-pressed="true"] { box-shadow: inset 5px 0 0 var(--ink); background: #f3ffc2; transform: none; }
+.xhs-openings.is-waiting { min-height: 120px; border: 1px solid #cfc8bb; background: linear-gradient(100deg, #efe9dd 35%, #fbf8f1 50%, #efe9dd 65%) 0 0 / 250% 100%; animation: xhs-wait 1.4s linear infinite; }
+.xhs-ideas + textarea { margin-top: 10px; }
+.xhs-versions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px; }
+.xhs-versions [data-xhs-version] { min-height: 44px; padding: 8px 18px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; cursor: pointer; transition: background .15s; }
+.xhs-versions [data-xhs-version]:hover { background: #efe9dd; }
+.xhs-versions [aria-pressed="true"] { background: var(--lime); font-weight: 700; }
+.xhs-versions [data-xhs-version]:disabled { opacity: .45; cursor: default; }
+.xhs-versions .link-button { min-height: 44px; margin-left: 6px; }
+.review-flags + [data-xhs-review] { margin-top: 14px; }
+.xhs-rules { margin: 6px 0 28px; line-height: 1.7; }
+.xhs-rules summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.xhs-rules ul { margin: 0 0 10px; padding-left: 1.2em; }
+@keyframes xhs-wait { to { background-position: -250% 0; } }
+@media (prefers-reduced-motion: reduce) { .xhs-opening, .xhs-openings.is-waiting { animation: none; transition: none; } }
 .xhs-tag { display: table; margin-top: 8px; padding: 3px 8px; border: 1px solid #b9b2a6; color: #5c574f; font-size: 13px; line-height: 1.4; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s; }
 .xhs-tag.is-on { border-color: var(--ink); background: var(--lime); color: var(--ink); font-weight: 700; }
 .xhs-tag:hover, .xhs-tag:focus-visible { background: var(--ink); color: var(--white); }

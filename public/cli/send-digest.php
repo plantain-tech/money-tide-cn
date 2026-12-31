@@ -103,6 +103,18 @@ if (!$dry) {
     }
 }
 
+// 小红书 notes for newly approved guides.
+if (!$dry) {
+    try {
+        $report = xhs_prepare_work();
+        if ($report !== '') {
+            digest_out($report);
+        }
+    } catch (Throwable $exception) {
+        digest_out('小红书笔记：' . $exception->getMessage());
+    }
+}
+
 // A model test queued at /admin/ai-compare; last, because it can take a while.
 if (!$dry) {
     try {
