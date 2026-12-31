@@ -104,7 +104,8 @@ function pipeline_logging_diag(): array
     return $out;
 }
 
-function pipeline_setting(string $key, string $default = ''): string
+/** Pass $saved to record a value just written, so the rest of this run sees it. */
+function pipeline_setting(string $key, string $default = '', ?string $saved = null): string
 {
     ensure_pipeline_schema();
     static $cache = null;
@@ -119,6 +120,9 @@ function pipeline_setting(string $key, string $default = ''): string
             } catch (Throwable $exception) {
             }
         }
+    }
+    if ($saved !== null) {
+        $cache[$key] = $saved;
     }
     return $cache[$key] ?? $default;
 }
@@ -141,6 +145,7 @@ function set_pipeline_setting(string $key, string $value): bool
         $pdo->prepare('INSERT INTO pipeline_settings (setting_key, setting_value) VALUES (:k, :v)
             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)')
             ->execute(['k' => $key, 'v' => $value]);
+        pipeline_setting($key, '', $value);
         return true;
     } catch (Throwable $exception) {
         return false;

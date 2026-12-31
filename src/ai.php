@@ -564,6 +564,12 @@ function gemini_exhausted_models(): array
     return array_fill_keys(array_map('strval', (array) ($data['models'] ?? [])), true);
 }
 
+/** When the free requests come back, on a Beijing clock: midnight Pacific. */
+function gemini_reset_time(): string
+{
+    return (new DateTimeImmutable('tomorrow', new DateTimeZone('America/Los_Angeles')))->setTimezone(new DateTimeZone('Asia/Shanghai'))->format('H:i');
+}
+
 function gemini_mark_exhausted(string $model): void
 {
     if (!function_exists('set_pipeline_setting')) {
@@ -678,7 +684,9 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
     ))));
     if (gemini_only() !== '') {
         $models = [gemini_only()];
+        $timeout = max($timeout, 240); // a test may take longer than the pipeline allows
     }
+    $tries = [];
     $exhausted = gemini_exhausted_models();
     static $noThinking = [];
 
@@ -721,6 +729,8 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
                 $noThinking[$model] = true; // this model does not know the setting: ask again without it
                 [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, false));
             }
+            $tries[] = $raw === false ? 'timeout' : (string) $status;
+            gemini_last_answer(['tries' => implode(', ', $tries)]);
             if ($raw !== false && $status < 400) {
                 if (gemini_only() === '') {
                     $preferred[$tier] = $model;
@@ -749,7 +759,7 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
         }
     }
     if (gemini_only() !== '' && isset($exhausted[gemini_only()])) {
-        return [false, gemini_only() . ' 今天的免费次数用完了（北京时间约 16:00 重置）。', 429];
+        return [false, gemini_only() . ' 今天的免费次数用完了（北京时间 ' . gemini_reset_time() . ' 重置）。', 429];
     }
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
     if ($raw === false || $status >= 400) {
@@ -757,7 +767,7 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
         return [false, 'Gemini HTTP ' . $status . ($apiMsg !== '' ? ': ' . mb_substr($apiMsg, 0, 220, 'UTF-8') : '') . ($error !== '' ? ' ' . $error : ''), $status ?: 500];
     }
     $usage = (array) ($decoded['usageMetadata'] ?? []);
-    gemini_last_answer(['model' => (string) ($decoded['modelVersion'] ?? ''), 'in' => (int) ($usage['promptTokenCount'] ?? 0),
+    gemini_last_answer(['tries' => implode(', ', $tries), 'model' => (string) ($decoded['modelVersion'] ?? ''), 'in' => (int) ($usage['promptTokenCount'] ?? 0),
         'out' => (int) ($usage['candidatesTokenCount'] ?? 0) + (int) ($usage['thoughtsTokenCount'] ?? 0)]);
     $text = '';
     foreach ((array) ($decoded['candidates'][0]['content']['parts'] ?? []) as $part) {
@@ -1015,6 +1025,9 @@ function log_ai_usage(string $provider, string $model, string $sectionSlug, int 
     $pdo = db();
     if (!$pdo instanceof PDO) {
         return;
+    }
+    if ($provider === 'gemini' && $status === 'ok') {
+        $model = (gemini_last_answer()['model'] ?? '') ?: $model; // a fallback may have answered
     }
     try {
         $statement = $pdo->prepare('INSERT INTO ai_usage_logs (provider, model, section_slug, prompt_chars, status, error_message)

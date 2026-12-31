@@ -5,7 +5,8 @@ declare(strict_types=1);
 /**
  * Model test: the model in use and a candidate get exactly the same work, and
  * the answers are kept side by side at /admin/ai-compare. Nothing here creates
- * a draft, a topic or an article.
+ * a draft, a topic or an article. The page queues a test; the hourly job runs it,
+ * because the web server cuts a request off after about a minute.
  */
 
 const AI_COMPARE_CANDIDATE = 'gemini-helium';
@@ -37,9 +38,10 @@ function ensure_ai_compare_table(): void
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_model_tests_run (run)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    db()->exec("ALTER TABLE ai_model_tests ADD COLUMN IF NOT EXISTS tries VARCHAR(80) NOT NULL DEFAULT ''");
 }
 
-/** Choose the samples and queue one row per call. */
+/** Choose the samples and queue one row per call. @return array{ok: bool, message: string} */
 function ai_compare_plan(): array
 {
     if (!db() instanceof PDO) {
@@ -49,6 +51,9 @@ function ai_compare_plan(): array
         return ['ok' => false, 'message' => '现在用的不是 Gemini，无法对比。'];
     }
     ensure_ai_compare_table();
+    if (ai_compare_waiting()) {
+        return ['ok' => false, 'message' => '已经有一次对比在排队，不用再点。'];
+    }
     ensure_clusters_schema();
     // Three recent stories whose source items still exist: a 北美生活 guide first, then different channels.
     $stories = [];
@@ -82,15 +87,46 @@ function ai_compare_plan(): array
 
     $run = (int) db()->query('SELECT COALESCE(MAX(run), 0) + 1 FROM ai_model_tests')->fetchColumn();
     $add = db()->prepare('INSERT INTO ai_model_tests (run, job, sample, model, result) VALUES (?, ?, ?, ?, ?)');
-    $steps = [];
     foreach ($work as [$job, $sample, $given]) {
         $current = $job === 'write' ? gemini_model() : 'gemini-flash-lite-latest'; // what the site uses for this job today
         foreach ([$current, AI_COMPARE_CANDIDATE] as $model) {
             $add->execute([$run, $job, $sample, $model, json_encode($given, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)]);
-            $steps[] = ['id' => (int) db()->lastInsertId(), 'label' => ['write' => '写稿', 'select' => '选题', 'check' => '核查'][$job] . '，' . $model];
         }
     }
-    return ['ok' => true, 'steps' => $steps];
+    return ['ok' => true, 'message' => '已排队。后台每小时的 30 分开始做，做完会显示在这里。'];
+}
+
+/** Calls of the newest test still to be made. A test older than a day is dropped: its news is stale. @return int[] */
+function ai_compare_waiting(): array
+{
+    ensure_ai_compare_table();
+    return array_map('intval', db()->query("SELECT id FROM ai_model_tests WHERE status = 'waiting' AND created_at > NOW() - INTERVAL 1 DAY
+        AND run = (SELECT MAX(run) FROM ai_model_tests) ORDER BY id")->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/** Hourly job: make the queued calls. A model that is out of free requests keeps its calls for a later hour. */
+function ai_compare_work(int $maxSeconds = 2400): string
+{
+    $ids = ai_compare_waiting();
+    if (!$ids) {
+        return '';
+    }
+    $busy = (int) pipeline_setting('ai_compare_busy', '0');
+    if (time() - $busy < 1200) {
+        return '模型对比：上一轮还在做。';
+    }
+    $started = time();
+    $done = 0;
+    foreach ($ids as $id) {
+        if (time() - $started > $maxSeconds) {
+            break;
+        }
+        set_pipeline_setting('ai_compare_busy', (string) time());
+        $done += (int) (ai_compare_run($id)['made'] ?? false);
+    }
+    db_live();
+    set_pipeline_setting('ai_compare_busy', '0');
+    return '模型对比：这次做了 ' . $done . ' 步，还剩 ' . count(ai_compare_waiting()) . ' 步。';
 }
 
 /** The test article for the fact-check: one with mistakes, one without. An invented company, so only the text can be judged. */
@@ -112,8 +148,8 @@ function ai_compare_run(int $id): array
     if (!$row || $row['status'] !== 'waiting') {
         return ['ok' => false, 'message' => '这一步已经做过了。'];
     }
-    if (!ai_usage_allowed()) {
-        return ['ok' => false, 'stop' => true, 'message' => '今天的 AI 额度用完了，明天再试。'];
+    if (!ai_usage_allowed() || isset(gemini_exhausted_models()[$row['model']])) {
+        return ['ok' => false, 'message' => '今天的免费次数用完了，等重置后再做。'];
     }
     db()->exec("UPDATE ai_model_tests SET status = 'running' WHERE id = " . $id);
     $given = json_decode((string) $row['result'], true) ?: [];
@@ -156,11 +192,15 @@ function ai_compare_run(int $id): array
     $seconds = round(microtime(true) - $started, 1);
     $used = gemini_last_answer();
     db_live();
+    if ($error !== '' && isset(gemini_exhausted_models()[$row['model']])) {
+        db()->exec("UPDATE ai_model_tests SET status = 'waiting' WHERE id = " . $id); // the free requests ran out just now
+        return ['ok' => false, 'message' => $error];
+    }
     log_ai_usage('gemini', (string) $row['model'], 'model-test', strlen($prompt), $error === '' ? 'ok' : 'error', $error);
-    db()->prepare('UPDATE ai_model_tests SET status = ?, answered_by = ?, seconds = ?, tokens_in = ?, tokens_out = ?, result = ?, error = ? WHERE id = ?')
-        ->execute([$error === '' ? 'ok' : 'failed', mb_substr((string) ($used['model'] ?? ''), 0, 80), $seconds, (int) ($used['in'] ?? 0), (int) ($used['out'] ?? 0),
+    db()->prepare('UPDATE ai_model_tests SET status = ?, answered_by = ?, seconds = ?, tokens_in = ?, tokens_out = ?, tries = ?, result = ?, error = ? WHERE id = ?')
+        ->execute([$error === '' ? 'ok' : 'failed', mb_substr((string) ($used['model'] ?? ''), 0, 80), $seconds, (int) ($used['in'] ?? 0), (int) ($used['out'] ?? 0), mb_substr((string) ($used['tries'] ?? ''), 0, 80),
             json_encode($result ?: $given, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), mb_substr($error, 0, 400, 'UTF-8'), $id]);
-    return ['ok' => $error === '', 'message' => $error === '' ? '用时 ' . $seconds . ' 秒' : $error];
+    return ['ok' => $error === '', 'made' => true, 'message' => $error];
 }
 
 /** Which planted mistakes a fact-check found. @return array<string, bool> */
@@ -194,5 +234,6 @@ function ai_compare_latest(): ?array
         $row['result'] = json_decode((string) $row['result'], true) ?: [];
         $samples[$row['job'] . ':' . $row['sample']][] = $row;
     }
-    return ['time' => (string) $rows[0]['created_at'], 'samples' => array_values($samples), 'waiting' => count(array_filter($rows, static fn (array $r): bool => in_array($r['status'], ['waiting', 'running'], true)))];
+    return ['time' => (string) $rows[0]['created_at'], 'samples' => array_values($samples), 'total' => count($rows), 'waiting' => count(ai_compare_waiting()),
+        'running' => (bool) array_filter($rows, static fn (array $r): bool => $r['status'] === 'running') && time() - (int) pipeline_setting('ai_compare_busy', '0') < 1200];
 }

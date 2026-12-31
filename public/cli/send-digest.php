@@ -102,4 +102,16 @@ if (!$dry) {
         digest_out('图片：' . $exception->getMessage());
     }
 }
+
+// A model test queued at /admin/ai-compare; last, because it can take a while.
+if (!$dry) {
+    try {
+        $report = ai_compare_work();
+        if ($report !== '') {
+            digest_out($report);
+        }
+    } catch (Throwable $exception) {
+        digest_out('模型对比：' . $exception->getMessage());
+    }
+}
 exit(0);
