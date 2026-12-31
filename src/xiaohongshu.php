@@ -215,8 +215,8 @@ function xhs_note(array $article, array $tagNames, string $topic = ''): array
     $guide = article_guide((int) ($article['id'] ?? 0));
     $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
     $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));
-    // The closing line below already says this once.
-    $paragraphs = array_values(array_filter($paragraphs, static fn (string $p): bool => mb_strlen($p, 'UTF-8') > 45 || !preg_match('/不构成.{0,12}建议/u', $p)));
+    // The closing line below already says this once; a correction note only makes sense on the site.
+    $paragraphs = array_values(array_filter($paragraphs, static fn (string $p): bool => !str_starts_with($p, '【更正】') && (mb_strlen($p, 'UTF-8') > 45 || !preg_match('/不构成.{0,12}建议/u', $p))));
     $lead = $plain('brief') !== '' ? $plain('brief') : $plain('dek');
     $lines = $lead !== '' && $lead !== ($paragraphs[0] ?? '') ? [$lead] : [];
     if ($guide !== null) {
