@@ -1567,14 +1567,34 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         var n = list.children.length;
         ok.textContent = n ? '有 ' + n + ' 处要看。' : flags ? '已对照小红书规则，没有发现问题。发布前自己再读一遍。' : '没有发现网址、引流或荐股的说法。';
     }
+    var saveTimer;
     function keep() {
         texts[version] = fields[2].value;
-        try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }), version: version, texts: texts })); } catch (e) { /* storage off */ }
+        try { localStorage.setItem(key, JSON.stringify({ original: original, now: fields.map(function (f) { return f.value; }), version: version, texts: texts, stamp: note && note.stamp || '' })); } catch (e) { /* storage off */ }
+        clearTimeout(saveTimer);
+        saveTimer = version === 'note' && note ? setTimeout(save, 1200) : 0;
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden' && (saveTimer || timer)) { clearTimeout(timer); keep(); clearTimeout(saveTimer); save(); }
+    });
+    // On the site too, so the same text is there in any browser.
+    function save() {
+        saveTimer = 0;
+        if (version !== 'note' || !note) return;
+        // Untouched AI text stays the AI's, so the hourly job may still improve it.
+        if (!note.edited && fields[2].value === note.text && !fields[1].value.trim() && fields[0].value === original[0]) return;
+        ask('save', { title: fields[0].value, intro: fields[1].value, text: fields[2].value }).then(function (r) {
+            if (!r.ok) return;
+            note.stamp = r.stamp;
+            note.edited = true;
+            try { var k = JSON.parse(localStorage.getItem(key)); k.stamp = r.stamp; localStorage.setItem(key, JSON.stringify(k)); } catch (e) { /* storage off */ }
+            one('saved').textContent = '已自动保存';
+        }).catch(function () { /* still in this browser */ });
     }
     var timer;
     form.addEventListener('input', function () {
         clearTimeout(timer);
-        timer = setTimeout(function () { check(); keep(); }, 250);
+        timer = setTimeout(function () { timer = 0; check(); keep(); }, 250);
     });
     function put(field, value) {
         field.value = value;
@@ -1652,14 +1672,14 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     }
 
     function ask(op, data) {
-        return fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams(Object.assign({ op: op }, data || {})) }).then(function (r) { return r.json(); });
+        return fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, keepalive: op === 'save', body: new URLSearchParams(Object.assign({ op: op }, data || {})) }).then(function (r) { return r.json(); });
     }
     function busy(on) {
         [one('more'), one('rewrite'), reviewButton].forEach(function (b) { b.disabled = on; });
         openings.classList.toggle('is-waiting', on && !openings.querySelector('.xhs-opening'));
     }
     function takeNote(fresh, replace) {
-        var before = fields[2].value, edited = version === 'note' && note && before !== note.text;
+        var before = fields[2].value, edited = version === 'note' && note && (note.edited || before !== note.text);
         var untouched = (replace && version === 'note') || (version === 'note' ? fields[2].value === (note && note.text) : fields[2].value === original[2]);
         note = fresh.note; flags = fresh.flags;
         if (!note) return;
@@ -1743,10 +1763,20 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
 
     // Start: the note first, unless the editor already changed something here.
-    var message;
+    var message, older;
     try {
         var kept = JSON.parse(localStorage.getItem(key) || 'null');
-        if (kept && kept.now.join('\n') !== kept.original.join('\n')) {
+        if (note && note.edited && (!kept || kept.stamp !== note.stamp)) {
+            // Saved on the site after this browser's copy: that one counts. Own opening and topics stay if it has none.
+            var mine = kept && kept.now[2];
+            version = 'note';
+            fields[0].value = note.title || fields[0].value;
+            fields[1].value = note.intro || (kept ? kept.now[1] : '');
+            fields[2].value = note.text;
+            if (kept) fields[3].value = kept.now[3];
+            if (mine && mine !== note.text && mine !== original[2]) older = mine;
+            if (prepared.stale) message = '文章在你修改之后有变动，请再核对一遍。';
+        } else if (kept && kept.now.join('\n') !== kept.original.join('\n')) {
             fields.forEach(function (f, i) { f.value = kept.now[i]; });
             version = kept.version || 'article';
             if (kept.texts && kept.texts.note) texts.note = kept.texts.note;
@@ -1764,6 +1794,13 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         if (!note.text) message = '笔记版没有通过检查（' + note.why + '），先用原文，或者点「重写笔记版」。';
     }
     versions(message);
+    if (older) {
+        var back = document.createElement('button');
+        back.type = 'button'; back.className = 'link-button'; back.textContent = '换回这个浏览器里的旧正文';
+        back.addEventListener('click', function () { put(fields[2], older); one('version-note').textContent = '已换回。'; });
+        one('version-note').textContent = '已换成最新保存的正文。';
+        one('version-note').append(' ', back);
+    }
     check();
     if (!prepared.posted && !note) prepare('prepare');
     else if (!prepared.posted && !flags) review(true);

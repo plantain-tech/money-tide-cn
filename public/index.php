@@ -740,15 +740,22 @@ if (preg_match('#^admin/articles/(\d+)/xiaohongshu$#', $route, $matches)) {
             exit;
         }
         // Write or check with the AI; each step is one request, because a page may only wait about a minute.
-        if (in_array($op, ['prepare', 'rewrite', 'openings', 'review'], true)) {
+        if (in_array($op, ['prepare', 'rewrite', 'openings', 'review', 'save'], true)) {
             session_write_close();
             @set_time_limit(120);
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
             $field = static fn (string $key, int $max): string => is_string($_POST[$key] ?? null) ? mb_substr(trim(str_replace("\r\n", "\n", $_POST[$key])), 0, $max, 'UTF-8') : '';
             $plain = xhs_note($article, [], xhs_topic($articleId));
-            if ($op === 'openings') {
+            if ($op === 'save') {
+                $answer = $field('text', 20000) === '' ? ['ok' => false] : xhs_save_edits($articleId, $plain, ['title' => $field('title', 60), 'intro' => $field('intro', 500), 'text' => $field('text', 20000)]);
+            } elseif ($op === 'openings') {
                 $answer = xhs_openings($field('title', 60), $field('text', 20000));
+                $state = xhs_prepared($articleId, $plain);
+                if ($answer['ok'] && $state['note'] !== null) {
+                    $state['note']['openings'] = $answer['openings'];
+                    xhs_prepared_save($articleId, $plain, $state);
+                }
             } elseif ($op === 'review') {
                 $answer = xhs_review($field('title', 60), trim($field('intro', 500) . "\n\n" . $field('text', 20000)), $plain['text']);
             } else {

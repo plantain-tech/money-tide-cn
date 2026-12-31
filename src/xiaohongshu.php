@@ -243,6 +243,7 @@ function xhs_note(array $article, array $tagNames, string $topic = ''): array
     }
     $lines[] = xhs_closing_line();
     return [
+        'hash' => md5(json_encode([$article['title'] ?? '', $lead, $article['body'] ?? '', $article['why_it_matters'] ?? '', $guide['who'] ?? '', $guide['steps'] ?? []]) ?: ''),
         'title' => xhs_title((string) $article['title']),
         'titleIsCut' => xhs_title_is_cut((string) $article['title']),
         'text' => xhs_clean(implode("\n\n", $lines)),

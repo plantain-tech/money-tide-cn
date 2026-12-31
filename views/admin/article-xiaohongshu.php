@@ -89,7 +89,7 @@ $allowed = $topic !== '';
 
     <?php if ($allowed || $postedAt !== ''): ?>
     <div class="review-bar">
-        <span><?= $postedAt !== '' ? '已于 ' . e(beijing_time($postedAt, 'n月j日 H:i')) . '（北京时间）发布到小红书' : '还没发布到小红书' ?></span>
+        <span><?= $postedAt !== '' ? '已于 ' . e(beijing_time($postedAt, 'n月j日 H:i')) . '（北京时间）发布到小红书' : '还没发布到小红书' ?> <small data-xhs-saved role="status"></small></span>
         <div>
             <form method="post" action="<?= e($here) ?>"><input type="hidden" name="op" value="<?= $postedAt !== '' ? 'unposted' : 'posted' ?>"><button class="button button-ghost" type="submit"><?= $postedAt !== '' ? '改为未发布' : '我已发布' ?></button></form>
             <?php if ($allowed): ?><button class="button" type="submit" form="xhs-form" name="op" value="word">下载 Word 文件</button><?php endif; ?>

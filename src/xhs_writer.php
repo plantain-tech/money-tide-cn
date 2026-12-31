@@ -42,12 +42,16 @@ function ensure_xhs_notes_schema(): void
     }
 }
 
+/** Changes when the article itself is corrected, not when a date in it passes. */
 function xhs_hash(array $plain): string
 {
-    return md5($plain['title'] . "\n" . $plain['text']);
+    return $plain['hash'] ?? md5($plain['title'] . "\n" . $plain['text']);
 }
 
-/** What was prepared for this version of the article: ['note' => ?array, 'flags' => ?array, 'tries' => int]. */
+/**
+ * What was prepared for this version of the article: ['note' => ?array, 'flags' => ?array, 'tries' => int].
+ * A note an editor worked on stays when the article changes; 'stale' says to read it again.
+ */
 function xhs_prepared(int $articleId, array $plain): array
 {
     $none = ['note' => null, 'flags' => null, 'tries' => 0];
@@ -57,12 +61,13 @@ function xhs_prepared(int $articleId, array $plain): array
     } catch (Throwable $exception) {
         return $none;
     }
-    if (!$row || $row['source_hash'] !== xhs_hash($plain)) {
+    $note = json_decode((string) ($row['note'] ?? ''), true);
+    $same = $row && $row['source_hash'] === xhs_hash($plain);
+    if (!$row || (!$same && empty($note['edited']))) {
         return $none; // nothing yet, or the article was corrected since
     }
-    $note = json_decode((string) $row['note'], true);
     $flags = json_decode((string) $row['flags'], true);
-    return ['note' => is_array($note) ? $note : null, 'flags' => is_array($flags) ? $flags : null, 'tries' => (int) $row['tries']];
+    return ['note' => is_array($note) ? $note : null, 'flags' => is_array($flags) ? $flags : null, 'tries' => (int) $row['tries']] + ($same ? [] : ['stale' => true]);
 }
 
 function xhs_prepared_save(int $articleId, array $plain, array $state): void
@@ -72,6 +77,17 @@ function xhs_prepared_save(int $articleId, array $plain, array $state): void
     $json = static fn (?array $v): ?string => $v === null ? null : (string) json_encode($v, JSON_UNESCAPED_UNICODE);
     db()->prepare('REPLACE INTO article_xhs_notes (article_id, source_hash, note, flags, tries) VALUES (?, ?, ?, ?, ?)')
         ->execute([$articleId, xhs_hash($plain), $json($state['note']), $json($state['flags']), min(200, $state['tries'])]);
+}
+
+/** Keep what the editor has on the page, so it is there in any browser and the hourly job leaves it alone. */
+function xhs_save_edits(int $articleId, array $plain, array $edits): array
+{
+    $state = xhs_prepared($articleId, $plain);
+    $note = $state['note'] ?? ['openings' => [], 'titles' => [], 'why' => ''];
+    $changed = ($note['text'] ?? '') !== $edits['text'];
+    $state['note'] = ['title' => $edits['title'], 'intro' => $edits['intro'], 'text' => $edits['text'], 'edited' => true, 'quick' => false, 'stamp' => bin2hex(random_bytes(6))] + $note;
+    xhs_prepared_save($articleId, $plain, $state);
+    return ['ok' => true, 'stamp' => $state['note']['stamp'], 'changed' => $changed];
 }
 
 /** Sentences that claim something happened to the writer. Only an editor can say those; blanks don't count. */
@@ -219,6 +235,7 @@ function xhs_write(array $plain, string $topic): array
         'why' => $why,
         'titles' => array_slice(array_values($titles), 0, 3),
         'quick' => PHP_SAPI !== 'cli',
+        'stamp' => bin2hex(random_bytes(6)),
     ]];
 }
 
@@ -262,11 +279,18 @@ function xhs_prepare(int $articleId, array $plain, string $topic, bool $again = 
     $message = '';
     if ($again || $state['note'] === null) {
         $made = xhs_write($plain, $topic);
+        db_live();
+        $now = xhs_prepared($articleId, $plain);
+        if (PHP_SAPI === 'cli' && !empty($now['note']['edited'])) {
+            return $now + ['message' => '']; // an editor started on it while the AI was writing
+        }
         $keep = $made['ok'] && $made['note']['text'] === '' && ($state['note']['text'] ?? '') !== ''; // never swap a good note for none
         $state = $made['ok'] && !$keep ? ['note' => $made['note'], 'flags' => null, 'tries' => 0] : ['tries' => $state['tries'] + 1] + $state;
         $message = $made['ok'] ? ($keep ? '这次写得不如上一版，已保留上一版。' : '') : $made['message'];
     } elseif ($state['flags'] === null) {
         $review = xhs_review($plain['title'], xhs_note_text($plain, $state['note']), $plain['text']);
+        db_live();
+        $state = xhs_prepared($articleId, $plain); // the editor may have saved while the AI was reading
         $state = $review['ok'] ? ['flags' => $review['flags'], 'tries' => 0] + $state : ['tries' => $state['tries'] + 1] + $state;
         $message = $review['message'] ?? '';
     }
