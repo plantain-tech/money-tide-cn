@@ -114,7 +114,8 @@ function xhs_ask(string $prompt, array $keys, string $tier, string $job): array
     if (!$provider['ready'] || !ai_usage_allowed()) {
         return ['ok' => false, 'message' => $provider['ready'] ? '今天的免费 AI 额度用完了，明天会自动补上，也可以自己写。' : (string) $provider['message']];
     }
-    ai_task_tier($tier);
+    // A page can't wait for the strong models; the hourly job writes such a note again with them.
+    ai_task_tier(PHP_SAPI === 'cli' ? $tier : 'light');
     $response = call_simple_json_api($prompt, $keys);
     db_live();
     log_ai_usage($provider['provider'], $provider['model'], $job, strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : (string) ($response['message'] ?? ''));
@@ -217,6 +218,7 @@ function xhs_write(array $plain, string $topic): array
         'text' => $why === '' ? $text . "\n\n" . $end : '',
         'why' => $why,
         'titles' => array_slice(array_values($titles), 0, 3),
+        'quick' => PHP_SAPI !== 'cli',
     ]];
 }
 
@@ -299,6 +301,10 @@ function xhs_prepare_work(int $max = 3, int $maxSeconds = 600): string
         $plain = xhs_note($article, [], $topic);
         $state = xhs_prepared((int) $id, $plain);
         $did = false;
+        if (!empty($state['note']['quick']) && $state['tries'] < 3) {
+            $did = true;
+            $state = xhs_prepare((int) $id, $plain, $topic, true);
+        }
         while (($state['note'] === null || $state['flags'] === null) && $state['tries'] < 3) {
             $did = true;
             $state = xhs_prepare((int) $id, $plain, $topic);
