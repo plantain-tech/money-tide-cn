@@ -488,21 +488,114 @@ function ai_draft_json_schema(): array
  * {"message":{"content":…}} shape, so no call site needs Gemini-specific code.
  *
  * config.php → 'ai' => ['provider' => 'gemini', 'gemini_api_key' => '…',
- *                       'gemini_model' => 'gemini-flash-latest' (optional)]
+ *                       'gemini_model' => a model to try before GEMINI_MODELS (optional)]
  */
 function ai_current_provider(): string
 {
     return (string) app_config('ai.provider', 'ollama_cloud');
 }
 
+/**
+ * Every Gemini model with a free tier, strongest first. Each has its own free
+ * daily allowance: when one is used up, the next takes over, and all start again
+ * at midnight Pacific. '-latest' names follow Google's newest Flash by themselves;
+ * a new family (as Helium was) has to be added here.
+ */
+const GEMINI_MODELS = [
+    'gemini-helium' => 'Gemini Helium',
+    'gemini-4-hydrogen' => 'Gemini 4 Hydrogen',
+    'gemini-3.8-flash' => 'Gemini 3.8 Flash',
+    'gemini-flash-latest' => 'Gemini Flash 最新版',
+    'gemini-3.6-flash' => 'Gemini 3.6 Flash',
+    'gemini-3-flash-preview' => 'Gemini 3 Flash',
+    'gemini-flash-lite-latest' => 'Gemini Flash-Lite 最新版',
+    'gemini-3.1-flash-lite' => 'Gemini 3.1 Flash-Lite',
+    'gemini-2.5-flash-lite' => 'Gemini 2.5 Flash-Lite',
+];
+
+/** The order to try models in. Small jobs (captions, title ideas) start on Flash-Lite, to save the strong ones for articles. */
+function gemini_order(string $tier = 'heavy', bool $web = false): array
+{
+    $all = array_keys(GEMINI_MODELS);
+    $own = trim((string) app_config('ai.gemini_model', ''));
+    if ($own !== '' && !in_array($own, $all, true)) {
+        array_unshift($all, $own);
+    }
+    $isLite = static fn (string $m): bool => str_contains($m, 'lite');
+    if ($tier === 'light') {
+        return array_merge(array_values(array_filter($all, $isLite)), array_reverse(array_values(array_filter($all, static fn (string $m): bool => !$isLite($m)))));
+    }
+    // A page waits for its answer, and the web server gives up after about a minute: too short for these two.
+    return $web ? array_values(array_filter($all, static fn (string $m): bool => !gemini_is_slow($m))) : $all;
+}
+
+function gemini_is_slow(string $model): bool
+{
+    return (bool) preg_match('/^gemini-(?:helium|4)/', $model);
+}
+
+/** The model the next article goes to: the strongest with free requests left. */
 function gemini_model(): string
 {
-    $m = trim((string) app_config('ai.gemini_model', ''));
-    if ($m !== '') {
-        return $m;
+    $order = gemini_order();
+    return array_values(array_diff($order, array_keys(gemini_exhausted_models())))[0] ?? end($order);
+}
+
+/** What each model did today: ['models' => [name => [ok, busy, answered]], 'last' => [model, answered, at]]. */
+function gemini_today(): array
+{
+    $data = json_decode((string) pipeline_setting('gemini_today', ''), true);
+    $data = is_array($data) ? $data : [];
+    if (($data['day'] ?? '') !== gemini_quota_day()) {
+        $data = ['day' => gemini_quota_day(), 'models' => [], 'last' => $data['last'] ?? []];
     }
-    $general = trim((string) app_config('ai.model', ''));
-    return str_starts_with($general, 'gemini') ? $general : 'gemini-flash-latest';
+    return $data;
+}
+
+/** Record one reply ($answered = the version Google says replied), or that the model was too busy. */
+function gemini_note(string $model, bool $ok, string $answered = ''): void
+{
+    db_live(); // the call may have outlasted the connection
+    $data = gemini_today();
+    $now = $data['models'][$model] ?? ['ok' => 0];
+    if ($ok) {
+        $now = ['ok' => (int) $now['ok'] + 1, 'answered' => $answered];
+        $data['last'] = ['model' => $model, 'answered' => $answered, 'at' => time()];
+    } else {
+        $now['busy'] = time();
+    }
+    $data['models'][$model] = $now;
+    set_pipeline_setting('gemini_today', (string) json_encode($data));
+}
+
+/** For the bar at the top of the admin: the model in use, the ones after it, and the last real answer. */
+function ai_engine_state(): array
+{
+    $today = gemini_today();
+    $out = gemini_exhausted_models();
+    $current = gemini_model();
+    $models = [];
+    foreach (gemini_order() as $model) {
+        if (($out[$model] ?? '') === 'missing') {
+            continue; // Google does not offer it to this key
+        }
+        $did = $today['models'][$model] ?? [];
+        $models[] = [
+            'name' => GEMINI_MODELS[$model] ?? $model,
+            'state' => isset($out[$model]) ? 'used' : ($model === $current ? 'now' : 'next'),
+            'busy' => time() - (int) ($did['busy'] ?? 0) < 900,
+            'count' => (int) ($did['ok'] ?? 0),
+            'version' => str_ends_with($model, '-latest') ? (string) ($did['answered'] ?? '') : '',
+        ];
+    }
+    $last = $today['last'];
+    return [
+        'current' => GEMINI_MODELS[$current] ?? $current,
+        'all_used' => gemini_all_exhausted(),
+        'backup' => str_contains($current, 'lite'),
+        'models' => $models,
+        'last' => $last ? ['version' => $last['answered'] !== '' ? $last['answered'] : $last['model'], 'at' => $last['at']] : null,
+    ];
 }
 
 /** POST a chat payload. Returns [raw|false, errorText, httpStatus]. */
@@ -531,12 +624,12 @@ function ai_http_post(string $endpoint, array $payload, string $bearer, int $tim
     return [$raw, $error, $status];
 }
 
-/** 'light' (cluster/review/captions) or 'heavy' (article writing). */
+/** 'heavy' (writing), 'judge' (picking and checking: the same models, thinking less) or 'light' (small jobs). */
 function ai_task_tier(?string $set = null): string
 {
     static $tier = 'heavy';
     if ($set !== null) {
-        $tier = $set === 'light' ? 'light' : 'heavy';
+        $tier = in_array($set, ['light', 'judge'], true) ? $set : 'heavy';
     }
     return $tier;
 }
@@ -551,7 +644,7 @@ function gemini_quota_day(): string
     }
 }
 
-/** Models whose per-day free quota is used up for the current quota day. */
+/** Models not to call again today: 'used' = free requests gone, 'missing' = not offered to this key. @return array<string, string> */
 function gemini_exhausted_models(): array
 {
     if (!function_exists('pipeline_setting')) {
@@ -561,7 +654,7 @@ function gemini_exhausted_models(): array
     if (!is_array($data) || ($data['day'] ?? '') !== gemini_quota_day()) {
         return [];
     }
-    return array_fill_keys(array_map('strval', (array) ($data['models'] ?? [])), true);
+    return array_fill_keys(array_map('strval', (array) ($data['models'] ?? [])), 'used') + array_fill_keys(array_map('strval', (array) ($data['missing'] ?? [])), 'missing');
 }
 
 /** When the free requests come back, on a Beijing clock: midnight Pacific. */
@@ -570,14 +663,13 @@ function gemini_reset_time(): string
     return (new DateTimeImmutable('tomorrow', new DateTimeZone('America/Los_Angeles')))->setTimezone(new DateTimeZone('Asia/Shanghai'))->format('H:i');
 }
 
-function gemini_mark_exhausted(string $model): void
+function gemini_mark_exhausted(string $model, string $why = 'used'): void
 {
     if (!function_exists('set_pipeline_setting')) {
         return;
     }
-    $models = array_keys(gemini_exhausted_models());
-    $models[] = $model;
-    set_pipeline_setting('gemini_exhausted', json_encode(['day' => gemini_quota_day(), 'models' => array_values(array_unique($models))]));
+    $out = [$model => $why] + gemini_exhausted_models();
+    set_pipeline_setting('gemini_exhausted', json_encode(['day' => gemini_quota_day(), 'models' => array_keys($out, 'used', true), 'missing' => array_keys($out, 'missing', true)]));
 }
 
 /** True when every Gemini model we would try is out of daily quota. */
@@ -586,14 +678,7 @@ function gemini_all_exhausted(): bool
     if (ai_current_provider() !== 'gemini') {
         return false;
     }
-    $all = array_unique([gemini_model(), 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite']);
-    $ex = gemini_exhausted_models();
-    foreach ($all as $m) {
-        if (!isset($ex[$m])) {
-            return false;
-        }
-    }
-    return true;
+    return !array_diff(gemini_order(), array_keys(gemini_exhausted_models()));
 }
 
 /**
@@ -620,15 +705,15 @@ function gemini_last_answer(?array $set = null): array
 }
 
 /**
- * Gemini 4 and Helium ignore temperature and think hard unless told otherwise,
- * which is too slow for our time limits. Light jobs think little, writing a bit more.
+ * The newer models ignore temperature. Gemini 4 and Helium think hard unless told
+ * otherwise, which takes minutes; on a page every model has to be quick.
  */
-function gemini_request_body(array $body, string $model, string $tier, bool $thinking = true): array
+function gemini_request_body(array $body, string $model, string $tier, bool $thinking = true, bool $web = false): array
 {
-    if (preg_match('/^gemini-(?:helium|4)/', $model)) {
+    if (preg_match('/^gemini-(?:helium|4|3\.[68])/', $model)) {
         unset($body['generationConfig']['temperature']);
-        if ($thinking) {
-            $body['generationConfig']['thinkingConfig'] = ['thinkingLevel' => $tier === 'light' ? 'low' : 'medium'];
+        if ($thinking && ($web || gemini_is_slow($model))) {
+            $body['generationConfig']['thinkingConfig'] = ['thinkingLevel' => $web || $tier !== 'heavy' ? 'low' : 'medium'];
         }
     }
     if (empty($body['generationConfig'])) {
@@ -663,32 +748,24 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
         $body['generationConfig']['responseMimeType'] = 'application/json';
     }
     // Free-tier strategy:
-    //  · Task tiers — 'light' jobs (clustering, review, captions) start on the
-    //    Flash-Lite models; 'heavy' jobs (writing articles) start on Flash. This
-    //    keeps the scarcer Flash quota for the work where quality matters.
-    //  · Each model has its own free quota. A 503/429-per-minute just rotates to
-    //    the next model; a 429 PER-DAY quota marks that model exhausted until the
-    //    quota resets (midnight Pacific), persisted so later cron runs skip it
-    //    instead of wasting calls and sleeps on it.
-    //  · Requests are spaced ≥ 4s apart to stay under per-minute limits.
-    //  · 404 (model name not available) is skipped for the rest of the process.
-    static $preferred = [];
-    static $dead = [];
-    static $lastCallAt = 0.0;
-    $tier = ai_task_tier();
-    $lite = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
-    $flash = array_values(array_unique([gemini_model(), 'gemini-flash-latest', 'gemini-2.5-flash']));
-    $models = array_values(array_unique(array_filter(array_merge(
-        [$preferred[$tier] ?? null],
-        $tier === 'light' ? array_merge($lite, $flash) : array_merge($flash, $lite)
-    ))));
-    if (gemini_only() !== '') {
-        $models = [gemini_only()];
-        $timeout = max($timeout, 240); // a test may take longer than the pipeline allows
-    }
-    $tries = [];
-    $exhausted = gemini_exhausted_models();
+    //  · Start with the strongest model (gemini_order) and move down only when
+    //    one cannot answer.
+    //  · 429 per day: its free requests are gone until midnight Pacific. Saved, so
+    //    later runs skip it. 404: not offered to this key; skipped for the day too.
+    //  · Busy or too slow (429 per minute, 5xx, timeout): the next model takes this
+    //    call; after two in a row the model rests for ten minutes.
+    //  · The strong models allow 5 requests a minute, so theirs are spaced out.
+    static $fails = [];
+    static $restUntil = [];
+    static $lastCallAt = [];
     static $noThinking = [];
+    $web = PHP_SAPI !== 'cli';
+    $tier = ai_task_tier();
+    $only = gemini_only();
+    $models = $only !== '' ? [$only] : gemini_order($tier, $web);
+    $giveUpAt = microtime(true) + ($only !== '' ? 600 : ($web ? 55 : 330));
+    $exhausted = gemini_exhausted_models();
+    $tries = [];
 
     $raw = false;
     $error = '';
@@ -696,70 +773,71 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
     $transient = false;
     foreach ([0, 10] as $round => $wait) {
         if ($round > 0) {
-            if (!$transient) {
-                break; // nothing worth retrying (all daily-exhausted / hard errors)
+            if (!$transient || $giveUpAt - microtime(true) < $wait + 15) {
+                break; // nothing worth retrying, or no time left for it
             }
             sleep($wait);
             $transient = false;
         }
-        foreach ($models as $model) {
-            if (isset($dead[$model]) || isset($exhausted[$model])) {
-                continue;
+        $ready = array_values(array_diff($models, array_keys($exhausted)));
+        $rested = array_filter($ready, static fn (string $m): bool => ($restUntil[$m] ?? 0) < time());
+        foreach ($rested ?: $ready as $model) {
+            $spacing = $web || str_contains($model, 'lite') ? 4.0 : 12.5;
+            $gap = microtime(true) - ($lastCallAt[$model] ?? 0.0);
+            if ($gap < $spacing) {
+                usleep((int) (($spacing - $gap) * 1000000));
             }
-            $gap = microtime(true) - $lastCallAt;
-            if ($gap < 4.0) {
-                usleep((int) ((4.0 - $gap) * 1000000));
+            $left = (int) ($giveUpAt - microtime(true));
+            if ($left < 10) {
+                break 2;
             }
-            $lastCallAt = microtime(true);
-            $send = static function (array $body) use ($model, $key, $timeout): array {
+            // On a page, leave time for a second model; in the background, let the slow ones finish.
+            $limit = min($left, $only !== '' ? 240 : ($web ? 35 : (gemini_is_slow($model) ? 150 : $timeout)));
+            $lastCallAt[$model] = microtime(true);
+            $send = static function (array $body) use ($model, $key, $limit): array {
                 $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
                 curl_setopt_array($ch, [
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_POST => true,
                     CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
                     CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
-                    CURLOPT_TIMEOUT => $timeout,
+                    CURLOPT_TIMEOUT => $limit,
                 ]);
                 $answer = [curl_exec($ch), curl_error($ch), (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE)];
                 curl_close($ch);
                 return $answer;
             };
-            [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, !isset($noThinking[$model])));
+            [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, !isset($noThinking[$model]), $web));
             if ($status === 400 && !isset($noThinking[$model]) && is_string($raw) && stripos($raw, 'thinking') !== false) {
                 $noThinking[$model] = true; // this model does not know the setting: ask again without it
-                [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, false));
+                [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, false, $web));
             }
             $tries[] = $raw === false ? 'timeout' : (string) $status;
             gemini_last_answer(['tries' => implode(', ', $tries)]);
             if ($raw !== false && $status < 400) {
-                if (gemini_only() === '') {
-                    $preferred[$tier] = $model;
-                }
+                $fails[$model] = 0;
+                gemini_note($model, true, (string) (json_decode($raw, true)['modelVersion'] ?? ''));
                 break 2;
             }
-            if ($status === 404) {
-                $dead[$model] = true;
+            if ($status === 404 || ($status === 429 && is_string($raw) && stripos($raw, 'PerDay') !== false)) {
+                db_live();
+                gemini_mark_exhausted($model, $status === 404 ? 'missing' : 'used');
+                $exhausted = gemini_exhausted_models();
                 continue;
             }
-            if ($status === 429 && is_string($raw) && stripos($raw, 'PerDay') !== false) {
-                gemini_mark_exhausted($model);
-                $exhausted[$model] = true;
-                continue;
-            }
-            if ($raw === false || in_array($status, [429, 500, 503], true)) {
+            if ($raw === false || in_array($status, [429, 500, 502, 503, 504], true)) {
                 $transient = true;
+                gemini_note($model, false);
+                if (($fails[$model] = ($fails[$model] ?? 0) + 1) >= 2) {
+                    $restUntil[$model] = time() + 600;
+                }
                 continue;
             }
-            break 2; // real error (bad key, bad request) — no point rotating
+            // Refused for another reason: the next model may still accept it.
         }
     }
-    if ($status === 0 || (count(array_diff($models, array_keys($exhausted), array_keys($dead))) === 0)) {
-        if (gemini_all_exhausted()) {
-            return [false, 'Gemini 免费额度今日已用完（太平洋时间午夜重置），本次跳过以免浪费调用。', 429];
-        }
-    }
-    if (gemini_only() !== '' && isset($exhausted[gemini_only()])) {
-        return [false, gemini_only() . ' 今天的免费次数用完了（北京时间 ' . gemini_reset_time() . ' 重置）。', 429];
+    if (!array_diff($models, array_keys($exhausted))) {
+        return [false, ($only !== '' ? $only . ' 今天的免费次数用完了' : 'Gemini 今天的免费次数都用完了') . '（北京时间 ' . gemini_reset_time() . ' 重置）。', 429];
     }
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
     if ($raw === false || $status >= 400) {

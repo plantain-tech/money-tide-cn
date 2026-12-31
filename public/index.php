@@ -2092,6 +2092,18 @@ if ($route === 'admin/autopilot/step') {
     exit;
 }
 
+// The AI bar on the dashboard, asked for again every minute.
+if ($route === 'admin/ai-engine') {
+    require_admin();
+    header('Cache-Control: no-store');
+    $aiProvider = ai_provider_status();
+    $aiUsage = ai_usage_summary();
+    $engineNote = '今日 AI：' . $aiUsage['used_today'] . '/' . $aiUsage['daily_limit'];
+    $engineFull = true;
+    require APP_BASE_PATH . '/views/admin/partials/ai-engine.php';
+    exit;
+}
+
 // Two AI models on the same real work, side by side. Saves nothing outside its own table.
 if ($route === 'admin/ai-compare') {
     require_admin();

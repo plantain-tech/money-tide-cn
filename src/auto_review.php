@@ -119,7 +119,7 @@ function assess_draft(int $draftId): array
     $prompt = fact_check_prompt($articleText, $sourceList);
 
     if (function_exists('ai_task_tier')) {
-        ai_task_tier('light');
+        ai_task_tier('judge');
     }
     $resp = call_simple_json_api($prompt, ['confidence']);
     log_ai_usage($provider['provider'], $provider['model'], 'review-' . (string) ($draft['section_slug'] ?? ''), strlen($prompt), $resp['ok'] ? 'ok' : 'error', $resp['ok'] ? '' : ($resp['message'] ?? ''));

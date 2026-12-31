@@ -1588,3 +1588,20 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
     check();
 })();
+
+// Dashboard AI bar: show the model in use as it changes.
+(function () {
+    if (!document.querySelector('[data-ai-engine]')) return;
+    window.setInterval(function () {
+        var bar = document.querySelector('[data-ai-engine]');
+        if (document.hidden || !bar) return;
+        fetch(bar.dataset.aiEngine, { headers: { Accept: 'text/html' } }).then(function (response) {
+            return response.ok && !response.redirected ? response.text() : '';
+        }).then(function (html) {
+            var fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-ai-engine]');
+            if (!fresh || fresh.textContent === bar.textContent) return;
+            fresh.classList.add('is-changed');
+            bar.replaceWith(fresh);
+        }).catch(function () { /* try again next minute */ });
+    }, 60000);
+})();

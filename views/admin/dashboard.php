@@ -14,10 +14,7 @@
         <span><?= $dbReady ? '订阅、统计和文章会写入 MySQL。' : '请先连接 Hostinger MySQL。' ?></span>
     </div>
 
-    <div class="status-banner <?= $aiProvider['ready'] ? 'is-ready' : 'is-warning' ?>">
-        <strong><?= e($aiProvider['label']) ?> · <?= e($aiProvider['model']) ?></strong>
-        <span><?= e($aiProvider['message']) ?> 今日 AI：<?= e((string) $aiUsage['used_today']) ?>/<?= e((string) $aiUsage['daily_limit']) ?></span>
-    </div>
+    <?php $engineNote = '今日 AI：' . $aiUsage['used_today'] . '/' . $aiUsage['daily_limit']; $engineFull = true; require __DIR__ . '/partials/ai-engine.php'; ?>
 
     <?php $deskCount = count(review_desk()); ?>
     <a class="review-call" href="<?= e(url('admin/review-queue')) ?>">

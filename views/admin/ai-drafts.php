@@ -22,10 +22,7 @@ foreach ($drafts as $d) {
         </div>
     </div>
 
-    <div class="status-banner <?= $aiProvider['ready'] ? 'is-ready' : 'is-warning' ?>">
-        <strong><?= e($aiProvider['label']) ?> · <?= e($aiProvider['model']) ?></strong>
-        <span><?= e($aiProvider['message']) ?> 今日额度：<?= e((string) $aiUsage['used_today']) ?>/<?= e((string) $aiUsage['daily_limit']) ?> · 全队列警告：<?= e((string) $totalWarnings) ?></span>
-    </div>
+    <?php $engineNote = '今日额度：' . $aiUsage['used_today'] . '/' . $aiUsage['daily_limit'] . ' · 全队列警告：' . $totalWarnings; require __DIR__ . '/partials/ai-engine.php'; ?>
 
     <nav class="admin-tabs" aria-label="状态">
         <?php

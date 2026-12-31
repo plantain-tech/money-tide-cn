@@ -7992,3 +7992,17 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .compare-found li { margin: 2px 0; }
 .compare-found .is-missed, .compare-bad { color: #b3261a; font-weight: 700; }
 @media (max-width: 800px) { .compare-pair { grid-template-columns: minmax(0, 1fr); } }
+
+.ai-engine { flex-wrap: wrap; gap: 8px 16px; }
+.ai-engine ol { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 46%), 1fr)); gap: 8px; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
+.ai-engine li { min-width: 0; padding: 8px 10px; border: 1px solid var(--ink); background: var(--white); overflow-wrap: anywhere; }
+.ai-engine li b, .ai-engine li small { display: block; }
+.ai-engine li small { font-size: 12px; }
+.ai-engine li.is-now { background: var(--ink); color: var(--white); }
+.ai-engine li.is-used { background: transparent; border-style: dashed; }
+.ai-engine li.is-used b { text-decoration: line-through; }
+.ai-engine > p { flex-basis: 100%; margin: 0; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+    .ai-engine.is-changed li.is-now { animation: ai-engine-in .5s ease-out; }
+    @keyframes ai-engine-in { from { transform: translateY(6px); opacity: 0; } }
+}

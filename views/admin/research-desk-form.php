@@ -11,10 +11,7 @@
         </div>
     </div>
 
-    <div class="status-banner <?= $aiProvider['ready'] ? 'is-ready' : 'is-warning' ?>">
-        <strong><?= e($aiProvider['label']) ?> · <?= e($aiProvider['model']) ?></strong>
-        <span><?= e($aiProvider['message']) ?> 今日剩余：<?= e((string) $aiUsage['remaining_today']) ?></span>
-    </div>
+    <?php $engineNote = '今日剩余：' . $aiUsage['remaining_today']; require __DIR__ . '/partials/ai-engine.php'; ?>
 
     <?php if ($errors): ?>
         <div class="form-message form-message-error">

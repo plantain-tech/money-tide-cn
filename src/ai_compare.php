@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Model test: the model in use and a candidate get exactly the same work, and
+ * Model test: the earlier model and a candidate get exactly the same work, and
  * the answers are kept side by side at /admin/ai-compare. Nothing here creates
  * a draft, a topic or an article. The page queues a test; the hourly job runs it,
  * because the web server cuts a request off after about a minute.
@@ -88,7 +88,7 @@ function ai_compare_plan(): array
     $run = (int) db()->query('SELECT COALESCE(MAX(run), 0) + 1 FROM ai_model_tests')->fetchColumn();
     $add = db()->prepare('INSERT INTO ai_model_tests (run, job, sample, model, result) VALUES (?, ?, ?, ?, ?)');
     foreach ($work as [$job, $sample, $given]) {
-        $current = $job === 'write' ? gemini_model() : 'gemini-flash-lite-latest'; // what the site uses for this job today
+        $current = $job === 'write' ? 'gemini-flash-latest' : 'gemini-flash-lite-latest'; // what did this job before Helium
         foreach ([$current, AI_COMPARE_CANDIDATE] as $model) {
             $add->execute([$run, $job, $sample, $model, json_encode($given, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)]);
         }
@@ -171,14 +171,14 @@ function ai_compare_run(int $id): array
             }
         } elseif ($row['job'] === 'select') {
             $prompt = cluster_prompt((string) $row['sample'], $given);
-            ai_task_tier('light');
+            ai_task_tier('judge');
             $answer = call_simple_json_api($prompt, ['clusters']);
             if ($answer['ok']) {
                 $result = ['channel' => (string) $row['sample'], 'items' => array_column($given, 'title', 'id'), 'clusters' => array_values(array_filter((array) $answer['payload']['clusters'], 'is_array'))];
             }
         } else {
             $prompt = fact_check_prompt(ai_compare_article((string) $row['sample']), '（测试文章，没有来源链接）');
-            ai_task_tier('light');
+            ai_task_tier('judge');
             $answer = call_simple_json_api($prompt, ['confidence']);
             if ($answer['ok']) {
                 $result = ['confidence' => (int) $answer['payload']['confidence'], 'flags' => array_values(array_filter((array) ($answer['payload']['flags'] ?? []), 'is_array')), 'assessment' => (string) ($answer['payload']['assessment'] ?? '')];
@@ -218,7 +218,7 @@ function ai_compare_found(array $flags): array
     return $found;
 }
 
-/** The newest test, as samples each holding [model in use, candidate]; null when none was run. */
+/** The newest test, as samples each holding [earlier model, candidate]; null when none was run. */
 function ai_compare_latest(): ?array
 {
     if (!db() instanceof PDO) {

@@ -82,20 +82,20 @@ if (function_exists('ai_provider_status') && function_exists('ai_usage_summary')
 if ($stage !== 'publish' && function_exists('gemini_all_exhausted') && gemini_all_exhausted()) {
     // Publishing/assembling needs no new AI calls, so only AI stages stop here.
     stage_out('Gemini 免费额度今日已用完（太平洋时间午夜重置）— 跳过本次 ' . $stage . '，不浪费调用。');
-    log_pipeline_run('cron:' . $stage, 'skipped', [], '[' . $stage . '] Gemini 免费额度今日已用完，跳过（北京时间约 16:00 重置）', 0);
+    log_pipeline_run('cron:' . $stage, 'skipped', [], '[' . $stage . '] Gemini 免费额度今日已用完，跳过（北京时间 ' . gemini_reset_time() . ' 重置）', 0);
     exit(0);
 }
 
 $lockKey = 'stage_lock_' . $stage;
 $lockSince = pipeline_setting($lockKey, '');
-if ($lockSince !== '' && (time() - strtotime($lockSince)) < 1200) {
+if ($lockSince !== '' && (time() - strtotime($lockSince)) < 2400) {
     stage_out('stage "' . $stage . '" already running (since ' . $lockSince . ') — skipping.');
     log_pipeline_run('cron:' . $stage, 'skipped', [], '[' . $stage . '] 上一次仍在运行（' . $lockSince . ' 起），跳过以免重复', 0);
     exit(0);
 }
 set_pipeline_setting($lockKey, date('Y-m-d H:i:s'));
 
-$budgetSec = 280;
+$budgetSec = $stage === 'ingest' ? 840 : 1200; // the strong models take a minute or two per call
 $cfg = pipeline_config();
 $elapsed = static fn (): float => microtime(true) - $startedAt;
 $stages = [

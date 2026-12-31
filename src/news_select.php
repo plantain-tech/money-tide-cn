@@ -145,7 +145,7 @@ function cluster_news_for_category(string $categorySlug, int $topN = 3): array
     $prompt = cluster_prompt($categorySlug, $items);
 
     if (function_exists('ai_task_tier')) {
-        ai_task_tier('light');
+        ai_task_tier('judge');
     }
     $response = call_simple_json_api($prompt, ['clusters']);
     log_ai_usage($provider['provider'], $provider['model'], 'cluster-' . $categorySlug, strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : ($response['message'] ?? ''));

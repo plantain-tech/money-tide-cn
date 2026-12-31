@@ -40,7 +40,7 @@ $lines = [
     <div class="admin-topbar">
         <div>
             <h1>AI 模型对比</h1>
-            <p>让现在的模型和 <?= e(AI_COMPARE_CANDIDATE) ?> 做同样的工作：写稿、选题、核查。结果只留在这一页，不会变成稿件，也不会发布。</p>
+            <p>让之前的模型和 <?= e(AI_COMPARE_CANDIDATE) ?> 做同样的工作：写稿、选题、核查。结果只留在这一页，不会变成稿件，也不会发布。</p>
         </div>
         <div class="admin-actions"><a class="ghost-link" href="<?= e(url('admin/autopilot')) ?>">自动驾驶</a></div>
     </div>
@@ -59,7 +59,7 @@ $lines = [
     <?php if ($test): ?>
         <h2>总结</h2>
         <table class="compare-table">
-            <thead><tr><th></th><th>现在的模型</th><th><?= e(AI_COMPARE_CANDIDATE) ?></th></tr></thead>
+            <thead><tr><th></th><th>之前的模型</th><th><?= e(AI_COMPARE_CANDIDATE) ?></th></tr></thead>
             <tbody><?php foreach ($lines as $label => $value): ?><tr><th scope="row"><?= e($label) ?></th><td><?= e($value($totals['now'])) ?></td><td><?= e($value($totals['new'])) ?></td></tr><?php endforeach; ?></tbody>
         </table>
 

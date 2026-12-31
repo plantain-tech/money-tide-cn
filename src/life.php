@@ -288,7 +288,7 @@ function select_life_stories(): array
         }
         $recent = life_recent();
         $prompt = life_selection_prompt($items, $channels, $recent['titles']);
-        ai_task_tier('light');
+        ai_task_tier('judge');
         $response = call_simple_json_api($prompt, ['stories']);
         log_ai_usage($provider['provider'], $provider['model'], 'cluster-life', strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : (string) ($response['message'] ?? ''));
         if (!$response['ok']) {
