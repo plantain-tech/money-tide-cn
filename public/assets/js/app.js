@@ -1588,3 +1588,38 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
     check();
 })();
+
+// AI 模型对比: one request per step, so no single request runs into the host's time limit.
+(function () {
+    var start = document.querySelector('[data-compare-start]');
+    var note = document.querySelector('[data-compare-note]');
+    if (!start || !note) return;
+    var busy = false;
+    window.addEventListener('beforeunload', function (event) { if (busy) event.preventDefault(); });
+    async function post(data) {
+        var response = await fetch(start.dataset.compareStart, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+    }
+    start.addEventListener('click', async function () {
+        start.disabled = true;
+        busy = true;
+        note.textContent = '正在挑选新闻…';
+        try {
+            var plan = await post({ op: 'plan' });
+            if (!plan.ok) throw new Error(plan.message);
+            for (var i = 0; i < plan.steps.length; i++) {
+                note.textContent = '第 ' + (i + 1) + ' 步，共 ' + plan.steps.length + ' 步：' + plan.steps[i].label;
+                var reply = { ok: false };
+                try { reply = await post({ op: 'run', id: plan.steps[i].id }); } catch (error) { /* the page shows this step as missing */ }
+                if (reply.stop) throw new Error(reply.message);
+            }
+            busy = false;
+            window.location.reload();
+        } catch (error) {
+            busy = false;
+            start.disabled = false;
+            note.textContent = '没有完成：' + error.message;
+        }
+    });
+})();

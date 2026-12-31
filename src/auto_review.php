@@ -67,6 +67,22 @@ function auto_review_severity_labels(): array
     return ['high' => '高风险', 'medium' => '中等', 'low' => '轻微'];
 }
 
+/** The fact-check request for one article. */
+function fact_check_prompt(string $articleText, string $sourceList): string
+{
+    return "你是钱潮 Money Tide 的事实核查主编。下面是一篇由 AI 生成、等待发布的中文文章草稿及其声称的来源链接。\n\n"
+        . "【文章】\n" . $articleText . "\n\n"
+        . "【来源链接】\n" . ($sourceList !== '' ? $sourceList : '（无）') . "\n\n"
+        . "请像严格的事实核查编辑那样判断这篇文章能否直接发布，给出：\n"
+        . "1) confidence：0-100 的整数，表示你对「文章事实准确、有来源支撑、无高风险表述、可直接发布」的信心。\n"
+        . "2) flags：需要人工核查的具体点的数组，每项 {\"claim\":\"原文里的具体句子或数字\",\"severity\":\"high|medium|low\",\"note\":\"为什么需要核查\"}。"
+        . "重点关注：未核实/可能编造的数字、投资建议、夸大或绝对化表述、缺少来源支撑的断言、可能过时的事实。没有问题则返回空数组。"
+        . "特别核对金额换算位数（billion=10亿，17 billion=170亿；million=百万，500 million=5亿），换算错误一律记为 high；"
+        . "仍在洽谈/据报道的事项若被写成已完成，也记为 high。\n"
+        . "3) assessment：一句话总体结论。\n"
+        . "严格只返回 JSON：{\"confidence\":数字,\"flags\":[{\"claim\":\"…\",\"severity\":\"…\",\"note\":\"…\"}],\"assessment\":\"…\"}";
+}
+
 /**
  * AI fact-check of one draft. Stores the result and puts the draft on the review desk.
  */
@@ -100,17 +116,7 @@ function assess_draft(int $draftId): array
             . "\n截止：" . draft_field_text($p, 'guide_deadline') . ' ' . draft_field_text($p, 'guide_deadline_label') : '');
     $sourceList = implode("\n", array_map('strval', (array) ($draft['source_links'] ?? [])));
 
-    $prompt = "你是钱潮 Money Tide 的事实核查主编。下面是一篇由 AI 生成、等待发布的中文文章草稿及其声称的来源链接。\n\n"
-        . "【文章】\n" . $articleText . "\n\n"
-        . "【来源链接】\n" . ($sourceList !== '' ? $sourceList : '（无）') . "\n\n"
-        . "请像严格的事实核查编辑那样判断这篇文章能否直接发布，给出：\n"
-        . "1) confidence：0-100 的整数，表示你对「文章事实准确、有来源支撑、无高风险表述、可直接发布」的信心。\n"
-        . "2) flags：需要人工核查的具体点的数组，每项 {\"claim\":\"原文里的具体句子或数字\",\"severity\":\"high|medium|low\",\"note\":\"为什么需要核查\"}。"
-        . "重点关注：未核实/可能编造的数字、投资建议、夸大或绝对化表述、缺少来源支撑的断言、可能过时的事实。没有问题则返回空数组。"
-        . "特别核对金额换算位数（billion=10亿，17 billion=170亿；million=百万，500 million=5亿），换算错误一律记为 high；"
-        . "仍在洽谈/据报道的事项若被写成已完成，也记为 high。\n"
-        . "3) assessment：一句话总体结论。\n"
-        . "严格只返回 JSON：{\"confidence\":数字,\"flags\":[{\"claim\":\"…\",\"severity\":\"…\",\"note\":\"…\"}],\"assessment\":\"…\"}";
+    $prompt = fact_check_prompt($articleText, $sourceList);
 
     if (function_exists('ai_task_tier')) {
         ai_task_tier('light');

@@ -13,24 +13,12 @@ declare(strict_types=1);
  * so Day 9·4 (fact-check gate) and Day 9·5 (publish) reuse it unchanged.
  */
 
-/**
- * Synthesize one cluster into an ai_draft. Idempotent: if already synthesized,
- * returns the existing draft id.
- */
-function synthesize_cluster_to_draft(int $clusterId): array
+/** What the writer is given for one story, or null when its source items are gone. */
+function cluster_draft_input(array $cluster): ?array
 {
-    ensure_clusters_schema();
-    $cluster = function_exists('story_cluster_get') ? story_cluster_get($clusterId) : null;
-    if (!$cluster) {
-        return ['ok' => false, 'code' => 'missing', 'message' => '未找到该选题 cluster。'];
-    }
-    if (!empty($cluster['draft_id'])) {
-        return ['ok' => true, 'code' => 'exists', 'id' => (int) $cluster['draft_id'], 'message' => '该 cluster 已生成草稿 #' . (int) $cluster['draft_id'] . '。'];
-    }
-
     $members = cluster_member_items((array) ($cluster['item_ids'] ?? []));
     if (!$members) {
-        return ['ok' => false, 'code' => 'empty', 'message' => '该 cluster 没有可用的来源素材。'];
+        return null;
     }
 
     // Build the synthesis material block + attribution links.
@@ -59,13 +47,36 @@ function synthesize_cluster_to_draft(int $clusterId): array
         . "绝不照搬、翻译或逐句复制任何来源原文；只引用其中的事实与数据，不要编造素材中没有的数字或引述。\n\n"
         . "素材：\n" . $material);
 
-    $result = generate_ai_draft([
+    return [
         'section_slug' => (string) $cluster['category_slug'],
         'topic_angle' => $topicAngle,
         'material' => $material,
         'source_links' => implode("\n", $links),
         'urgency' => 'normal',
-    ]);
+    ];
+}
+
+/**
+ * Synthesize one cluster into an ai_draft. Idempotent: if already synthesized,
+ * returns the existing draft id.
+ */
+function synthesize_cluster_to_draft(int $clusterId): array
+{
+    ensure_clusters_schema();
+    $cluster = function_exists('story_cluster_get') ? story_cluster_get($clusterId) : null;
+    if (!$cluster) {
+        return ['ok' => false, 'code' => 'missing', 'message' => '未找到该选题 cluster。'];
+    }
+    if (!empty($cluster['draft_id'])) {
+        return ['ok' => true, 'code' => 'exists', 'id' => (int) $cluster['draft_id'], 'message' => '该 cluster 已生成草稿 #' . (int) $cluster['draft_id'] . '。'];
+    }
+
+    $input = cluster_draft_input($cluster);
+    if ($input === null) {
+        return ['ok' => false, 'code' => 'empty', 'message' => '该 cluster 没有可用的来源素材。'];
+    }
+    $material = $input['material'];
+    $result = generate_ai_draft($input);
 
     if (empty($result['ok'])) {
         return ['ok' => false, 'code' => 'ai_error', 'message' => implode(' ', (array) ($result['errors'] ?? ['草稿生成失败。']))];

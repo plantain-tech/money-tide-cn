@@ -2092,6 +2092,33 @@ if ($route === 'admin/autopilot/step') {
     exit;
 }
 
+// Two AI models on the same real work, side by side. Saves nothing outside its own table.
+if ($route === 'admin/ai-compare' || $route === 'admin/ai-compare/step') {
+    require_admin();
+    if ($route === 'admin/ai-compare') {
+        render_page('admin/ai-compare', ['site' => $site, 'categories' => $categories, 'adminCategories' => admin_categories(),
+            'test' => ai_compare_latest(), 'aiReady' => ai_provider_status()]);
+        exit;
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    @set_time_limit(240);
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        echo '{"ok":false}';
+        exit;
+    }
+    $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
+    session_write_close(); // each answer takes a while; other admin pages stay usable
+    try {
+        $reply = ($in['op'] ?? '') === 'plan' ? ai_compare_plan() : ai_compare_run((int) ($in['id'] ?? 0));
+    } catch (Throwable $exception) {
+        $reply = ['ok' => false, 'message' => $exception->getMessage()];
+    }
+    echo json_encode($reply, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
+
 if ($route === 'admin/review-queue/step') {
     require_admin();
     header('Content-Type: application/json; charset=utf-8');

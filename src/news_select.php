@@ -55,6 +55,36 @@ function cluster_status_labels(): array
     return ['candidate' => '候选', 'selected' => '已选用', 'skipped' => '已跳过', 'used' => '已生成'];
 }
 
+/** The request that groups and scores a channel's news. */
+function cluster_prompt(string $categorySlug, array $items): string
+{
+    // Compact item list for the prompt.
+    $lines = [];
+    foreach ($items as $it) {
+        $id = (int) $it['id'];
+        $summary = mb_substr((string) ($it['summary'] ?? ''), 0, 200, 'UTF-8');
+        $lines[] = "[{$id}] " . (string) $it['title'] . ($summary !== '' ? ' — ' . $summary : '');
+    }
+    $catName = $categorySlug;
+    foreach ((function_exists('get_categories') ? get_categories() : []) as $c) {
+        if ($c['slug'] === $categorySlug) {
+            $catName = (string) $c['name'];
+            break;
+        }
+    }
+
+    return "你是钱潮 Money Tide「{$catName}」栏目的资深选题编辑。下面是今天抓取到的英文新闻条目（含编号、标题、摘要）。\n\n"
+        . implode("\n", $lines)
+        . "\n\n任务：\n"
+        . "1) 把讲同一件事的条目聚成一个 cluster（去重）。\n"
+        . "2) 对每个 cluster 评估它对中文财经读者的价值，给 0-100 的新闻价值分（score）。\n"
+        . "3) 为每个 cluster 写一个中文 headline（中性描述这件事）、一个适合钱潮的中文报道 angle、以及一句 why_it_matters（为什么对中文读者重要）。\n"
+        . "4) item_ids 必须是上面出现过的编号。\n"
+        . "按 score 从高到低排序，最多返回 6 个 cluster。"
+        . (function_exists('ai_proper_noun_rule') ? ai_proper_noun_rule() : '')
+        . "\n\n严格只返回 JSON：{\"clusters\":[{\"headline\":\"…\",\"angle\":\"…\",\"why_it_matters\":\"…\",\"score\":0-100,\"item_ids\":[编号,…]}]}";
+}
+
 /**
  * Run AI clustering for a single category. Returns a result summary.
  *
@@ -111,33 +141,8 @@ function cluster_news_for_category(string $categorySlug, int $topN = 3): array
         }
     }
 
-    // Compact item list for the prompt.
-    $lines = [];
-    $idIndex = [];
-    foreach ($items as $it) {
-        $id = (int) $it['id'];
-        $idIndex[$id] = $it;
-        $summary = mb_substr((string) ($it['summary'] ?? ''), 0, 200, 'UTF-8');
-        $lines[] = "[{$id}] " . (string) $it['title'] . ($summary !== '' ? ' — ' . $summary : '');
-    }
-    $catName = $categorySlug;
-    foreach ((function_exists('get_categories') ? get_categories() : []) as $c) {
-        if ($c['slug'] === $categorySlug) {
-            $catName = (string) $c['name'];
-            break;
-        }
-    }
-
-    $prompt = "你是钱潮 Money Tide「{$catName}」栏目的资深选题编辑。下面是今天抓取到的英文新闻条目（含编号、标题、摘要）。\n\n"
-        . implode("\n", $lines)
-        . "\n\n任务：\n"
-        . "1) 把讲同一件事的条目聚成一个 cluster（去重）。\n"
-        . "2) 对每个 cluster 评估它对中文财经读者的价值，给 0-100 的新闻价值分（score）。\n"
-        . "3) 为每个 cluster 写一个中文 headline（中性描述这件事）、一个适合钱潮的中文报道 angle、以及一句 why_it_matters（为什么对中文读者重要）。\n"
-        . "4) item_ids 必须是上面出现过的编号。\n"
-        . "按 score 从高到低排序，最多返回 6 个 cluster。"
-        . (function_exists('ai_proper_noun_rule') ? ai_proper_noun_rule() : '')
-        . "\n\n严格只返回 JSON：{\"clusters\":[{\"headline\":\"…\",\"angle\":\"…\",\"why_it_matters\":\"…\",\"score\":0-100,\"item_ids\":[编号,…]}]}";
+    $idIndex = array_column($items, null, 'id');
+    $prompt = cluster_prompt($categorySlug, $items);
 
     if (function_exists('ai_task_tier')) {
         ai_task_tier('light');

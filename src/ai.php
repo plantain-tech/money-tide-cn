@@ -590,8 +590,50 @@ function gemini_all_exhausted(): bool
     return true;
 }
 
+/**
+ * Model test only: send the next calls to this one model, with no fallback to
+ * others. Pass '' to go back to normal.
+ */
+function gemini_only(?string $model = null): string
+{
+    static $only = '';
+    if ($model !== null) {
+        $only = $model;
+    }
+    return $only;
+}
+
+/** What the last answer used: model version, tokens in, tokens out (thinking included). */
+function gemini_last_answer(?array $set = null): array
+{
+    static $last = [];
+    if ($set !== null) {
+        $last = $set;
+    }
+    return $last;
+}
+
+/**
+ * Gemini 4 and Helium ignore temperature and think hard unless told otherwise,
+ * which is too slow for our time limits. Light jobs think little, writing a bit more.
+ */
+function gemini_request_body(array $body, string $model, string $tier, bool $thinking = true): array
+{
+    if (preg_match('/^gemini-(?:helium|4)/', $model)) {
+        unset($body['generationConfig']['temperature']);
+        if ($thinking) {
+            $body['generationConfig']['thinkingConfig'] = ['thinkingLevel' => $tier === 'light' ? 'low' : 'medium'];
+        }
+    }
+    if (empty($body['generationConfig'])) {
+        unset($body['generationConfig']);
+    }
+    return $body;
+}
+
 function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
 {
+    gemini_last_answer([]);
     $key = trim((string) app_config('ai.gemini_api_key', ''));
     if ($key === '') {
         return [false, 'GEMINI_API_KEY 未配置（config.php → ai.gemini_api_key）', 0];
@@ -634,8 +676,11 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
         [$preferred[$tier] ?? null],
         $tier === 'light' ? array_merge($lite, $flash) : array_merge($flash, $lite)
     ))));
+    if (gemini_only() !== '') {
+        $models = [gemini_only()];
+    }
     $exhausted = gemini_exhausted_models();
-    $payloadJson = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    static $noThinking = [];
 
     $raw = false;
     $error = '';
@@ -658,20 +703,28 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
                 usleep((int) ((4.0 - $gap) * 1000000));
             }
             $lastCallAt = microtime(true);
-            $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
-            curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_POST => true,
-                CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
-                CURLOPT_POSTFIELDS => $payloadJson,
-                CURLOPT_TIMEOUT => $timeout,
-            ]);
-            $raw = curl_exec($ch);
-            $error = curl_error($ch);
-            $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-            curl_close($ch);
+            $send = static function (array $body) use ($model, $key, $timeout): array {
+                $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent');
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_POST => true,
+                    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $key],
+                    CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
+                    CURLOPT_TIMEOUT => $timeout,
+                ]);
+                $answer = [curl_exec($ch), curl_error($ch), (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE)];
+                curl_close($ch);
+                return $answer;
+            };
+            [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, !isset($noThinking[$model])));
+            if ($status === 400 && !isset($noThinking[$model]) && is_string($raw) && stripos($raw, 'thinking') !== false) {
+                $noThinking[$model] = true; // this model does not know the setting: ask again without it
+                [$raw, $error, $status] = $send(gemini_request_body($body, $model, $tier, false));
+            }
             if ($raw !== false && $status < 400) {
-                $preferred[$tier] = $model;
+                if (gemini_only() === '') {
+                    $preferred[$tier] = $model;
+                }
                 break 2;
             }
             if ($status === 404) {
@@ -695,11 +748,17 @@ function gemini_chat_as_ollama(array $payload, int $timeout = 90): array
             return [false, 'Gemini 免费额度今日已用完（太平洋时间午夜重置），本次跳过以免浪费调用。', 429];
         }
     }
+    if (gemini_only() !== '' && isset($exhausted[gemini_only()])) {
+        return [false, gemini_only() . ' 今天的免费次数用完了（北京时间约 16:00 重置）。', 429];
+    }
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
     if ($raw === false || $status >= 400) {
         $apiMsg = is_array($decoded) ? (string) ($decoded['error']['message'] ?? '') : '';
         return [false, 'Gemini HTTP ' . $status . ($apiMsg !== '' ? ': ' . mb_substr($apiMsg, 0, 220, 'UTF-8') : '') . ($error !== '' ? ' ' . $error : ''), $status ?: 500];
     }
+    $usage = (array) ($decoded['usageMetadata'] ?? []);
+    gemini_last_answer(['model' => (string) ($decoded['modelVersion'] ?? ''), 'in' => (int) ($usage['promptTokenCount'] ?? 0),
+        'out' => (int) ($usage['candidatesTokenCount'] ?? 0) + (int) ($usage['thoughtsTokenCount'] ?? 0)]);
     $text = '';
     foreach ((array) ($decoded['candidates'][0]['content']['parts'] ?? []) as $part) {
         if (!empty($part['thought'])) {
