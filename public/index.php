@@ -2566,7 +2566,7 @@ if ($route === 'admin/reviewers' || $route === 'admin/reviewers/invite' || $rout
                 $from = $field('from');
                 $until = $days > 0 && ($start = strtotime($from . ' 12:00:00 UTC')) ? gmdate('Y-m-d', $start + ($days - 1) * 86400) : $field('to');
                 $error = save_review_plan($picked('people'), $from, $until, $field('can_publish') === '1', $field('note'));
-                $flash = '已安排好。开始后一小时内会自动发出第一封邀请，以后有新稿时每人每天最多一封。';
+                $flash = '已安排好。开始后一小时内会自动发出第一封邀请，以后有新稿时每人每天最多一封，用同一个链接和密码。';
                 break;
             case 'plan-end':
                 end_review_plan();
@@ -2586,7 +2586,7 @@ if ($route === 'admin/reviewers' || $route === 'admin/reviewers/invite' || $rout
     exit;
 }
 
-// The guest reviewers' own pages: a link from the email plus a 48-hour password. No admin session involved.
+// The guest reviewers' own pages: a link from the email plus a temporary password. No admin session involved.
 if (preg_match('#^guest-review/([a-f0-9]{32})(?:/(draft|issue|post)-(\d+))?$#', $route, $matches)) {
     $invite = guest_invite($matches[1]);
     $base = 'guest-review/' . $matches[1];

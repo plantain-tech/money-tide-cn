@@ -9,7 +9,7 @@ $planOpen = $op === 'plan';
     <div class="admin-topbar">
         <div>
             <h1>请人代审</h1>
-            <p>没时间审稿时，请信得过的人帮你看文章、早报和社交文案。每人收到一封邀请信和 <?= GUEST_HOURS ?> 小时有效的临时密码，只能打开自己的审稿页，进不了后台。</p>
+            <p>没时间审稿时，请信得过的人帮你看文章、早报和社交文案。每人收到一封邀请信和临时密码，只能打开自己的审稿页，进不了后台。单次邀请的密码 <?= GUEST_HOURS ?> 小时有效；安排一段时间的代审，密码一直用到最后一天。</p>
         </div>
         <div class="admin-actions"><a class="ghost-link" href="<?= e(url('admin/review-queue')) ?>">审稿台</a></div>
     </div>
@@ -21,7 +21,7 @@ $planOpen = $op === 'plan';
         <div class="rv-plan<?= $plan['running'] ? ' is-running' : '' ?>">
             <i aria-hidden="true"></i>
             <div><strong><?= $plan['running'] ? '正在代审' : '已安排代审' ?></strong>
-                <p><?= e(beijing_time((int) $plan['starts_at'], 'n月j日')) ?>到<?= e(beijing_time((int) $plan['ends_at'] - 1, 'n月j日')) ?>，<?= e(implode('、', array_column($plan['people'], 'name')) ?: '名单里已经没有人') ?>。<?= (int) $plan['can_publish'] === 1 ? '可以直接发布。' : '只提意见，文章等你回来发布。' ?></p></div>
+                <p><?= e(beijing_time((int) $plan['starts_at'], 'n月j日')) ?>到<?= e(beijing_time((int) $plan['ends_at'] - 1, 'n月j日')) ?>，<?= e(implode('、', array_column($plan['people'], 'name')) ?: '名单里已经没有人') ?>。<?= (int) $plan['can_publish'] === 1 ? '可以直接发布。' : '只提意见，文章等你回来发布。' ?>每人一个链接和密码，用到<?= e(beijing_time((int) $plan['ends_at'] - 1, 'n月j日 H:i')) ?>（北京时间）。</p></div>
             <form method="post" action="<?= e($here) ?>"><input type="hidden" name="op" value="plan-end"><button class="button button-small button-ghost" type="submit" data-confirm="结束代审？" data-confirm-sub="不再自动发邀请，这次安排发出的链接马上失效。" data-confirm-title="结束代审" data-confirm-confirm="结束"><?= $plan['running'] ? '提前结束' : '取消安排' ?></button></form>
         </div>
     <?php endif; ?>
@@ -74,7 +74,7 @@ $planOpen = $op === 'plan';
                 <label class="rv-date" data-plan-to><span>到哪天为止（只在选「自己选日期」时用，包含当天）</span><input type="date" name="to" value="<?= e($form['to']) ?>"></label>
                 <?php $canPublish = $form['can_publish']; require __DIR__ . '/partials/reviewer-rights.php'; ?>
                 <label class="rv-note"><span>想顺便说的话（可以不填）</span><textarea name="note" rows="2" maxlength="300" placeholder="例如：我下周出差，回来请你吃饭。AI 会自然地写进信里。"><?= e($form['note']) ?></textarea></label>
-                <p class="news-action-hint">这段时间里的邀请信由 AI 写好后直接发出，不再逐封给你看。每人每天最多一封，没有新稿就不发。<?= $plan ? '保存后会代替现在的安排。' : '' ?></p>
+                <p class="news-action-hint">这段时间里的邀请信由 AI 写好后直接发出，不再逐封给你看。每人每天最多一封，没有新稿就不发。每人从头到尾用同一个链接和密码，最后一天结束时（北京时间）失效。<?= $plan ? '保存后会代替现在的安排：旧链接马上失效，对方会收到新的链接和密码。' : '' ?></p>
                 <button class="button" type="submit">开始安排</button>
             </form>
         </details>
@@ -86,7 +86,7 @@ $planOpen = $op === 'plan';
             <?php foreach ($invites as $i): [$state, $label] = review_invite_state($i); $live = in_array($state, ['sent', 'open'], true); ?>
                 <li><span class="rv-state is-<?= $state ?>"><?= e($label) ?></span>
                     <div><strong><?= e($i['name'] ?? '已移除的人') ?></strong><span><?= $i['items'] === null ? '所有待审稿件' : count((array) json_decode((string) $i['items'], true)) . ' 篇' ?>，<?= (int) $i['can_publish'] === 1 ? '可以直接发布' : '只提意见' ?>，看完 <?= (int) $i['done'] ?> 篇</span>
-                        <small><?= time_ago_html((int) $i['created_at']) ?>发出<?= $live ? '，' . e(beijing_time((int) $i['expires_at'], 'n月j日 H:i')) . '（北京时间）过期' : '' ?></small></div>
+                        <small><?= time_ago_html((int) $i['created_at']) ?>发出<?= $live ? '，' . e(beijing_time((int) $i['expires_at'], 'n月j日 H:i')) . '（北京时间）过期' : '' ?><?= $live && (int) $i['mailed_at'] > (int) $i['created_at'] + 60 ? '，最近一封邮件是' . time_ago_html((int) $i['mailed_at']) : '' ?></small></div>
                     <div class="rv-do">
                         <?php if (isset($people[$i['person_id']]) && (int) $i['paused'] === 0 && $state !== 'open'): ?><form method="post" action="<?= e($here) ?>" data-busy-form><input type="hidden" name="op" value="resend"><input type="hidden" name="id" value="<?= (int) $i['id'] ?>"><button class="link-button" type="submit" data-busy="正在发送…">重新发送</button></form><?php endif; ?>
                         <?php if ($live): ?><form method="post" action="<?= e($here) ?>"><input type="hidden" name="op" value="revoke"><input type="hidden" name="id" value="<?= (int) $i['id'] ?>"><button class="link-button" type="submit" data-confirm="收回这份邀请？" data-confirm-sub="链接和密码马上失效。已经提交的意见会保留。" data-confirm-title="收回邀请" data-confirm-confirm="收回">收回</button></form><?php endif; ?>

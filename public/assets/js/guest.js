@@ -38,7 +38,10 @@
     if (left) {
         const tick = () => {
             const minutes = Math.max(0, Math.floor((left.dataset.countdown * 1000 - Date.now()) / 60000));
-            left.textContent = left.dataset.left.replace('{h}', Math.floor(minutes / 60)).replace('{m}', minutes % 60);
+            const hours = Math.floor(minutes / 60);
+            left.textContent = hours >= 48
+                ? left.dataset.days.replace('{d}', Math.floor(hours / 24)).replace('{h}', hours % 24)
+                : left.dataset.left.replace('{h}', hours).replace('{m}', minutes % 60);
             if (!minutes) location.reload();
         };
         if (left.dataset.countdown * 1000 > Date.now() + 60000) { tick(); setInterval(tick, 30000); }

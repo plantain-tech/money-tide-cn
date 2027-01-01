@@ -31,9 +31,9 @@ $handled = array_diff_key($items, $open);
         <?php if (!$finished): ?><b><?= $done ?><small>/<?= $total ?></small></b><?php endif; ?>
     </div>
 </section>
-<p class="until"><?= e($t('这个页面 ' . $untilZh . '关闭', 'This page closes ' . $untilEn)) ?> <span data-countdown="<?= (int) $invite['expires_at'] ?>" data-left="<?= e($t('还剩 {h} 小时 {m} 分', '{h}h {m}m left')) ?>"></span></p>
+<p class="until"><?= e($t('这个页面 ' . $untilZh . '关闭', 'This page closes ' . $untilEn)) ?> <span data-countdown="<?= (int) $invite['expires_at'] ?>" data-left="<?= e($t('还剩 {h} 小时 {m} 分', '{h}h {m}m left')) ?>" data-days="<?= e($t('还剩 {d} 天 {h} 小时', '{d} days {h}h left')) ?>"></span></p>
 
 <?php if (!$items): ?><p class="note"><?= e($t('现在没有待审的稿件。有新稿时，再打开这个页面就能看到。', 'Nothing is waiting right now. New pieces will show up here when they’re ready.')) ?></p><?php endif; ?>
 <?php if ($todo): ?><h2><?= e($t('先看这几篇', 'Start here')) ?></h2><ol class="cards"><?= implode('', array_map($card, $todo)) ?></ol><?php endif; ?>
 <?php if ($later): ?><details class="more"><summary><?= e($t('还有 ' . count($later) . ' 篇，有空再看', count($later) . ' more, if you have time')) ?></summary><ol class="cards"><?= implode('', array_map($card, $later)) ?></ol></details><?php endif; ?>
-<?php if ($handled): ?><h2><?= e($t('已经看过', 'Finished')) ?></h2><ol class="cards"><?= implode('', array_map($card, $handled)) ?></ol><?php endif; ?>
+<?php if (count($handled) > 10): ?><details class="more"><summary><?= e($t('已经看过 ' . count($handled) . ' 篇', count($handled) . ' finished')) ?></summary><ol class="cards"><?= implode('', array_map($card, $handled)) ?></ol></details><?php elseif ($handled): ?><h2><?= e($t('已经看过', 'Finished')) ?></h2><ol class="cards"><?= implode('', array_map($card, $handled)) ?></ol><?php endif; ?>

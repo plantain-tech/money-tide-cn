@@ -17,7 +17,7 @@ $bodyClass = 'is-gate';
         </form>
         <p class="small"><?= e($t($untilZh . '前有效。', 'Valid until ' . $untilEn . '.')) ?></p>
         <div class="gate-out">
-            <form method="post" action="<?= e(url($base)) ?>"><input type="hidden" name="op" value="decline"><button class="text" type="submit"><?= e($t('这次没时间', 'I can’t this time')) ?></button></form>
+            <form method="post" action="<?= e(url($base)) ?>"><input type="hidden" name="op" value="decline"><button class="text" type="submit"><?= e((int) $invite['plan_id'] > 0 ? $t('这段时间都没空', 'I’m not available during this time') : $t('这次没时间', 'I can’t this time')) ?></button></form>
             <form method="post" action="<?= e(url($base)) ?>"><input type="hidden" name="op" value="stop"><button class="text" type="submit"><?= e($t('不再接收邀请', 'Stop these invitations')) ?></button></form>
         </div>
     </div>
