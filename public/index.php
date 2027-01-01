@@ -159,17 +159,51 @@ if (preg_match('#^feed/category/([a-z0-9-]+)\.xml$#', $route, $matches)) {
 if ($route === 'admin/login') {
     $error = null;
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-        if (login_admin((string) ($_POST['email'] ?? ''), (string) ($_POST['password'] ?? ''))) {
-            header('Location: ' . url('admin'));
-            exit;
+        try {
+            if (login_admin((string) ($_POST['email'] ?? ''), (string) ($_POST['password'] ?? ''))) {
+                header('Location: ' . url('admin'));
+                exit;
+            }
+            $error = '邮箱或密码不正确。';
+        } catch (Throwable $exception) {
+            $error = '数据库暂时连不上，现在无法登录。请稍后再试。';
         }
-        $error = '邮箱或密码不正确。';
     }
 
     render_page('admin/login', [
         'site' => $site,
         'categories' => $categories,
         'error' => $error,
+    ]);
+    exit;
+}
+
+if ($route === 'admin/password') {
+    require_admin();
+    header('Cache-Control: private, no-store');
+    $posted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    if (!user_has_role(['admin']) || ($posted && is_cross_site_post())) {
+        http_response_code(403);
+        render_page('403', compact('site', 'categories'));
+        exit;
+    }
+    $field = static fn (string $key): string => is_string($_POST[$key] ?? null) ? $_POST[$key] : '';
+    $error = '';
+    if ($posted) {
+        $error = change_admin_password((array) current_user(), $field('current'), $field('new'), $field('repeat'));
+        if ($error === '') {
+            header('Location: ' . url('admin/password') . '?done=1', true, 303);
+            exit;
+        }
+    }
+    try {
+        $changedAt = admin_password((array) current_user())['changed_at'];
+    } catch (Throwable $exception) {
+        $changedAt = '';
+    }
+    render_page('admin/password', [
+        'site' => $site, 'categories' => $categories, 'error' => $error, 'done' => !$posted && isset($_GET['done']),
+        'email' => (string) (current_user()['email'] ?? ''), 'changedAt' => $changedAt,
     ]);
     exit;
 }

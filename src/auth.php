@@ -18,7 +18,12 @@ function current_user(): ?array
         return ['id' => 0, 'email' => 'autopilot@system', 'name' => '自动驾驶', 'role' => 'admin'];
     }
     start_session();
-    return $_SESSION['user'] ?? null;
+    $user = $_SESSION['user'] ?? null;
+    if (is_array($user) && !admin_session_valid($user)) {
+        unset($_SESSION['user']); // the password was changed on another device
+        return null;
+    }
+    return $user;
 }
 
 function require_admin(): void
@@ -44,11 +49,13 @@ function login_admin(string $email, string $password): bool
             $user = $statement->fetch();
             if ($user && $user['password_hash'] && password_verify($password, (string) $user['password_hash'])) {
                 start_session();
+                session_regenerate_id(true);
                 $_SESSION['user'] = [
                     'id' => (int) $user['id'],
                     'email' => (string) $user['email'],
                     'name' => (string) ($user['display_name'] ?: $user['email']),
                     'role' => (string) $user['role'],
+                    'pw' => admin_password_mark((string) $user['password_hash']),
                 ];
                 return true;
             }
@@ -57,14 +64,19 @@ function login_admin(string $email, string $password): bool
     }
 
     $configEmail = strtolower((string) app_config('admin.email', ''));
-    $configHash = (string) app_config('admin.password_hash', '');
-    if ($configEmail !== '' && $configHash !== '' && hash_equals($configEmail, $email) && password_verify($password, $configHash)) {
+    if ($configEmail === '' || !hash_equals($configEmail, $email)) {
+        return false;
+    }
+    $now = admin_password(['id' => 0, 'email' => $email]);
+    if ($now['hash'] !== '' && password_verify($password, $now['hash'])) {
         start_session();
+        session_regenerate_id(true);
         $_SESSION['user'] = [
             'id' => 0,
             'email' => $configEmail,
             'name' => 'Money Tide Admin',
             'role' => 'admin',
+            'pw' => $now['mark'],
         ];
         return true;
     }

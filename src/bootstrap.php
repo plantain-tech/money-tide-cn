@@ -11,6 +11,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/repositories.php';
 require_once __DIR__ . '/newsletter.php';
 require_once __DIR__ . '/subscribers.php';
+require_once __DIR__ . '/admin_password.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/number_fidelity.php';
 require_once __DIR__ . '/ai.php';

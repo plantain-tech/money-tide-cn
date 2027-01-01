@@ -8045,3 +8045,20 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
     .ai-engine.is-changed li.is-now { animation: ai-engine-in .5s ease-out; }
     @keyframes ai-engine-in { from { transform: translateY(6px); opacity: 0; } }
 }
+
+/* 修改密码 */
+.pw-form { position: relative; display: grid; gap: 18px; max-width: 480px; margin-top: 20px; padding: 22px; border: 2px solid #111; background: #fffaf0; }
+.pw-form label:not(.pw-show) { display: grid; gap: 6px; font-weight: 700; }
+.pw-form input:not([type=checkbox]) { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid #111; border-radius: 0; background: #fff; font: inherit; font-weight: 400; }
+.pw-form input:focus-visible { outline: 3px solid #dcff00; outline-offset: 0; }
+.pw-form input.pw-user.pw-user { position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.pw-form .button { justify-self: start; }
+.pw-rules { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; color: #555; }
+.pw-rules li { display: flex; align-items: center; gap: 8px; transition: color .2s ease; }
+.pw-rules li::before { content: ''; flex: 0 0 18px; height: 18px; border: 2px solid #777; border-radius: 50%; background: center / 12px no-repeat; transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.pw-rules li.is-met { color: #111; }
+.pw-rules li.is-met::before { border-color: #111; background-color: #dcff00; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23111' stroke-width='2'%3E%3Cpath d='M2.5 6.5 5 9l4.5-6'/%3E%3C/svg%3E"); transform: scale(1.08); }
+.pw-show { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 32px; cursor: pointer; }
+.pw-show input { width: 20px; height: 20px; accent-color: #111; }
+@media (max-width: 800px) { .is-admin-area .admin-topbar > .admin-actions .ghost-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pw-rules li, .pw-rules li::before { transition: none; } }

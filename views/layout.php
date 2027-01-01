@@ -121,6 +121,7 @@ $isActive = static fn (string $path): string => $currentPath === $path || ($path
                     <span class="admin-bar-view-text">查看网站</span>
                     <span class="admin-bar-view-arrow" aria-hidden="true">↗</span>
                 </a>
+                <?php if (user_has_role(['admin'])): ?><a class="admin-bar-logout ghost-link" href="<?= e(url('admin/password')) ?>">修改密码</a><?php endif; ?>
                 <?php if (current_user()): ?><a class="admin-bar-logout ghost-link" href="<?= e(url('admin/logout')) ?>">退出</a><?php endif; ?>
             </div>
         </header>

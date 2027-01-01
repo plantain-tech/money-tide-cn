@@ -84,6 +84,8 @@ php -r "echo password_hash('CHANGE_THIS_PASSWORD', PASSWORD_DEFAULT), PHP_EOL;"
 
 Paste the generated hash into `admin.password_hash`.
 
+Later, change the password at `/admin/password`. Forgotten it? Put a new hash in `admin.password_hash`: it replaces the changed password and signs out every device.
+
 ## Verify
 
 After deployment and config setup:

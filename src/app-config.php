@@ -2,6 +2,16 @@
 
 declare(strict_types=1);
 
+/** The config.php in use, or ''. */
+function app_config_file(?string $found = null): string
+{
+    static $file = '';
+    if ($found !== null) {
+        $file = $found;
+    }
+    return $file;
+}
+
 function app_config(?string $key = null, $default = null)
 {
     static $config = null;
@@ -68,6 +78,7 @@ function app_config(?string $key = null, $default = null)
         foreach ($candidates as $configFile) {
             if (is_file($configFile)) {
                 $loaded = require $configFile;
+                app_config_file($configFile);
                 if (is_array($loaded)) {
                     $config = array_replace_recursive($config, $loaded);
                     $config['_config_dir'] = dirname((string) $configFile);

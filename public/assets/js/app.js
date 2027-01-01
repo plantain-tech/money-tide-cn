@@ -1826,3 +1826,21 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         }).catch(function () { /* try again next minute */ });
     }, 60000);
 })();
+
+// 修改密码: tick the rules while typing, and show or hide the text.
+(() => {
+    const form = document.querySelector('[data-password-form]');
+    if (!form) return;
+    const { current, new: next, repeat } = form.elements;
+    const rule = (name, met) => form.querySelector(`[data-rule="${name}"]`).classList.toggle('is-met', met);
+    const check = () => {
+        rule('length', [...next.value].length >= Number(form.dataset.min));
+        rule('different', next.value !== '' && current.value !== '' && next.value !== current.value);
+        rule('same', next.value !== '' && next.value === repeat.value);
+    };
+    form.addEventListener('input', check);
+    form.querySelector('[data-password-show]').addEventListener('change', (event) => {
+        [current, next, repeat].forEach((input) => { input.type = event.target.checked ? 'text' : 'password'; });
+    });
+    check();
+})();
