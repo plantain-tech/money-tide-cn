@@ -6,10 +6,6 @@
             <h1>钱潮编辑后台</h1>
             <p>欢迎，<?= e($user['name'] ?? '编辑') ?>。今天可以创建、编辑和发布文章。</p>
         </div>
-        <div class="admin-actions">
-            <?php if (user_has_role(['admin'])): ?><a class="ghost-link" href="<?= e(url('admin/password')) ?>">修改密码</a><?php endif; ?>
-            <a class="ghost-link" href="<?= e(url('admin/logout')) ?>">退出</a>
-        </div>
     </div>
 
     <div class="status-banner <?= $dbReady ? 'is-ready' : 'is-warning' ?>">

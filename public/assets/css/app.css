@@ -8060,5 +8060,7 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .pw-rules li.is-met::before { border-color: #111; background-color: #dcff00; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23111' stroke-width='2'%3E%3Cpath d='M2.5 6.5 5 9l4.5-6'/%3E%3C/svg%3E"); transform: scale(1.08); }
 .pw-show { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 32px; cursor: pointer; }
 .pw-show input { width: 20px; height: 20px; accent-color: #111; }
-@media (max-width: 800px) { .is-admin-area .admin-topbar > .admin-actions .ghost-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
+/* 修改密码 and 退出 live only in the top bar, on every screen size. */
+.admin-bar .admin-bar-actions .admin-bar-logout { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+@media (max-width: 520px) { .admin-bar .admin-bar-actions { gap: 10px; } .admin-bar .admin-bar-view { padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { .pw-rules li, .pw-rules li::before { transition: none; } }
