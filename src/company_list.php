@@ -6,12 +6,13 @@
  *
  * A name can carry guards: 高通/胀缩/ = not when followed by 胀 or 缩; 安进//平西 = not when 平 or 西 comes before.
  * ~ in front = an everyday word too, so only when 公司, 集团 or the English name follows it.
+ * Which names need the sentence read as well (苹果, 亚马逊, 联想 …) is in COMPANY_SENSE, company_names.php.
  * A second code after a slash is accepted in old text, the first one is shown.
  */
 return <<<'LIST'
 NVDA|Nvidia|英伟达,辉达|
 AAPL|Apple|苹果|
-MSFT|Microsoft|微软|
+MSFT|Microsoft|微软/件/|
 GOOGL/GOOG|Google|谷歌,字母表公司|Alphabet
 AMZN|Amazon|亚马逊|
 META|Meta|脸书|Meta Platforms,Meta
@@ -21,11 +22,11 @@ MRVL|Marvell|美满电子科技,美满电子,迈威尔科技,迈威尔|
 TSM|TSMC|台积电,台湾积体电路制造,台湾积体电路|
 AMD|AMD|超威半导体,超微半导体|
 INTC|Intel|英特尔|
-QCOM|Qualcomm|高通/胀缩货量过膨/普提升走新|
+QCOM|Qualcomm|高通/胀缩货量过膨行关报话车/普提升走新|
 MU|Micron|美光科技,美光//完华优精|
 ASML|ASML|阿斯麦,艾司摩尔|
 ARM|Arm|安谋|Arm Holdings
-AMAT|Applied Materials|~应用材料|
+AMAT|Applied Materials|应用材料/学科/该新可|
 LRCX|Lam Research|泛林集团,泛林半导体,拉姆研究,泛林|
 KLAC|KLA|科磊,科天半导体|
 TXN|Texas Instruments|德州仪器|
@@ -42,7 +43,7 @@ SMCI|Super Micro Computer|超微电脑,美超微电脑,美超微|Supermicro
 DELL|Dell|戴尔科技,戴尔|
 HPQ|HP|惠普/尔及通遍惠/普实优|
 HPE|Hewlett Packard Enterprise|慧与科技,惠普企业|
-CSCO|Cisco|思科//新西|
+CSCO|Cisco|思科/学/新西意|
 ORCL|Oracle|甲骨文/字|
 IBM|IBM|国际商业机器,国际商用机器|
 CRM|Salesforce|赛富时|Salesforce
@@ -94,7 +95,7 @@ CRWV|CoreWeave||CoreWeave
 NBIS|Nebius||Nebius
 VRT|Vertiv|维谛技术,维谛|Vertiv
 ANET|Arista Networks|阿里斯塔网络,阿里斯塔|Arista Networks
-WDC|Western Digital|西部数据|
+WDC|Western Digital|西部数据/中/|
 SNDK|Sandisk|闪迪|Sandisk
 STX|Seagate|希捷科技,希捷|
 CLS|Celestica|天弘科技|Celestica
@@ -105,7 +106,7 @@ LITE|Lumentum||Lumentum
 CIEN|Ciena||Ciena
 NOK|Nokia|诺基亚|
 ERIC|Ericsson|爱立信|
-SONY|Sony|索尼|
+SONY|Sony|索尼/娅/|
 IONQ|IonQ||IonQ
 RGTI|Rigetti||Rigetti Computing,Rigetti
 QBTS|D-Wave Quantum||D-Wave Quantum,D-Wave
@@ -136,6 +137,7 @@ GS|Goldman Sachs|高盛|
 MS|Morgan Stanley|摩根士丹利,大摩/擦托/|
 SCHW|Charles Schwab|嘉信理财,嘉信集团|
 BLK|BlackRock|贝莱德|BlackRock
+BXMT|Blackstone Mortgage Trust|黑石抵押贷款信托|
 BX|Blackstone|黑石集团,黑石/头|
 KKR|KKR||
 APO|Apollo Global Management|阿波罗全球管理,阿波罗全球|Apollo Global Management
@@ -168,11 +170,11 @@ NVO|Novo Nordisk|诺和诺德|
 PFE|Pfizer|辉瑞|
 MRNA|Moderna|莫德纳|Moderna
 BNTX|BioNTech|拜恩泰科|BioNTech
-JNJ|Johnson & Johnson|强生/活命存产态长育意物机涯/坚顽|
+JNJ|Johnson & Johnson|强生/活命存产态长育意物机涯成/坚顽增加|
 MRK|Merck|默沙东|
 ABBV|AbbVie|艾伯维|AbbVie
 BMY|Bristol Myers Squibb|百时美施贵宝|
-AMGN|Amgen|安进公司,~安进|
+AMGN|Amgen|安进公司,安进/入驻行一程城军场度/公平西延长保治|
 GILD|Gilead|吉利德科学,吉利德|
 REGN|Regeneron|再生元制药,再生元|
 VRTX|Vertex|福泰制药|
@@ -195,7 +197,7 @@ WMT|Walmart|沃尔玛|
 COST|Costco|开市客,好市多|Costco
 TGT|Target|塔吉特|
 HD|Home Depot|家得宝|
-LOW|Lowe's|劳氏|
+LOW|Lowe's|劳氏/船/|
 KR|Kroger|克罗格|
 ACI|Albertsons|艾伯森|
 DG|Dollar General|达乐/美/|
@@ -223,7 +225,7 @@ DPZ|Domino's|达美乐|
 KHC|Kraft Heinz|卡夫亨氏|
 MDLZ|Mondelez|亿滋国际,亿滋|
 GIS|General Mills|通用磨坊|
-HSY|Hershey|好时公司,~好时|
+HSY|Hershey|好时公司,好时/候机刻期段光间节/看利向友良美更恰正最较大偏刚|
 TSN|Tyson Foods|泰森食品|
 PM|Philip Morris International|菲利普莫里斯国际,菲利普·莫里斯国际,菲莫国际|
 MO|Altria|奥驰亚|
@@ -236,8 +238,8 @@ KMB|Kimberly-Clark|金佰利|
 F|Ford|福特汽车,福特/总/哈克斯维拉劳兰桑|
 GM|General Motors|通用汽车|
 STLA|Stellantis|斯泰兰蒂斯,斯特兰蒂斯|Stellantis
-TM|Toyota|丰田汽车,丰田|
-HMC|Honda|本田汽车,本田|
+TM|Toyota|丰田汽车,丰田/章/|
+HMC|Honda|本田汽车,本田/宗圭/|
 RIVN|Rivian||Rivian
 LCID|Lucid|~路西德|Lucid Group,Lucid Motors
 PSNY|Polestar|极星汽车,极星|Polestar
@@ -251,6 +253,7 @@ RTX|RTX|雷神技术,雷神公司|
 NOC|Northrop Grumman|诺斯罗普·格鲁曼,诺斯罗普格鲁曼|
 GD|General Dynamics|通用动力|
 GE|GE Aerospace|通用电气航空航天,通用电气航空,GE航空航天,通用电气|GE Aerospace
+GEHC|GE HealthCare|通用电气医疗,GE医疗|
 GEV|GE Vernova||GE Vernova
 HON|Honeywell|霍尼韦尔|
 MMM|3M||
@@ -335,7 +338,7 @@ NYT|New York Times|纽约时报公司|
 DUOL|Duolingo|多邻国|Duolingo
 CHTR|Charter|特许通讯|
 WM|WM|美国废物管理公司|
-BABA|Alibaba|阿里巴巴,~阿里|
+BABA|Alibaba|阿里巴巴,阿里/亚山斯郎木安扎萨夫耶地里格娜雷埃纳多/|
 PDD|PDD|拼多多|PDD Holdings
 JD|JD.com|京东/城部南北方边侧郊西/北南东|JD.com
 BIDU|Baidu|百度//几数|
@@ -350,7 +353,7 @@ BEKE|KE Holdings|贝壳找房|
 FUTU|Futu|富途控股,富途|
 TIGR|UP Fintech|老虎证券|
 ZTO|ZTO Express|中通快递|
-TAL|TAL Education|好未来教育,~好未来|
+TAL|TAL Education|好未来教育,好未来/的/美更友看向创|
 EDU|New Oriental|新东方|
 MNSO|Miniso|名创优品|
 HTHT|H World|华住集团,华住//中|
@@ -389,7 +392,7 @@ BN|Brookfield|布鲁克菲尔德|
 SPCX|SpaceX|太空探索技术公司,太空探索技术|SpaceX
 ANT|Anthropic||Anthropic
 |Samsung|三星电子,三星/级堆/|
-|SK Hynix|SK海力士,海力士|
+SKHY|SK Hynix|SK海力士,海力士|
 |Huawei|华为/何/中升|
 |Tencent|腾讯控股,腾讯|
 |ByteDance|字节跳动|
@@ -402,10 +405,10 @@ ANT|Anthropic||Anthropic
 |YMTC|长江存储|
 |Foxconn|富士康,鸿海精密|
 |MediaTek|联发科|
-|Lenovo|联想集团|
+|Lenovo|联想集团,联想/到起力翩为丰出/人以地被易会让我你他|
 |SoftBank|软银集团,软银|
 |Nintendo|任天堂|
-|Hyundai|~现代汽车|
+|Hyundai|现代汽车/工业业制产技化/|
 |Volkswagen|大众汽车,大众集团|
 |BMW|宝马|
 |Mercedes-Benz|梅赛德斯-奔驰,奔驰/在着而/|
