@@ -270,7 +270,7 @@ function same_story_groups(array $candidates, array $published): ?array
         . "- 讲的是同一件事、同一次公布的数据或同一次市场行情；\n- 或者讲同一家公司、同一个人的同一个话题，结论也差不多。\n"
         . "只是同一个行业、同一个栏目，但事情不同，不算重复。p 和 p 之间不用比。\n"
         . '严格只返回 JSON：{"groups":[["d12","p7"],["d5","d9"]]}，每个数组是一组重复的编号；没有重复就返回 {"groups":[]}';
-    ai_task_tier('judge');
+    ai_task_tier(PHP_SAPI === 'cli' ? 'judge' : 'light'); // a rehearsal runs in a page, which can't wait for the strong models
     $response = call_simple_json_api($prompt, ['groups']);
     $provider = ai_provider_status();
     db_live();
@@ -578,7 +578,7 @@ function auto_publish_panel(): array
 function auto_publish_rehearsal(int $draftId): array
 {
     if (!ai_provider_status()['ready'] || !ai_usage_allowed() || gemini_all_exhausted()) {
-        return ['ok' => false, 'message' => '现在没有 AI 可以核查，请稍后再试。'];
+        return ['ok' => false, 'retry' => false, 'message' => '现在没有 AI 可以核查，请稍后再试。'];
     }
     $candidates = auto_publish_candidates(time() - AUTO_WAIT);
     if ($draftId > 0) {
@@ -588,7 +588,7 @@ function auto_publish_rehearsal(int $draftId): array
     }
     $candidates = array_slice($candidates, 0, 6, true);
     if (!$candidates) {
-        return ['ok' => false, 'message' => '最近 24 小时没有可以试的新稿：都查过了，或者有人正在处理。'];
+        return ['ok' => false, 'retry' => false, 'message' => '最近 24 小时没有可以试的新稿：都查过了，或者有人正在处理。'];
     }
     $published = recently_published();
     $groups = same_story_groups($candidates, $published);

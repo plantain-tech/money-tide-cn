@@ -1937,6 +1937,12 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         if (!reply.ok) throw new Error(reply.status);
         return reply.json();
     };
+    // The free AI is sometimes busy for a moment: ask once more before giving up.
+    const attempt = async (id) => {
+        const ask = () => post({ action: 'auto-try', id }).catch(() => ({ ok: false, message: '网络中断，这篇没有查完。' }));
+        const first = await ask();
+        return first.ok || first.retry === false ? first : ask();
+    };
     const say = (text) => {
         const line = document.createElement('p');
         line.className = 'ap-warn';
@@ -1993,7 +1999,7 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
         list.textContent = '';
         note.textContent = '正在和最近的文章比对，约 20 秒…';
         try {
-            const start = await post({ action: 'auto-try', id: 0 });
+            const start = await attempt(0);
             if (!start.ok) { note.textContent = start.message; button.disabled = false; return; }
             const items = start.drafts.map((draft, i) => {
                 const item = document.createElement('li');
@@ -2010,7 +2016,7 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
                 if (draft.same) { mark(items[i], 'same', '=', `重复，不会发布。和「${draft.same}」讲的是同一件事。`); continue; }
                 mark(items[i], 'busy', '', '正在对照原始报道…');
                 note.textContent = `正在核查第 ${i + 1} 篇，共 ${start.drafts.length} 篇…`;
-                const result = await post({ action: 'auto-try', id: draft.id }).catch(() => ({ ok: false, message: '网络中断，这篇没有查完。' }));
+                const result = await attempt(draft.id);
                 if (!result.ok) mark(items[i], 'same', '?', result.message);
                 else if (result.result === 'ok') { passed++; mark(items[i], 'ok', '✓', '通过，可以自动发布。'); }
                 else mark(items[i], 'held', '!', `没通过：${result.reason}`);
