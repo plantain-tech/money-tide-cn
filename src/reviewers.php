@@ -263,34 +263,48 @@ function write_review_letter(array $items, bool $away = false, string $note = ''
         . ($away ? "\n背景：负责人接下来一段时间没空审稿，想请对方代看。\n" : '')
         . ($note !== '' ? "\n负责人想顺便说（请自然地写进去，不要照抄）：{$note}\n" : '')
         . "\n要求：\n"
-        . "1) zh：自然、真诚、温暖又专业的简体中文，用「您」，2 段，共 90 到 200 字。像真人写的信，不要套话，不要「尊敬的」「诚挚邀请」「百忙之中」。\n"
-        . "2) en：自然地道的美式英语，不是逐句翻译，2 段，共 70 到 140 个单词。温暖、专业、直接。不要 \"I hope this email finds you well\"、\"kindly\"、\"esteemed\"。\n"
+        . "1) zh：自然、真诚、温暖又专业的简体中文，2 段，共 90 到 200 字。从头到尾称呼对方「您」，绝不用「你」。像一位有礼貌的主编亲笔写的信：不用网络用语和俏皮话（例如「求捞」「把把关」「老朋友」「啦」），也不用「尊敬的」「诚挚邀请」「百忙之中」这类套话。\n"
+        . "2) en：自然地道的美式英语，不是逐句翻译，2 段，共 70 到 140 个单词。温暖、专业、直接，像写给一位自己敬重的同行。不要以 Hey 或 Hi 开头，不要俚语，也不要 \"I hope this email finds you well\"、\"kindly\"、\"esteemed\"。\n"
         . "3) 具体提到其中 1 到 2 个话题，说明为什么值得一看，让人有兴趣打开；英文里用英文说出话题。不要夸大，不要编造清单里没有的事实或数字。\n"
         . "4) 说清楚希望对方做什么：读一读，指出不清楚或不准确的地方，说说适不适合发布。\n"
         . "5) 不要写称呼、落款、链接、密码、期限，也不要承诺报酬；这些由系统另外加上。不要写是 AI 写的信。\n"
-        . "6) subject：邮件标题，中文和英文各半，用「 · 」隔开，共 70 个字符以内，不要感叹号，不要像广告。\n"
+        . "6) subject：邮件标题，中文和英文各半，用「 · 」隔开，共 70 个字符以内，平实得体，点出一个话题，不要感叹号，不要像广告。\n"
+        . "语气示范（只学语气，不要照抄）：「这几天有三篇稿子快要发布了，发布之前，我很想先听听您的看法。」 / \"Three of our stories are nearly ready, and yours is the opinion I'd like to hear before they go out.\"\n"
         . '严格只返回 JSON：{"subject":"…","zh":"第一段\n\n第二段","en":"First paragraph\n\nSecond paragraph"}';
-    ai_task_tier('light');
-    $response = call_simple_json_api($prompt, ['subject', 'zh', 'en']);
-    $provider = ai_provider_status();
-    db_live();
-    log_ai_usage($provider['provider'], $provider['model'], 'review-invite', strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : (string) ($response['message'] ?? ''));
-    if (!$response['ok']) {
-        return $plain;
+    for ($try = 0; $try < 2; $try++) {
+        ai_task_tier('light');
+        $response = call_simple_json_api($prompt, ['subject', 'zh', 'en']);
+        $provider = ai_provider_status();
+        db_live();
+        log_ai_usage($provider['provider'], $provider['model'], 'review-invite', strlen($prompt), $response['ok'] ? 'ok' : 'error', $response['ok'] ? '' : (string) ($response['message'] ?? ''));
+        if (!$response['ok']) {
+            break;
+        }
+        $letter = [
+            'subject' => (string) preg_replace('/\s+/u', ' ', review_letter_text($response['payload']['subject'] ?? '', 120)),
+            'zh' => review_letter_text($response['payload']['zh'] ?? '', 900),
+            'en' => review_letter_text($response['payload']['en'] ?? '', 1600),
+            'ai' => true,
+        ];
+        if (review_letter_good($letter, $list . $note)) {
+            return $letter;
+        }
+        $prompt .= "\n\n上一次写的不合格（语气太随便、用了「你」，或者出现了清单里没有的数字、链接）。请重新写，严格按要求。";
     }
-    $letter = [
-        'subject' => (string) preg_replace('/\s+/u', ' ', review_letter_text($response['payload']['subject'] ?? '', 120)),
-        'zh' => review_letter_text($response['payload']['zh'] ?? '', 900),
-        'en' => review_letter_text($response['payload']['en'] ?? '', 1600),
-        'ai' => true,
-    ];
+    return $plain;
+}
+
+/** Polite, in the right languages, and nothing made up. Anything else is written again or replaced. */
+function review_letter_good(array $letter, string $known): bool
+{
     $all = implode("\n", [$letter['subject'], $letter['zh'], $letter['en']]);
-    $fine = mb_strlen($letter['subject'], 'UTF-8') >= 6
+    return mb_strlen($letter['subject'], 'UTF-8') >= 6
         && preg_match_all('/[\x{4e00}-\x{9fff}]/u', $letter['zh']) >= 50
+        && str_contains($letter['zh'], '您') && !preg_match('/你|老朋友|求捞|把把关|啦|哈哈|亲爱的|尊敬的/u', $letter['subject'] . $letter['zh'])
         && str_word_count($letter['en']) >= 40 && !preg_match('/[\x{4e00}-\x{9fff}]{6,}/u', $letter['en'])
+        && !preg_match('/^(hey|hi|hello|dear)\b|\b(gonna|wanna|super excited|kindly|esteemed)\b/iu', $letter['en'])
         && !preg_match('#https?:|www\.|@|密码|password|报酬|薪酬|\bpaid\b|payment for#iu', $all)
-        && review_figures_known($all, $list . $note);
-    return $fine ? $letter : $plain;
+        && review_figures_known($all, $known);
 }
 
 /** What is wrong with a letter the admin edited, or ''. */
