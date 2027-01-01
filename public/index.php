@@ -1279,6 +1279,12 @@ if ($route === 'admin/company-names') {
         } elseif ($field('op') === 'remove') {
             db()->prepare('DELETE FROM company_names WHERE id = ?')->execute([(int) $field('id')]);
             $flash = '已从名单里移除。已经标注过的文章不变。';
+        } elseif ($field('op') === 'add-person') {
+            $error = person_add($field('pzh'), $field('pen'));
+            $flash = '已加入「' . $field('pzh') . ' (' . $field('pen') . ')」。新文章马上生效，旧文章会在一小时内补上。';
+        } elseif ($field('op') === 'remove-person') {
+            db()->prepare('DELETE FROM person_names WHERE id = ?')->execute([(int) $field('id')]);
+            $flash = '已移除。';
         } elseif ($field('op') === 'scan') {
             $done = company_scan(25);
             $flash = $done['done'] !== '' ? '旧内容已全部补上。' : '又补了一批，剩下的会自动继续。';
@@ -1296,7 +1302,8 @@ if ($route === 'admin/company-names') {
     }
     render_page('admin/company-names', [
         'site' => $site, 'categories' => $categories, 'error' => $error, 'flash' => $field('flash'), 'query' => $field('q'),
-        'form' => ['zh' => $field('zh'), 'en' => $field('en'), 'code' => $field('code')],
+        'form' => ['zh' => $field('zh'), 'en' => $field('en'), 'code' => $field('code'), 'pzh' => $field('pzh'), 'pen' => $field('pen'), 'op' => $field('op')],
+        'people' => person_custom_rows(), 'missing' => person_rows('missing'), 'learned' => person_rows('source'),
         'state' => company_scan_state(), 'custom' => company_custom_rows(), 'left' => (int) db()->query('SELECT COUNT(*) FROM company_name_undo')->fetchColumn(),
     ]);
     exit;
@@ -2499,6 +2506,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         'fields' => review_draft_fields(draft_is_guide((array) $draft['draft_payload'])),
         'problems' => draft_text_problems((array) $draft['draft_payload']),
         'companies' => company_suggestions((array) $draft['draft_payload']),
+        'people' => person_gaps((array) $draft['draft_payload'], (string) (person_sources('ai_drafts', [(int) $draft['id']])[(int) $draft['id']] ?? '')),
         'review' => auto_review_for_draft($draftId),
         'severityLabels' => auto_review_severity_labels(),
         'sources' => describe_sources((array) $draft['source_links']),

@@ -113,7 +113,7 @@
             <span>有人要求撤下文章或早报时，在这里处理，也可以恢复。</span>
         </a>
         <a class="admin-module" href="<?= e(url('admin/company-names')) ?>">
-            <strong>公司名称与代码</strong>
+            <strong>公司与人名</strong>
             <span>文章里的公司自动标注英文名和美股代码，在这里查看名单或补充新公司。</span>
         </a>
         <a class="admin-module" href="<?= e(url('admin/categories')) ?>">

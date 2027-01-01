@@ -69,6 +69,14 @@ function ensure_company_schema(): void
         new_hash CHAR(32) NOT NULL,
         PRIMARY KEY (tbl, row_key, field)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    db()->exec("CREATE TABLE IF NOT EXISTS person_names (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        zh VARCHAR(40) NOT NULL UNIQUE,
+        en VARCHAR(60) NOT NULL DEFAULT '',
+        kind ENUM('editor','source','missing') NOT NULL DEFAULT 'editor',
+        article_id INT UNSIGNED NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
     $done = true;
 }
 
@@ -151,7 +159,7 @@ function company_index(bool $fresh = false): array
         }
     }
     return $index = ['list' => $list, 'en' => $names, 'zh' => $zh, 'latin' => $latin, 'pattern' => $pattern,
-        'version' => substr(md5($raw . json_encode($custom) . 'v2'), 0, 10)];
+        'version' => substr(md5($raw . json_encode($custom) . 'v2' . person_index($fresh)['version']), 0, 10)];
 }
 
 function company_names_on(): bool
@@ -326,6 +334,14 @@ function company_names(string $text, bool $head = false, array &$seen = [], int 
     }
     // A space after the bracket, except before punctuation or at the end.
     $new = (string) preg_replace(['/\x01\s?(?=[\x{4e00}-\x{9fff}A-Za-z0-9])/u', '/\x01/'], [' ', ''], $new);
+    // People, unless the text would become too long for its field.
+    $companiesSeen = $seen;
+    $people = person_names($new, $head, $seen);
+    if ($limit > 0 && mb_strlen($people, 'UTF-8') > $limit) {
+        $seen = $companiesSeen;
+    } else {
+        $new = $people;
+    }
     if ($limit > 0 && mb_strlen($new, 'UTF-8') > $limit) {
         $seen = $before;
         return $text;
@@ -400,7 +416,17 @@ const COMPANY_ARTICLE_FIELDS = ['title' => [true, 255], 'dek' => [false, 500], '
 
 function company_names_fields(array $row, array $fields): array
 {
-    $about = implode("\n", array_filter(array_intersect_key($row, $fields), 'is_string'));
+    $about = '';
+    foreach (array_filter(array_intersect_key($row, $fields), 'is_string') as $field => $value) {
+        $data = in_array($fields[$field], ['draft', 'list'], true) ? json_decode($value, true) : null;
+        if (is_array($data)) {
+            array_walk_recursive($data, static function ($v) use (&$about): void {
+                $about .= is_string($v) ? $v . "\n" : '';
+            });
+            continue;
+        }
+        $about .= $value . "\n";
+    }
     foreach ($fields as $field => $how) {
         company_about($about);
         $value = $row[$field] ?? null;
@@ -487,15 +513,21 @@ function company_scan(int $seconds = 20): array
                 $first[$u['row_key']][$u['field']] = $u;
             }
         }
+        $sources = in_array($table, ['articles', 'ai_drafts'], true) ? person_sources($table, array_column($rows, 'id')) : [];
         foreach ($rows as $row) {
             $key = implode('-', array_map(static fn (string $k): string => (string) $row[$k], $keys));
             $from0 = $row;
+            person_source($sources[(int) $key] ?? '');
             foreach ($first[$key] ?? [] as $field => $u) {
                 if (isset($fields[$field]) && md5((string) $row[$field]) === $u['new_hash']) {
                     $from0[$field] = $u['old_value'];
                 }
             }
             $state['changed'] += (int) company_scan_row($table, $keys, $key, $row, company_names_fields($from0, $fields));
+            if ($table === 'articles') {
+                person_note_gaps($from0, (int) $key, person_source());
+            }
+            person_source('');
             $state['looked']++;
             $state['after'] = $key;
             if (microtime(true) >= $until) {

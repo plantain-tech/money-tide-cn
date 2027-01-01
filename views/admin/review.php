@@ -62,6 +62,19 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
+            <?php if ($isOpen && ($people['missing'] || $people['unsure'])): ?>
+                <div class="cn-hint"><strong>这些人名要补英文名</strong>
+                    <?php foreach ($people['missing'] as $name): ?>
+                        <a href="<?= e(url('admin/company-names') . '?' . http_build_query(['pzh' => $name])) ?>#person" target="_blank" rel="noopener"><?= e($name) ?> <b>没有找到英文名，去填写</b></a>
+                    <?php endforeach; ?>
+                    <?php foreach ($people['unsure'] as $name => $en): ?>
+                        <a href="<?= e(url('admin/company-names') . '?' . http_build_query(['pzh' => $name, 'pen' => $en])) ?>#person" target="_blank" rel="noopener"><?= e($name . ' (' . $en . ')') ?> <b>来源里没有这个英文名，请核对</b></a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($isOpen && $people['check']): ?>
+                <p class="cn-check"><strong>英文名来自原文，请看一眼：</strong><?= e(implode('、', array_map(static fn ($name, $en): string => $name . ' (' . $en . ')', array_keys($people['check']), $people['check']))) ?></p>
+            <?php endif; ?>
             <?php if ($problems || $flags): ?>
                 <ul class="review-flags">
                     <?php foreach ($problems as $p): ?>

@@ -70,6 +70,7 @@ require_once __DIR__ . '/public_ui.php';
 require_once __DIR__ . '/payments.php';
 require_once __DIR__ . '/takedown.php';
 require_once __DIR__ . '/company_names.php';
+require_once __DIR__ . '/person_names.php';
 
 function e(string $value): string
 {

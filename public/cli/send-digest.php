@@ -118,7 +118,7 @@ if (!$dry) {
 // Company names and stock codes in older articles, after the list changed.
 if (!$dry && company_scan_state()['done'] === '') {
     $scan = company_scan(240);
-    digest_out('公司名称与代码：看了 ' . $scan['looked'] . ' 条，改了 ' . $scan['changed'] . ' 条' . ($scan['done'] !== '' ? '，已全部完成。' : '，下次继续。'));
+    digest_out('公司与人名：看了 ' . $scan['looked'] . ' 条，改了 ' . $scan['changed'] . ' 条' . ($scan['done'] !== '' ? '，已全部完成。' : '，下次继续。'));
 }
 
 // A model test queued at /admin/ai-compare; last, because it can take a while.
