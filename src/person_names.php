@@ -57,7 +57,7 @@ function person_index(bool $fresh = false): array
         $groups[mb_substr($name, 0, 1, 'UTF-8')][] = preg_quote($name, '/');
     }
     return $index = ['zh' => $zh, 'learned' => array_diff_key($learned, $zh), 'pattern' => implode('|', array_map(static fn (array $g): string => implode('|', $g), $groups)),
-        'version' => md5($raw . json_encode(array_map(static fn (array $r): array => [$r['zh'], $r['en']], $custom)) . 'p3')];
+        'version' => md5($raw . json_encode(array_map(static fn (array $r): array => [$r['zh'], $r['en']], $custom)) . 'p4')];
 }
 
 /** Names an editor added. */
@@ -185,7 +185,7 @@ function person_starts(string $zh, string $en): float
 }
 
 /** Words that open a headline or name an institution, never a person. */
-const PERSON_STOP = 'The|Then|This|That|These|Wall|Street|Journal|Reports?|Federal|Reserve|Interest|Cuts?|Rates?|Banks?|Stocks?|Shares|Markets?|Says|Said|Goldman|Sachs|Morgan|Stanley|Chase|Lynch|Fargo|Capital|Group|Partners|Research|Securities|Management|Investments?|Financial|Global|International|National|American|United|States|White|House|Supreme|Court|New|York|San|Los|Hong|Kong|South|North|East|West|Silicon|Valley|Big|Tech|Why|How|What|When|Where|Who|After|Before|With|From|Into|Over|And|But|For|Its|His|Her|Is|Are|Was|Will|Can|May|Could|Should|Inc|Corp|Ltd|Co|Company|Technologies|Systems|Energy|Motors?|Chief|Executive|Officer|President|Chair|Chairman|Secretary|Senator|Governor|Minister|Analysts?|Strategist|Economist|Founder|Investors?|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|April|June|July|August|September|October|November|December';
+const PERSON_STOP = 'Janus|The|Then|This|That|These|Wall|Street|Journal|Reports?|Federal|Reserve|Interest|Cuts?|Rates?|Banks?|Stocks?|Shares|Markets?|Says|Said|Goldman|Sachs|Morgan|Stanley|Chase|Lynch|Fargo|Capital|Group|Partners|Research|Securities|Management|Investments?|Financial|Global|International|National|American|United|States|White|House|Supreme|Court|New|York|San|Los|Hong|Kong|South|North|East|West|Silicon|Valley|Big|Tech|Why|How|What|When|Where|Who|After|Before|With|From|Into|Over|And|But|For|Its|His|Her|Is|Are|Was|Will|Can|May|Could|Should|Inc|Corp|Ltd|Co|Company|Technologies|Systems|Energy|Motors?|Chief|Executive|Officer|President|Chair|Chairman|Secretary|Senator|Governor|Minister|Analysts?|Strategist|Economist|Founder|Investors?|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|April|June|July|August|September|October|November|December';
 
 /** People the source may be naming: runs of two or three capitalised words. */
 function person_candidates(string $source): array
@@ -363,7 +363,7 @@ function person_looks(string $en): bool
 /** Add English names to the people in one text. Headlines stay short: people have no code to show there. */
 function person_names(string $text, bool $head, array &$seen): string
 {
-    $text = strtr($text, ['弗urman' => '弗曼']); // half-translated once: Jason Furman
+    $text = strtr($text, ['弗urman' => '弗曼', '詹姆斯·亨德森 (Janus Henderson)' => '骏利亨德森 (Janus Henderson)']); // half-translated once: Jason Furman; a fund firm once written as a person
     if ($head || $text === '') {
         return $text;
     }

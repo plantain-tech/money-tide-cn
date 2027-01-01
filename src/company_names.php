@@ -681,6 +681,9 @@ function company_suggestions(array $payload): array
         preg_match_all('/([\x{4e00}-\x{9fff}·]{2,10})\s?[（(]([A-Z][A-Za-z0-9 .&’\'-]{2,40})[)）]/u', draft_field_text($payload, $field), $hits, PREG_SET_ORDER);
         foreach ($hits as $hit) {
             $name = mb_strtolower(trim((string) preg_replace('/[ ,]+(?:inc|corp|corporation|company|co|ltd|limited|plc|holdings?|group)\.?$/i', '', $hit[2])), 'UTF-8');
+            if ($name === 'nasdaq') {
+                continue; // the index or the exchange, not the listed company
+            }
             if (isset($listings[$name]) && !in_array($listings[$name], $known, true)) {
                 $found[$name] = ['zh' => $hit[1], 'en' => $hit[2], 'code' => $listings[$name]];
             }
