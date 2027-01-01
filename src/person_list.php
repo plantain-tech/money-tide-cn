@@ -52,6 +52,11 @@ Thomas Barkin|托马斯·巴尔金
 Ben Bernanke|本·伯南克,伯南克
 Alan Greenspan|艾伦·格林斯潘,格林斯潘
 Paul Volcker|保罗·沃尔克
+Jason Furman|杰森·弗曼
+Bob Michele|鲍勃·米歇尔
+Eric Balchunas|埃里克·巴尔丘纳斯
+Mike Johnson|迈克·约翰逊
+Abigail Johnson|阿比盖尔·约翰逊
 Henry Paulson|亨利·保尔森
 Gary Gensler|加里·根斯勒,根斯勒
 Paul Atkins|保罗·阿特金斯

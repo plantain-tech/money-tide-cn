@@ -484,6 +484,9 @@ function company_scan(int $seconds = 20): array
         return $state;
     }
     ensure_company_schema();
+    if ($state['looked'] === 0 && $state['table'] === 0) {
+        person_scan_starts();
+    }
     $pdo = db();
     $until = microtime(true) + $seconds;
     $tables = company_scan_tables();

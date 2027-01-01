@@ -13,18 +13,18 @@ declare(strict_types=1);
 
 // Chinese characters used to write foreign names, by the consonant they stand for.
 const PERSON_SOUNDS = [
-    'P' => '巴芭贝本比彼毕碧宾波伯博勃布鲍柏班邦保堡帕佩彭皮平珀普潘庞派培拜北彬泊朋蓬',
-    'M' => '马玛麦迈曼梅美门蒙米密明莫默姆穆慕摩茂满缪玫',
-    'F' => '法菲费芬弗福芙夫范凡方冯佛丰维瓦沃文威韦温伍华怀万旺魏薇翁武惠怀',
-    'T' => '达戴丹道德登邓迪蒂丁东杜多顿特塔泰坦汤唐托陶图屯廷提田黛笛狄当敦铎腾滕代杰汀太苔',
-    'N' => '纳娜乃南内尼妮宁努诺纽奈涅农',
-    'L' => '拉莱兰朗劳勒雷蕾伦利莉莲林琳刘龙卢鲁露路罗洛吕里理丽列李尔儿黎立瑞荣若仁任让历连',
-    'K' => '加盖甘冈高戈格葛贡古瓜圭卡凯坎考柯科克肯孔库夸奎昆基金吉康寇',
-    'S' => '吉杰詹朱珠乔琼贾京查恰彻茨策扎泽佐兹祖萨塞桑瑟森沙莎珊尚舍申圣史施舒斯丝司苏索孙夏谢辛欣西希席休奇齐切钱强约哲真芝曾赞茲肖香逊仙早松什绍珍茜琪撒山雪',
-    'H' => '哈海汉豪赫亨胡霍侯希休惠怀黑洪',
-    '' => '阿艾爱安昂奥欧埃伊以英因尤亚叶耶雅扬恩厄于由犹易乌翰罕',
+    'P' => '巴芭贝本比彼毕碧宾波伯博勃布鲍柏班邦保堡帕佩彭皮平珀普潘庞派培拜北彬泊朋蓬玻坡庇匹',
+    'M' => '马玛麦迈曼梅美门蒙米密明莫默姆穆慕摩茂满缪玫芒弥',
+    'F' => '法菲费芬弗福芙夫范凡方冯佛丰维瓦沃文威韦温伍华怀万旺魏薇翁武惠怀雯',
+    'T' => '达戴丹道德登邓迪蒂丁东杜多顿特塔泰坦汤唐托陶图屯廷提田黛笛狄当敦铎腾滕代杰汀太苔帝迭涂',
+    'N' => '纳娜乃南内尼妮宁努诺纽奈涅农拿',
+    'L' => '拉莱兰朗劳勒雷蕾伦利莉莲林琳刘龙卢鲁露路罗洛吕里理丽列李尔儿黎立瑞荣若仁任让历连赖廉娄芮隆',
+    'K' => '加盖甘冈高戈格葛贡古瓜圭卡凯坎考柯科克肯孔库夸奎昆基金吉康寇各丘迦姬阔',
+    'S' => '吉杰詹朱珠乔琼贾京查恰彻茨策扎泽佐兹祖萨塞桑瑟森沙莎珊尚舍申圣史施舒斯丝司苏索孙夏谢辛欣西希席休奇齐切钱强约哲真芝曾赞茲肖香逊仙早松什绍珍茜琪撒山雪歇丘捷楚柴赛梭琴恰岑洁滋祺',
+    'H' => '哈海汉豪赫亨胡霍侯希休惠怀黑洪荷汗',
+    '' => '阿艾爱安昂奥欧埃伊以英因尤亚叶耶雅扬恩厄于由犹易乌翰罕娅依宜严',
 ];
-const PERSON_NASAL = '本宾班邦彭平潘庞彬曼门蒙明满芬范凡方冯丰文温万丹登邓丁东顿坦汤唐屯廷田敦当腾滕南宁农兰朗伦莲林琳龙仁任甘冈贡坎肯孔昆康詹琼京金桑森珊尚申圣孙欣辛钱强亨汉洪安昂英因扬恩真曾松逊仙朋蓬旺翁连珍山翰罕汀';
+const PERSON_NASAL = '本宾班邦彭平潘庞彬曼门蒙明满芬范凡方冯丰文温万丹登邓丁东顿坦汤唐屯廷田敦当腾滕南宁农兰朗伦莲林琳龙仁任甘冈贡坎肯孔昆康詹琼京金桑森珊尚申圣孙欣辛钱强亨汉洪安昂英因扬恩真曾松逊仙朋蓬旺翁连珍山翰罕汀廉隆芒琴岑汗雯严';
 
 /** The checked list plus the editor's names: ['zh' => name => [en, guard], 'pattern' => …, 'version' => …] */
 function person_index(bool $fresh = false): array
@@ -57,7 +57,7 @@ function person_index(bool $fresh = false): array
         $groups[mb_substr($name, 0, 1, 'UTF-8')][] = preg_quote($name, '/');
     }
     return $index = ['zh' => $zh, 'learned' => array_diff_key($learned, $zh), 'pattern' => implode('|', array_map(static fn (array $g): string => implode('|', $g), $groups)),
-        'version' => md5($raw . json_encode(array_map(static fn (array $r): array => [$r['zh'], $r['en']], $custom)) . 'p1')];
+        'version' => md5($raw . json_encode(array_map(static fn (array $r): array => [$r['zh'], $r['en']], $custom)) . 'p2')];
 }
 
 /** Names an editor added. */
@@ -284,7 +284,7 @@ function person_full_pattern(): string
     static $pattern = null;
     if ($pattern === null) {
         $set = '[' . implode('', PERSON_SOUNDS) . ']';
-        $pattern = "{$set}{1,8}(?:·{$set}{1,9}){1,3}";
+        $pattern = "{$set}{1,8}(?:·{$set}{1,9}){1,4}";
     }
     return $pattern;
 }
@@ -308,7 +308,7 @@ function person_trim(string $run, string $left = ''): string
         }
     }
     // Ends of everyday words written with the same characters: 总理, 主席, 富翁, 透露, 部门.
-    if (preg_match('/(?:[总经代管]理|[主首]席|富[翁豪]|[透披]露|面孔|[部热]门|[时现新前继上首主历候卸]任|[至对基由终]于|(?<![\x{4e00}-\x{9fff}])[由当以让于]|[，。、：；“”和与及]\s?[由当以让于])$/u', mb_substr($left, -1, 1, 'UTF-8') . mb_substr($run, 0, 1, 'UTF-8')) && $dot > 1) {
+    if (!str_starts_with($run, '理查') && preg_match('/(?:[总经代管]理|[主首]席|富[翁豪]|[透披]露|面孔|[部热]门|[时现新前继上首主历候卸]任|[至对基由终]于|(?<![\x{4e00}-\x{9fff}])[由当以让于]|[，。、：；“”和与及]\s?[由当以让于])$/u', mb_substr($left, -1, 1, 'UTF-8') . mb_substr($run, 0, 1, 'UTF-8')) && $dot > 1) {
         $run = mb_substr($run, 1, null, 'UTF-8');
     } elseif ($dot > 2 && preg_match('/^(?:基于|由于|对于|关于|终于)/u', $run)) {
         $run = mb_substr($run, 2, null, 'UTF-8');
@@ -359,6 +359,7 @@ function person_looks(string $en): bool
 /** Add English names to the people in one text. Headlines stay short: people have no code to show there. */
 function person_names(string $text, bool $head, array &$seen): string
 {
+    $text = strtr($text, ['弗urman' => '弗曼']); // half-translated once: Jason Furman
     if ($head || $text === '') {
         return $text;
     }
@@ -562,6 +563,18 @@ function person_link_words(string $url): string
         }
     }
     return implode("\n", $words);
+}
+
+/** Before older content is looked at again: the open list starts fresh, and after a change to the character table so do learned names. */
+function person_scan_starts(): void
+{
+    db()->exec("DELETE FROM person_names WHERE kind = 'missing'");
+    $table = md5(implode('', PERSON_SOUNDS) . PERSON_CUT);
+    if (pipeline_setting('person_table', '') !== $table) {
+        db()->exec("DELETE FROM person_names WHERE kind = 'source'");
+        set_pipeline_setting('person_table', $table);
+        person_index(true);
+    }
 }
 
 /** For the admin page: names without English, and names learned from a source. */
