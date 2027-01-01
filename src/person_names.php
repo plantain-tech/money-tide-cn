@@ -22,7 +22,7 @@ const PERSON_SOUNDS = [
     'K' => '加盖甘冈高戈格葛贡古瓜圭卡凯坎考柯科克肯孔库夸奎昆基金吉康寇各丘迦姬阔',
     'S' => '吉杰詹朱珠乔琼贾京查恰彻茨策扎泽佐兹祖萨塞桑瑟森沙莎珊尚舍申圣史施舒斯丝司苏索孙夏谢辛欣西希席休奇齐切钱强约哲真芝曾赞茲肖香逊仙早松什绍珍茜琪撒山雪歇丘捷楚柴赛梭琴恰岑洁滋祺',
     'H' => '哈海汉豪赫亨胡霍侯希休惠怀黑洪荷汗',
-    '' => '阿艾爱安昂奥欧埃伊以英因尤亚叶耶雅扬恩厄于由犹易乌翰罕娅依宜严',
+    '' => '阿艾爱安昂奥欧埃伊以英因尤亚叶耶雅扬恩厄于由犹易乌翰罕娅严',
 ];
 const PERSON_NASAL = '本宾班邦彭平潘庞彬曼门蒙明满芬范凡方冯丰文温万丹登邓丁东顿坦汤唐屯廷田敦当腾滕南宁农兰朗伦莲林琳龙仁任甘冈贡坎肯孔昆康詹琼京金桑森珊尚申圣孙欣辛钱强亨汉洪安昂英因扬恩真曾松逊仙朋蓬旺翁连珍山翰罕汀廉隆芒琴岑汗雯严';
 
@@ -57,7 +57,7 @@ function person_index(bool $fresh = false): array
         $groups[mb_substr($name, 0, 1, 'UTF-8')][] = preg_quote($name, '/');
     }
     return $index = ['zh' => $zh, 'learned' => array_diff_key($learned, $zh), 'pattern' => implode('|', array_map(static fn (array $g): string => implode('|', $g), $groups)),
-        'version' => md5($raw . json_encode(array_map(static fn (array $r): array => [$r['zh'], $r['en']], $custom)) . 'p2')];
+        'version' => md5($raw . json_encode(array_map(static fn (array $r): array => [$r['zh'], $r['en']], $custom)) . 'p3')];
 }
 
 /** Names an editor added. */
@@ -327,10 +327,14 @@ function person_is_full(string $name): bool
     if ($name === '' || !str_contains($name, '·')) {
         return false;
     }
-    if (in_array($name, PERSON_NOT, true)) {
-        return false;
-    }
     $companies = company_index()['zh'];
+    static $firms = null;
+    $firms ??= array_merge(PERSON_NOT, array_filter(array_map('strval', array_keys($companies)), static fn (string $c): bool => str_contains($c, '·')));
+    foreach ($firms as $firm) {
+        if (str_contains($name, $firm)) {
+            return false; // 伯克希尔·哈撒韦 with a stray character is still the firm
+        }
+    }
     $parts = explode('·', $name);
     return !isset($companies[$name]) && !(isset($companies[$parts[0]]) && isset($companies[end($parts)]));
 }
@@ -505,6 +509,7 @@ function person_gaps(array $payload, string $source): array
 /** Keep a list of people still without an English name, for the editor. */
 function person_note_gaps(array $row, int $articleId, string $source): void
 {
+    $row = array_map(static fn ($v) => is_string($v) ? strtr($v, ['弗urman' => '弗曼']) : $v, $row);
     $row['body'] = implode("\n", array_filter((array) (json_decode((string) ($row['body'] ?? ''), true) ?: [(string) ($row['body'] ?? '')]), 'is_string'));
     person_learn(implode("\n", array_intersect_key($row, ['dek' => 1, 'brief' => 1, 'why_it_matters' => 1, 'body' => 1])), $source);
     foreach (person_gaps($row, $source)['missing'] as $name) {
