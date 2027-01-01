@@ -12,6 +12,7 @@ require_once __DIR__ . '/repositories.php';
 require_once __DIR__ . '/newsletter.php';
 require_once __DIR__ . '/subscribers.php';
 require_once __DIR__ . '/admin_password.php';
+require_once __DIR__ . '/reviewers.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/number_fidelity.php';
 require_once __DIR__ . '/ai.php';
@@ -187,4 +188,26 @@ function render_page(string $view, array $data = []): void
     $content = ob_get_clean();
 
     require APP_BASE_PATH . '/views/layout.php';
+}
+
+/** The guest reviewers' own small site: no public or admin navigation, never indexed, never cached. */
+function render_guest(string $view, array $data): void
+{
+    header('Cache-Control: private, no-store');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Referrer-Policy: no-referrer', true);
+    $lang = guest_language();
+    $t = static fn (string $zh, string $en): string => $lang === 'en' ? $en : $zh;
+    extract($data, EXTR_SKIP);
+    ob_start();
+    require APP_BASE_PATH . '/views/guest/' . $view . '.php';
+    $content = ob_get_clean();
+    require APP_BASE_PATH . '/views/guest/layout.php';
+}
+
+/** 'zh' or 'en': the guest's choice, else what the browser prefers. */
+function guest_language(): string
+{
+    $kept = $_COOKIE['mt_guest_lang'] ?? '';
+    return in_array($kept, ['zh', 'en'], true) ? $kept : (preg_match('/^\s*zh/i', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'zh')) ? 'zh' : 'en');
 }

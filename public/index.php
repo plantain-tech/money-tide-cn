@@ -2442,13 +2442,19 @@ if ($route === 'admin/review-queue') {
             exit;
         } elseif ($action === 'settings') {
             $flash = save_review_settings($_POST);
+        } elseif ($action === 'test-mail' && user_has_role(['admin']) && !is_cross_site_post()) {
+            @set_time_limit(120);
+            $flash = send_review_news(true);
         }
         header('Location: ' . url('admin/review-queue') . '?flash=' . rawurlencode($flash) . (empty($undo) ? '' : '&undo=' . $undo));
         exit;
     }
+    move_review_mail_to_admin();
     $desk = review_desk();
     [$picks, $others] = review_desk_split($desk);
     render_page('admin/review-queue', [
+        'opinions' => review_opinion_counts(),
+        'plan' => review_plan(),
         'site' => $site,
         'categories' => $categories,
         'adminCategories' => admin_categories(),
@@ -2462,6 +2468,224 @@ if ($route === 'admin/review-queue') {
         'editorName' => editor_name(),
         'flash' => $flash,
         'aiReady' => ai_provider_status(),
+    ]);
+    exit;
+}
+
+// 代审: the people who review while the admin has no time, their invitations, and periods away.
+if ($route === 'admin/reviewers' || $route === 'admin/reviewers/invite' || $route === 'admin/reviewers/letter') {
+    require_admin();
+    header('Cache-Control: private, no-store');
+    $posted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    if (!user_has_role(['admin']) || ($posted && is_cross_site_post())) {
+        http_response_code(403);
+        render_page('403', compact('site', 'categories'));
+        exit;
+    }
+    move_review_mail_to_admin();
+    $field = static fn (string $key): string => is_string($_REQUEST[$key] ?? null) ? trim($_REQUEST[$key]) : '';
+    $picked = static fn (string $key): array => array_values(array_filter((array) ($_REQUEST[$key] ?? []), 'is_string'));
+    $letter = ['subject' => mb_substr((string) preg_replace('/\s+/u', ' ', $field('subject')), 0, 180, 'UTF-8'), 'zh' => review_letter_text($field('zh'), 2000), 'en' => review_letter_text($field('en'), 3000)];
+    $error = '';
+
+    if ($route === 'admin/reviewers/letter') {
+        header('Content-Type: application/json; charset=utf-8');
+        session_write_close();
+        @set_time_limit(120);
+        $items = array_intersect_key(review_items(), array_flip($picked('items')));
+        echo json_encode($posted && $items ? ['ok' => true] + write_review_letter($items, false, $field('note')) : ['ok' => false], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($route === 'admin/reviewers/invite') {
+        $items = review_items();
+        $people = review_people(true);
+        if ($posted) {
+            @set_time_limit(180);
+            $chosenItems = array_intersect_key($items, array_flip($picked('items')));
+            $chosenPeople = array_slice(array_intersect_key($people, array_flip($picked('people'))), 0, 20, true);
+            if (!$chosenPeople) {
+                $error = '请至少选一个人。';
+            } elseif (!$chosenItems) {
+                $error = '请至少选一篇稿件。';
+            } elseif ($field('op') === 'write') {
+                $letter = write_review_letter($chosenItems, false, $field('note'));
+            } elseif (($error = review_letter_problem($letter)) === '') {
+                $sent = $failed = [];
+                foreach ($chosenPeople as $person) {
+                    if (send_review_invite($person, array_keys($chosenItems), $chosenItems, $letter, $field('can_publish') === '1')) {
+                        $sent[] = $person['name'];
+                    } else {
+                        $failed[] = $person['name'];
+                    }
+                }
+                $flash = ($sent ? '已发给 ' . implode('、', $sent) . '，密码 ' . GUEST_HOURS . ' 小时内有效。' : '') . ($failed ? '没有发给 ' . implode('、', $failed) . '，请在下面的记录里重新发送。' : '');
+                header('Location: ' . url('admin/reviewers') . '?flash=' . rawurlencode($flash) . ($failed ? '&bad=1' : '') . '#invites', true, 303);
+                exit;
+            }
+        }
+        $defaults = array_slice(array_keys($items), 0, 5);
+        render_page('admin/reviewer-invite', [
+            'site' => $site, 'categories' => $categories, 'error' => $error, 'people' => $people, 'items' => $items, 'letter' => $letter, 'note' => $field('note'),
+            'chosenPeople' => $picked('people') ?: (count($people) === 1 ? array_map('strval', array_keys($people)) : []), 'chosenItems' => $picked('items') ?: ($posted ? [] : $defaults), 'canPublish' => $field('can_publish') === '1',
+        ]);
+        exit;
+    }
+
+    if ($posted) {
+        $id = (int) $field('id');
+        $flash = '';
+        switch ($field('op')) {
+            case 'add':
+                $error = save_review_person($field('name'), $field('email'));
+                $flash = '已加入「' . $field('name') . '」。';
+                break;
+            case 'edit':
+                $error = save_review_person($field('name'), $field('email'), $id);
+                $flash = '已保存。';
+                break;
+            case 'pause':
+            case 'resume':
+                reviewers_run('UPDATE review_people SET paused = ? WHERE id = ?', [(int) ($field('op') === 'pause'), $id]);
+                $flash = $field('op') === 'pause' ? '已暂停。暂停期间不会收到邀请，已有的链接也打不开。' : '已恢复，可以再邀请了。';
+                break;
+            case 'remove':
+                remove_review_person($id);
+                $flash = '已移除，这个人的链接马上失效。以前的意见会保留。';
+                break;
+            case 'revoke':
+                reviewers_run('UPDATE review_invites SET revoked_at = ? WHERE id = ? AND revoked_at = 0', [time(), $id]);
+                $flash = '已收回，链接和密码马上失效。';
+                break;
+            case 'resend':
+                $error = resend_review_invite($id);
+                $flash = '已重新发送，附上了新密码。旧链接失效了。';
+                break;
+            case 'plan':
+                $days = (int) $field('days');
+                $from = $field('from');
+                $until = $days > 0 && ($start = strtotime($from . ' 12:00:00 UTC')) ? gmdate('Y-m-d', $start + ($days - 1) * 86400) : $field('to');
+                $error = save_review_plan($picked('people'), $from, $until, $field('can_publish') === '1', $field('note'));
+                $flash = '已安排好。开始后一小时内会自动发出第一封邀请，以后有新稿时每人每天最多一封。';
+                break;
+            case 'plan-end':
+                end_review_plan();
+                $flash = '代审已结束，这次安排发出的链接都失效了。';
+                break;
+        }
+        if ($error === '') {
+            header('Location: ' . url('admin/reviewers') . '?flash=' . rawurlencode($flash), true, 303);
+            exit;
+        }
+    }
+    render_page('admin/reviewers', [
+        'site' => $site, 'categories' => $categories, 'error' => $error, 'flash' => $field('flash'), 'flashBad' => $field('bad') === '1', 'op' => $posted ? $field('op') : '',
+        'people' => review_people(), 'plan' => review_plan(), 'invites' => review_invites(), 'waiting' => count(review_items()),
+        'form' => ['id' => (int) $field('id'), 'name' => $field('name'), 'email' => $field('email'), 'note' => $field('note'), 'from' => $field('from') ?: digest_now()->format('Y-m-d'), 'to' => $field('to'), 'days' => $field('days') ?: '7', 'people' => $picked('people'), 'can_publish' => $field('can_publish') === '1'],
+    ]);
+    exit;
+}
+
+// The guest reviewers' own pages: a link from the email plus a 48-hour password. No admin session involved.
+if (preg_match('#^guest-review/([a-f0-9]{32})(?:/(draft|issue|post)-(\d+))?$#', $route, $matches)) {
+    $invite = guest_invite($matches[1]);
+    $base = 'guest-review/' . $matches[1];
+    $posted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    $field = static fn (string $key): string => is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
+    $go = static function (string $path): void {
+        header('Cache-Control: private, no-store');
+        header('Location: ' . url($path), true, 303);
+        exit;
+    };
+    if (in_array($_GET['lang'] ?? '', ['zh', 'en'], true)) {
+        setcookie('mt_guest_lang', $_GET['lang'], ['expires' => time() + 90 * 86400, 'path' => '/guest-review', 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
+        $go($route);
+    }
+    if ($posted && is_cross_site_post()) {
+        http_response_code(403);
+        exit;
+    }
+    if (!$invite || !guest_invite_open($invite)) {
+        http_response_code($invite ? 410 : 404);
+        render_guest('closed', ['invite' => $invite, 'base' => $base]);
+        exit;
+    }
+    if ($posted && in_array($field('op'), ['decline', 'stop'], true)) {
+        reviewers_run('UPDATE review_invites SET declined_at = ? WHERE id = ?', [time(), $invite['id']]);
+        if ($field('op') === 'stop') {
+            reviewers_run('UPDATE review_people SET paused = 1 WHERE id = ?', [$invite['person_id']]);
+        }
+        $go($base);
+    }
+    if (!guest_is_unlocked($invite)) {
+        $problem = '';
+        if ($posted && $field('op') === 'unlock' && ($problem = guest_unlock($invite, $field('password'))) === '') {
+            $go($route);
+        }
+        if ($problem !== '') {
+            http_response_code(422);
+        }
+        render_guest('unlock', ['invite' => $invite, 'base' => $base, 'action' => $route, 'problem' => $problem, 'count' => count(guest_items($invite))]);
+        exit;
+    }
+    $items = guest_items($invite);
+    $open = array_filter($items, static fn (array $i): bool => $i['waiting'] && !$i['mine']);
+    if (empty($matches[2])) {
+        render_guest('home', ['invite' => $invite, 'base' => $base, 'items' => $items, 'open' => $open]);
+        exit;
+    }
+    $ref = $matches[2] . ':' . (int) $matches[3];
+    if (!isset($items[$ref])) {
+        $go($base);
+    }
+    $item = $items[$ref];
+    $message = null;
+    $input = null;
+    if ($posted) {
+        @set_time_limit(180);
+        $op = $field('op');
+        if ($op === 'save') {
+            $result = guest_save_text($invite, $item, $_POST);
+            if ($result['ok']) {
+                $go($route . '?saved=1');
+            }
+            $input = $_POST; // keep what was typed
+        } else {
+            $verdict = $field('verdict');
+            $note = $field('note');
+            $decides = in_array($verdict, ['published', 'returned'], true);
+            if (!isset(REVIEW_VERDICTS[$verdict])) {
+                $result = ['ok' => false, 'message' => ['请先选一个结论。', 'Please pick one of the options first.']];
+            } elseif ($verdict === 'fix' && $note === '') {
+                $result = ['ok' => false, 'message' => ['请写一句哪里需要修改。', 'Please tell us what needs to change.']];
+            } elseif ($verdict === 'published' && $field('checked') !== '1') {
+                $result = ['ok' => false, 'message' => ['发布前请先勾选“我已读完全文”。', 'Before publishing, please tick “I’ve read the whole story”.']];
+            } elseif ($decides) {
+                $result = guest_decide($invite, $item, $verdict, $note);
+            } else {
+                save_review_opinion($invite, $item, $verdict, $note);
+                $result = ['ok' => true];
+            }
+            if ($result['ok']) {
+                unset($open[$ref]);
+                $next = array_key_first($open);
+                $go($next === null ? $base . '?finished=1' : $base . '/' . str_replace(':', '-', (string) $next) . '?done=' . $verdict);
+            }
+        }
+        $message = $result['message'];
+        http_response_code(422);
+    }
+    $draft = $item['kind'] === 'draft' ? ai_draft_by_id($item['id']) : null;
+    $issue = $item['kind'] === 'issue' ? newsletter_issue_by_id($item['id']) : null;
+    $post = $item['kind'] === 'post' ? (reviewers_query('SELECT * FROM social_posts WHERE id = ?', [$item['id']])[0] ?? null) : null;
+    if (!$draft && !$issue && !$post) {
+        $go($base);
+    }
+    render_guest('item', [
+        'invite' => $invite, 'base' => $base, 'action' => $route, 'item' => $item, 'items' => $items, 'open' => $open, 'message' => $message, 'input' => $input,
+        'draft' => $draft, 'issue' => $issue, 'post' => $post, 'review' => $draft ? auto_review_for_draft($item['id']) : null,
+        'sources' => $draft ? describe_sources((array) $draft['source_links']) : [],
+        'others' => array_values(array_filter(review_opinions($item['kind'], $item['id']), static fn (array $o): bool => (int) $o['person_id'] !== (int) $invite['person_id'])),
     ]);
     exit;
 }
@@ -2544,6 +2768,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         'review' => auto_review_for_draft($draftId),
         'severityLabels' => auto_review_severity_labels(),
         'sources' => describe_sources((array) $draft['source_links']),
+        'opinions' => review_opinions('draft', $draftId),
         'waiting' => count(review_desk()),
         'approvedToday' => reviewed_today_count(),
         'nextUrl' => url($nextDraft()),

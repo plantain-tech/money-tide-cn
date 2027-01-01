@@ -76,12 +76,17 @@ if (!$dry && function_exists('set_pipeline_setting')) {
     set_pipeline_setting('digest_lock', '');
 }
 
-// Once a day: tell the editor what is waiting for approval.
+// Tell the admin about new drafts and what guest reviewers said; while the admin is away, invite the guests.
 if (!$dry) {
-    try {
-        digest_out(send_review_reminder());
-    } catch (Throwable $exception) {
-        digest_out('审稿提醒：' . $exception->getMessage());
+    foreach (['send_review_news', ...(review_mail_settings()['mode'] === 'daily' ? ['send_review_reminder'] : []), 'run_review_plan'] as $job) {
+        try {
+            $report = $job();
+            if ($report !== '') {
+                digest_out($report);
+            }
+        } catch (Throwable $exception) {
+            digest_out('审稿提醒：' . $exception->getMessage());
+        }
     }
 }
 

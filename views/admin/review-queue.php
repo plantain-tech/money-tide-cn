@@ -10,14 +10,16 @@ $left = static function (?int $seconds): string {
     $text = $seconds <= 0 ? '马上自动退回' : ($seconds < 86400 ? max(1, (int) floor($seconds / 3600)) . ' 小时后自动退回' : '还剩 ' . (int) floor($seconds / 86400) . ' 天');
     return '<b class="desk-left' . ($seconds < 86400 ? ' is-soon' : '') . '">' . $text . '</b>';
 };
-$row = static function (array $item) use ($catName, $left): string {
+$row = static function (array $item) use ($catName, $left, $opinions): string {
     $facts = [$item['sources'] . ' 个来源', $item['flags'] ? count($item['flags']) . ' 处要核对' : 'AI 没标出疑点'];
     if ($item['high_flags'] > 0) {
         $facts[] = '其中 ' . $item['high_flags'] . ' 处高风险';
     }
+    $said = $opinions['draft:' . $item['draft_id']] ?? ['ok' => 0, 'fix' => 0];
+    $badge = ($said['ok'] ? '<b class="rv-badge is-ok">代审：' . $said['ok'] . ' 人说可以发布</b>' : '') . ($said['fix'] ? '<b class="rv-badge is-fix">代审：' . $said['fix'] . ' 人有修改意见</b>' : '');
     return '<li class="desk-item">'
         . '<a class="desk-link" href="' . e(url('admin/review/' . $item['draft_id'])) . '">'
-        . '<small>' . e((string) ($catName[(string) $item['section_slug']] ?? $item['section_slug'])) . '，' . time_ago_html($item['created_at']) . $left($item['seconds_left']) . '</small>'
+        . '<small>' . e((string) ($catName[(string) $item['section_slug']] ?? $item['section_slug'])) . '，' . time_ago_html($item['created_at']) . $left($item['seconds_left']) . $badge . '</small>'
         . '<strong>' . e($item['title']) . '</strong>'
         . ($item['dek'] !== '' ? '<span>' . e($item['dek']) . '</span>' : '')
         . '<em' . ($item['high_flags'] > 0 ? ' class="is-high"' : '') . '>' . e(implode('，', $facts)) . '</em></a>'
@@ -32,6 +34,7 @@ $row = static function (array $item) use ($catName, $left): string {
             <p>没有你的批准，任何文章都不会发布。每天批准 3 到 5 篇就够了，<?= e(draft_keep_text()) ?>，不会删除。</p>
         </div>
         <div class="admin-actions">
+            <?php if (user_has_role(['admin'])): ?><a class="button button-small" href="<?= e(url('admin/reviewers')) ?>">请人代审</a><?php endif; ?>
             <a class="ghost-link" href="<?= e(url('admin/returned')) ?>">已退回</a>
             <a class="ghost-link" href="<?= e(url('admin/articles')) ?>">文章管理</a>
             <a class="ghost-link" href="<?= e(url('admin')) ?>">工作台</a>
@@ -43,6 +46,10 @@ $row = static function (array $item) use ($catName, $left): string {
     <?php endif; ?>
     <?php if (empty($aiReady['ready'])): ?>
         <div class="status-banner is-warning"><strong>写稿已停</strong><span><?= e((string) ($aiReady['message'] ?? '请检查 AI 配置。')) ?></span></div>
+    <?php endif; ?>
+
+    <?php if ($plan && $plan['running']): ?>
+        <div class="status-banner is-ready"><strong>正在代审</strong><span>到<?= e(beijing_time((int) $plan['ends_at'] - 1, 'n月j日')) ?>为止，由 <?= e(implode('、', array_column($plan['people'], 'name'))) ?> 帮你看稿。</span><a class="button button-small button-ghost" href="<?= e(url('admin/reviewers')) ?>">查看</a></div>
     <?php endif; ?>
 
     <div class="desk-today" style="--done:<?= min(5, $approvedToday) ?>">
@@ -80,11 +87,13 @@ $row = static function (array $item) use ($catName, $left): string {
             <input type="hidden" name="action" value="settings">
             <div class="desk-fields">
                 <label>编辑姓名<input type="text" name="editor_name" maxlength="40" value="<?= e($editorName) ?>" autocomplete="name"><small>会公开显示在你批准的文章和「关于」页上。留空则只显示「已由人工审核」。</small></label>
-                <label>提醒发到<input type="email" name="email" value="<?= e((string) $reviewMail['email']) ?>" autocomplete="email"><small>每天一封，列出先看的几篇。留空则不发。</small></label>
-                <label>几点发（北京时间）<select name="hour"><?php for ($h = 5; $h <= 23; $h++): ?><option value="<?= $h ?>"<?= $h === $reviewMail['hour'] ? ' selected' : '' ?>><?= $h ?>:30</option><?php endfor; ?></select></label>
+                <label>提醒发到<input type="email" name="email" value="<?= e((string) $reviewMail['email']) ?>" autocomplete="email"><small>有代审意见时也发到这里。留空则不发。</small></label>
+                <label>什么时候发<select name="mode"><option value="new"<?= $reviewMail['mode'] === 'new' ? ' selected' : '' ?>>一有新稿就发</option><option value="daily"<?= $reviewMail['mode'] === 'daily' ? ' selected' : '' ?>>每天一封</option></select><small>系统每 4 小时写一批新稿，一批只发一封。</small></label>
+                <label>每天几点（北京时间，只用于每天一封）<select name="hour"><?php for ($h = 5; $h <= 23; $h++): ?><option value="<?= $h ?>"<?= $h === $reviewMail['hour'] ? ' selected' : '' ?>><?= $h ?>:30</option><?php endfor; ?></select></label>
             </div>
             <div class="cms-form-actions"><button class="button" type="submit">保存</button></div>
         </form>
+        <form method="post" action="<?= e(url('admin/review-queue')) ?>" data-busy-form><input type="hidden" name="action" value="test-mail"><button class="button button-small button-ghost" type="submit" data-busy="正在写邮件，约半分钟…">发一封提醒给我看看</button></form>
     </details>
 
     <details class="desk-more">

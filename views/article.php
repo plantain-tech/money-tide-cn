@@ -36,7 +36,7 @@ $newsArticleSchema = [
 ];
 $isReviewed = article_is_reviewed((int) ($articleDbId ?? ($article['id'] ?? 0)));
 $noindex = !$isReviewed;
-$editorName = $isReviewed ? editor_name() : '';
+$editorName = $isReviewed ? article_editor_name((int) ($articleDbId ?? ($article['id'] ?? 0))) : '';
 if ($editorName !== '') {
     $newsArticleSchema['editor'] = ['@type' => 'Person', 'name' => $editorName];
 }

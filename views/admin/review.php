@@ -17,6 +17,7 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
         </div>
         <div class="admin-actions">
             <a class="ghost-link" href="<?= e(url('admin/review-queue')) ?>">返回审稿台</a>
+            <?php if ($isOpen && user_has_role(['admin'])): ?><a class="ghost-link" href="<?= e(url('admin/reviewers/invite') . '?items[]=draft:' . $id) ?>">请人看这篇</a><?php endif; ?>
             <?php if ($isOpen): ?><a class="ghost-link" href="<?= e($nextUrl) ?>">先看下一篇</a><?php endif; ?>
         </div>
     </div>
@@ -54,6 +55,12 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
         </form>
 
         <aside class="review-side">
+            <?php if ($opinions): ?>
+                <h2>代审意见</h2>
+                <ul class="rv-said">
+                    <?php foreach ($opinions as $o): ?><li class="is-<?= e($o['verdict']) ?>"><strong><?= e($o['person_name']) ?>：<?= e(REVIEW_VERDICTS[$o['verdict']][0] ?? '') ?></strong><?php if ($o['note'] !== ''): ?><p><?= nl2br(e($o['note'])) ?></p><?php endif; ?><small><?= time_ago_html((int) $o['created_at']) ?></small></li><?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
             <h2>要核对的地方</h2>
             <?php if ($companies && $isOpen): ?>
                 <div class="cn-hint"><strong>这些公司还没有股票代码</strong>

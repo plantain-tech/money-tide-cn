@@ -17,6 +17,9 @@ function current_user(): ?array
     if (defined('PIPELINE_SYSTEM') && PIPELINE_SYSTEM === true) {
         return ['id' => 0, 'email' => 'autopilot@system', 'name' => '自动驾驶', 'role' => 'admin'];
     }
+    if (($guest = acting_editor()) !== null) {
+        return $guest; // only while a guest reviewer's own action runs
+    }
     start_session();
     $user = $_SESSION['user'] ?? null;
     if (is_array($user) && !admin_session_valid($user)) {

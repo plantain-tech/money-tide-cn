@@ -1844,3 +1844,76 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
     check();
 })();
+
+// 请人代审: the invitation letter is written in place, and slow buttons say what they are doing.
+(() => {
+    document.querySelectorAll('[data-busy-form]').forEach((form) => form.addEventListener('submit', () => {
+        const button = form.querySelector('[data-busy]');
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = button.dataset.busy;
+    }));
+    document.querySelectorAll('[data-open]').forEach((link) => link.addEventListener('click', () => { document.querySelector(link.dataset.open).open = true; }));
+
+    const plan = document.querySelector('[data-plan-form]');
+    if (plan) {
+        const until = plan.querySelector('[data-plan-to]');
+        const sync = () => { until.hidden = plan.elements.days.value !== '0'; until.querySelector('input').required = !until.hidden; };
+        plan.addEventListener('change', sync);
+        sync();
+    }
+
+    const form = document.querySelector('[data-invite-form]');
+    if (!form) return;
+    const letter = form.querySelector('[data-letter]');
+    const send = form.querySelector('[data-send]');
+    const write = form.querySelector('[data-write]');
+    const note = form.querySelector('[data-write-note]');
+    const fields = ['subject', 'zh', 'en'].map((name) => form.elements[name]);
+    const picked = (name) => [...form.querySelectorAll(`[name="${name}[]"]:checked`)];
+    let writtenFor = '';
+    let sending = false;
+    const count = () => {
+        const people = picked('people').length;
+        const items = picked('items').length;
+        send.querySelector('[data-send-count]').textContent = people && items ? `发给 ${people} 个人，请他们看 ${items} 篇。` : (people ? '请至少选一篇稿件。' : '请至少选一个人。');
+        send.querySelector('button').disabled = !people || !items;
+        if (writtenFor && writtenFor !== picked('items').map((i) => i.value).join()) note.textContent = '稿件换过了，可以重新写一封。';
+    };
+    form.addEventListener('change', count);
+    count();
+    form.addEventListener('submit', async (event) => {
+        if (event.submitter !== write) {
+            if (sending) { event.preventDefault(); return; }
+            sending = true;
+            event.submitter.setAttribute('aria-busy', 'true');
+            event.submitter.textContent = event.submitter.dataset.busy;
+            return;
+        }
+        event.preventDefault();
+        if (!picked('items').length) { note.textContent = '请先选稿件。'; return; }
+        if (write.getAttribute('aria-busy') === 'true') return;
+        write.setAttribute('aria-busy', 'true');
+        write.textContent = '正在写…';
+        note.textContent = 'AI 正在读这几篇稿件，大约 10 到 30 秒。';
+        letter.hidden = false;
+        letter.classList.add('is-writing');
+        try {
+            const body = new URLSearchParams(new FormData(form));
+            const result = await (await fetch(form.dataset.letterUrl, { method: 'POST', body })).json();
+            if (!result.ok) throw new Error('empty');
+            fields.forEach((field) => { field.value = result[field.name]; });
+            writtenFor = picked('items').map((i) => i.value).join();
+            note.textContent = result.ai ? '写好了。请看一遍，可以直接改。' : 'AI 现在没空，先放了一封通用的信，可以直接改。';
+            send.hidden = false;
+            count();
+        } catch (e) {
+            note.textContent = '没有写成，请再点一次。';
+            if (!fields[1].value) letter.hidden = true;
+        }
+        letter.classList.remove('is-writing');
+        write.removeAttribute('aria-busy');
+        write.textContent = '重新写一封';
+        write.classList.add('button-ghost');
+    });
+    window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+})();

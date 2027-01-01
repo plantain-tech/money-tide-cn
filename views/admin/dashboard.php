@@ -111,6 +111,10 @@
             <strong>版权与撤稿<?php if ($openRequests = count(open_copyright_requests())): ?> <span style="background:#dcff00;border-radius:999px;padding:1px 8px;font-size:.75rem"><?= $openRequests ?> 待处理</span><?php endif; ?></strong>
             <span>有人要求撤下文章或早报时，在这里处理，也可以恢复。</span>
         </a>
+        <a class="admin-module" href="<?= e(url('admin/reviewers')) ?>">
+            <strong>请人代审</strong>
+            <span>没时间审稿时，邀请信得过的人帮你看文章、早报和社交文案，可以安排一天到几个月。</span>
+        </a>
         <a class="admin-module" href="<?= e(url('admin/company-names')) ?>">
             <strong>公司与人名</strong>
             <span>文章里的公司自动标注英文名和美股代码，在这里查看名单或补充新公司。</span>

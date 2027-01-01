@@ -791,7 +791,8 @@ function review_mail_settings(): array
 {
     return [
         'email' => trim(pipeline_setting('review_mail_to', (string) app_config('email.contact_to', ''))),
-        'hour' => max(0, min(23, (int) pipeline_setting('review_mail_hour', '9'))), // Beijing time
+        'hour' => max(0, min(23, (int) pipeline_setting('review_mail_hour', '9'))), // Beijing time, for 'daily'
+        'mode' => pipeline_setting('review_mail_mode', 'new') === 'daily' ? 'daily' : 'new',
     ];
 }
 
@@ -803,6 +804,7 @@ function save_review_settings(array $input): string
     }
     $ok = set_pipeline_setting('review_mail_to', $email)
         && set_pipeline_setting('review_mail_hour', (string) max(0, min(23, (int) ($input['hour'] ?? 9))))
+        && set_pipeline_setting('review_mail_mode', ($input['mode'] ?? '') === 'daily' ? 'daily' : 'new')
         && set_pipeline_setting('editor_name', mb_substr(trim(strip_tags((string) ($input['editor_name'] ?? ''))), 0, 40, 'UTF-8'));
     return $ok ? '已保存。' : '保存失败，请再试一次。';
 }
