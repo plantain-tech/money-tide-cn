@@ -1939,9 +1939,9 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     };
     // The free AI is sometimes busy for a moment: ask once more before giving up.
     const attempt = async (id) => {
-        const ask = () => post({ action: 'auto-try', id }).catch(() => ({ ok: false, message: '网络中断，这篇没有查完。' }));
-        const first = await ask();
-        return first.ok || first.retry === false ? first : ask();
+        const ask = (quick) => post({ action: 'auto-try', id, quick }).catch(() => ({ ok: false, message: '网络中断，这篇没有查完。' }));
+        const first = await ask('0');
+        return first.ok || first.retry === false ? first : ask('1');
     };
     const say = (text) => {
         const line = document.createElement('p');

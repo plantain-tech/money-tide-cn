@@ -2459,7 +2459,7 @@ if ($route === 'admin/review-queue') {
             header('Content-Type: application/json; charset=utf-8');
             session_write_close();
             @set_time_limit(120);
-            echo json_encode(auto_publish_rehearsal((int) ($_POST['id'] ?? 0)), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            echo json_encode(auto_publish_rehearsal((int) ($_POST['id'] ?? 0), ($_POST['quick'] ?? '') === '1'), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             exit;
         } elseif ($action === 'seen') {
             $flash = mark_article_reviewed((int) ($_POST['id'] ?? 0)) ? '已加上「人工审核」标记，谷歌也可以收录了。' : '没有保存，请再试一次。';
