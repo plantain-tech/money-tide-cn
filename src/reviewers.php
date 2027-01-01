@@ -553,7 +553,7 @@ function run_review_plan(): string
         }
         $password = $mailed && (int) $last['expires_at'] > time() ? guest_seal((string) $last['sealed'], true) : '';
         $again = $password !== '';
-        $heardAt = $again ? (int) $last['mailed_at'] : 0;
+        $heardAt = $mailed ? max((int) $last['mailed_at'], (int) $last['created_at']) : 0; // also when the password can't be repeated
         if ($heardAt > time() - 86400 + 1800) { // half an hour of slack, so the time of day doesn't drift
             continue;
         }
