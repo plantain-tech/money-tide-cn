@@ -18,7 +18,7 @@
     <?php $deskCount = count(review_desk()); ?>
     <a class="review-call" href="<?= e(url('admin/review-queue')) ?>">
         <strong><?= $deskCount ?></strong>
-        <span><?= $deskCount > 0 ? '篇新稿等你审。没有你的批准，它们不会发布。' : '篇待审。新稿写好后会出现在审稿台。' ?></span>
+        <span><?= $deskCount > 0 ? (auto_publish_state()['mode'] === 'off' ? '篇新稿等你审。没有你的批准，它们不会发布。' : '篇稿件在审稿台。自动发布：' . AUTO_MODES[auto_publish_state()['mode']] . '。') : '篇待审。新稿写好后会出现在审稿台。' ?></span>
         <b>打开审稿台</b>
     </a>
 

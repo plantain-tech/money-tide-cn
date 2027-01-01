@@ -2440,6 +2440,29 @@ if ($route === 'admin/review-queue') {
             $result = restore_rejected_draft($id);
             header('Location: ' . url($result['ok'] ? 'admin/review/' . $id : 'admin/review-queue') . '?flash=' . rawurlencode($result['message']));
             exit;
+        } elseif (in_array($action, ['auto-mode', 'auto-try', 'seen'], true) && (!user_has_role(['admin']) || is_cross_site_post())) {
+            http_response_code(403);
+            exit;
+        } elseif ($action === 'auto-mode') {
+            $mode = is_string($_POST['mode'] ?? null) ? $_POST['mode'] : '';
+            $ok = set_auto_publish_mode($mode);
+            $flash = $ok ? '自动发布：' . AUTO_MODES[$mode] . '。' : '没有保存，请再试一次。';
+            if (($_POST['ajax'] ?? '') === '1') {
+                $auto = auto_publish_panel();
+                ob_start();
+                require APP_BASE_PATH . '/views/admin/partials/auto-publish.php';
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['ok' => $ok, 'mode' => $auto['mode'], 'html' => ob_get_clean(), 'message' => $flash], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+        } elseif ($action === 'auto-try') {
+            header('Content-Type: application/json; charset=utf-8');
+            session_write_close();
+            @set_time_limit(120);
+            echo json_encode(auto_publish_rehearsal((int) ($_POST['id'] ?? 0)), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            exit;
+        } elseif ($action === 'seen') {
+            $flash = mark_article_reviewed((int) ($_POST['id'] ?? 0)) ? '已加上「人工审核」标记，谷歌也可以收录了。' : '没有保存，请再试一次。';
         } elseif ($action === 'settings') {
             $flash = save_review_settings($_POST);
         } elseif ($action === 'test-mail' && user_has_role(['admin']) && !is_cross_site_post()) {
@@ -2454,6 +2477,8 @@ if ($route === 'admin/review-queue') {
     [$picks, $others] = review_desk_split($desk);
     render_page('admin/review-queue', [
         'opinions' => review_opinion_counts(),
+        'auto' => auto_publish_panel(),
+        'checks' => auto_publish_checks(array_column($desk, 'draft_id')),
         'plan' => review_plan(),
         'site' => $site,
         'categories' => $categories,
@@ -2769,6 +2794,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         'severityLabels' => auto_review_severity_labels(),
         'sources' => describe_sources((array) $draft['source_links']),
         'opinions' => review_opinions('draft', $draftId),
+        'autoCheck' => auto_publish_checks([$draftId])[$draftId] ?? null,
         'waiting' => count(review_desk()),
         'approvedToday' => reviewed_today_count(),
         'nextUrl' => url($nextDraft()),

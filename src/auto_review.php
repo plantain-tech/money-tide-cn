@@ -8,7 +8,7 @@ declare(strict_types=1);
  * After synthesis, an AI "fact-check editor" scores each draft's confidence
  * (0-100) and flags risky / unverifiable claims. The score only advises:
  * every draft goes to the review desk, and a person approves or rejects it
- * (see editorial_review.php). recommendation 'auto_approve' now means
+ * (see editorial_review.php), unless 自动发布 is on (auto_publish.php). recommendation 'auto_approve' now means
  * "looks solid", not "publish".
  */
 
@@ -441,7 +441,7 @@ function auto_review_summary(): array
     try {
         $out['pending_review'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews ar INNER JOIN ai_drafts d ON d.id = ar.draft_id WHERE ar.decision='pending' AND d.status IN ('needs_review','generated','reviewed','approved')")->fetchColumn();
         $out['auto_approved'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE recommendation='auto_approve'")->fetchColumn();
-        $out['human_approved'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE decision='approved' AND decided_by IS NOT NULL AND decided_by NOT IN ('', 'ai', 'auto_ttl')")->fetchColumn();
+        $out['human_approved'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE decision='approved' AND decided_by IS NOT NULL AND decided_by NOT IN ('" . implode("','", system_reviewers()) . "')")->fetchColumn();
         $out['rejected'] = (int) $pdo->query("SELECT COUNT(*) FROM auto_reviews WHERE decision='rejected'")->fetchColumn();
         $out['unassessed'] = (int) $pdo->query("SELECT COUNT(*) FROM ai_drafts d LEFT JOIN auto_reviews ar ON ar.draft_id=d.id WHERE d.status='generated' AND ar.id IS NULL")->fetchColumn();
         $avg = $pdo->query('SELECT AVG(confidence) FROM auto_reviews')->fetchColumn();

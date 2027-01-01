@@ -67,9 +67,10 @@ function xhs_topics(bool $fresh = false): array
         $rows = db()->query("SELECT a.id, a.title, a.dek, c.slug AS category, x.topic FROM articles a
             LEFT JOIN categories c ON c.id = a.category_id
             LEFT JOIN article_xhs_topics x ON x.article_id = a.id WHERE a.status = 'published'")->fetchAll(PDO::FETCH_ASSOC);
+        $unread = array_flip(auto_published_unread()); // the note says 经人工审核, so a person reads it first
         foreach ($rows as $row) {
             $chosen = $row['topic'] !== null && ($row['topic'] === '' || isset(XHS_TOPICS[$row['topic']]));
-            $topics[(int) $row['id']] = ['topic' => $chosen ? $row['topic'] : xhs_topic_guess($row), 'by' => $chosen ? 'editor' : 'auto'];
+            $topics[(int) $row['id']] = ['topic' => $chosen ? $row['topic'] : (isset($unread[(int) $row['id']]) ? '' : xhs_topic_guess($row)), 'by' => $chosen ? 'editor' : 'auto'];
         }
     } catch (Throwable $exception) {
         // No marks: nothing is offered for 小红书.

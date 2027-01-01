@@ -49,8 +49,9 @@ function estimate_read_time(string $body): int
 
 /**
  * Publish one approved draft as a real article. Idempotent via draft status.
+ * $auto: 自动发布 is asking; allowed only for text that passed its checks, and never recorded as reviewed.
  */
-function publish_one_approved_draft(int $draftId): array
+function publish_one_approved_draft(int $draftId, bool $auto = false): array
 {
     ensure_auto_publish_schema();
     $draft = ai_draft_by_id($draftId);
@@ -60,9 +61,10 @@ function publish_one_approved_draft(int $draftId): array
     if ((string) $draft['status'] === 'converted') {
         return ['ok' => true, 'code' => 'exists', 'article_id' => (int) ($draft['article_id'] ?? 0), 'message' => '该草稿已发布。'];
     }
-    // The one gate every publishing path goes through: a person approved this draft.
+    // The one gate every publishing path goes through: a person approved this draft, or 自动发布 checked it.
     $approvedBy = draft_approved_by($draftId);
-    if ($approvedBy === '') {
+    $auto = $auto && $approvedBy === '' && auto_publish_allowed($draftId, (array) $draft['draft_payload']);
+    if ($approvedBy === '' && !$auto) {
         return ['ok' => false, 'code' => 'approval', 'message' => '还没有人工批准。'];
     }
     $categoryId = category_id_by_slug((string) $draft['section_slug']);
@@ -75,7 +77,7 @@ function publish_one_approved_draft(int $draftId): array
     $pdo = db();
     if ($pdo instanceof PDO) {
         try {
-            $claim = $pdo->prepare("UPDATE ai_drafts SET status = 'converted' WHERE id = :id AND status <> 'converted'");
+            $claim = $pdo->prepare("UPDATE ai_drafts SET status = 'converted' WHERE id = :id AND " . ($auto ? "status IN ('generated', 'needs_review', 'reviewed')" : "status <> 'converted'"));
             $claim->execute(['id' => $draftId]);
             if ($claim->rowCount() < 1) {
                 return ['ok' => true, 'code' => 'exists', 'article_id' => 0, 'message' => '该草稿正在发布。'];
@@ -159,6 +161,9 @@ function publish_one_approved_draft(int $draftId): array
                 ->execute(['a' => $articleId, 'id' => $draftId]);
         } catch (Throwable $exception) {
         }
+    }
+    if ($auto) {
+        db()->prepare("UPDATE auto_reviews SET decision = 'approved', decided_by = ?, decided_at = NOW() WHERE draft_id = ?")->execute([AUTO_PUBLISHER, $draftId]);
     }
     save_article_review($articleId, $approvedBy, describe_sources((array) ($draft['source_links'] ?? [])));
     if (function_exists('record_event')) {

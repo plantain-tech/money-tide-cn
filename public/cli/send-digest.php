@@ -126,6 +126,14 @@ if (!$dry && company_scan_state()['done'] === '') {
     digest_out('公司与人名：看了 ' . $scan['looked'] . ' 条，改了 ' . $scan['changed'] . ' 条' . ($scan['done'] !== '' ? '，已全部完成。' : '，下次继续。'));
 }
 
+// 自动发布, when it is switched on: retries what couldn't be checked before, and the 24-hour rule.
+if (!$dry) {
+    $report = run_auto_publish();
+    if ($report !== '') {
+        digest_out($report);
+    }
+}
+
 // A model test queued at /admin/ai-compare; last, because it can take a while.
 if (!$dry) {
     try {

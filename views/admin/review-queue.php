@@ -10,13 +10,17 @@ $left = static function (?int $seconds): string {
     $text = $seconds <= 0 ? '马上自动退回' : ($seconds < 86400 ? max(1, (int) floor($seconds / 3600)) . ' 小时后自动退回' : '还剩 ' . (int) floor($seconds / 86400) . ' 天');
     return '<b class="desk-left' . ($seconds < 86400 ? ' is-soon' : '') . '">' . $text . '</b>';
 };
-$row = static function (array $item) use ($catName, $left, $opinions): string {
+$row = static function (array $item) use ($catName, $left, $opinions, $checks): string {
     $facts = [$item['sources'] . ' 个来源', $item['flags'] ? count($item['flags']) . ' 处要核对' : 'AI 没标出疑点'];
     if ($item['high_flags'] > 0) {
         $facts[] = '其中 ' . $item['high_flags'] . ' 处高风险';
     }
     $said = $opinions['draft:' . $item['draft_id']] ?? ['ok' => 0, 'fix' => 0];
     $badge = ($said['ok'] ? '<b class="rv-badge is-ok">代审：' . $said['ok'] . ' 人说可以发布</b>' : '') . ($said['fix'] ? '<b class="rv-badge is-fix">代审：' . $said['fix'] . ' 人有修改意见</b>' : '');
+    $auto = $checks[$item['draft_id']] ?? null;
+    if ($auto && in_array($auto['result'], ['held', 'same'], true)) {
+        $facts = [($auto['result'] === 'same' ? '重复，没有自动发布：' : '没通过自动核查：') . $auto['reason']];
+    }
     return '<li class="desk-item">'
         . '<a class="desk-link" href="' . e(url('admin/review/' . $item['draft_id'])) . '">'
         . '<small>' . e((string) ($catName[(string) $item['section_slug']] ?? $item['section_slug'])) . '，' . time_ago_html($item['created_at']) . $left($item['seconds_left']) . $badge . '</small>'
@@ -31,7 +35,7 @@ $row = static function (array $item) use ($catName, $left, $opinions): string {
     <div class="admin-topbar">
         <div>
             <h1>审稿台</h1>
-            <p>没有你的批准，任何文章都不会发布。每天批准 3 到 5 篇就够了，<?= e(draft_keep_text()) ?>，不会删除。</p>
+            <p>每天批准 3 到 5 篇就够了，<?= e(draft_keep_text()) ?>，不会删除。</p>
         </div>
         <div class="admin-actions">
             <?php if (user_has_role(['admin'])): ?><a class="button button-small" href="<?= e(url('admin/reviewers')) ?>">请人代审</a><?php endif; ?>
@@ -51,6 +55,26 @@ $row = static function (array $item) use ($catName, $left, $opinions): string {
     <?php if ($plan && $plan['running']): ?>
         <div class="status-banner is-ready"><strong>正在代审</strong><span>到<?= e(beijing_time((int) $plan['ends_at'] - 1, 'n月j日')) ?>为止，由 <?= e(implode('、', array_column($plan['people'], 'name'))) ?> 帮你看稿。</span><a class="button button-small button-ghost" href="<?= e(url('admin/reviewers')) ?>">查看</a></div>
     <?php endif; ?>
+
+    <?php $isAdmin = user_has_role(['admin']); ?>
+    <section class="ap" id="auto" data-auto data-mode="<?= e($auto['mode']) ?>">
+        <div class="ap-head">
+            <h2>自动发布</h2>
+            <form class="ap-switch" method="post" action="<?= e(url('admin/review-queue')) ?>" role="group" aria-label="自动发布">
+                <input type="hidden" name="action" value="auto-mode">
+                <i aria-hidden="true"></i>
+                <?php foreach (AUTO_MODES as $key => $label): ?><button type="submit" name="mode" value="<?= $key ?>" aria-pressed="<?= $auto['mode'] === $key ? 'true' : 'false' ?>"<?= $isAdmin ? '' : ' disabled' ?>><?= $label ?></button><?php endforeach; ?>
+            </form>
+        </div>
+        <div data-auto-body aria-live="polite"><?php require __DIR__ . '/partials/auto-publish.php'; ?></div>
+        <?php if ($isAdmin): ?>
+            <div class="ap-try" data-auto-try>
+                <button class="button button-small button-ghost" type="button"<?= empty($aiReady['ready']) ? ' disabled' : '' ?>>试一次，不发布</button>
+                <span>核查最新的几篇，看看哪些能通过。</span>
+                <ol hidden></ol>
+            </div>
+        <?php endif; ?>
+    </section>
 
     <div class="desk-today" style="--done:<?= min(5, $approvedToday) ?>">
         <p><strong>今天已批准 <?= $approvedToday ?> 篇</strong><span><?= $approvedToday >= 3 ? '今天的目标完成了。' : '目标 3 到 5 篇。' ?></span></p>

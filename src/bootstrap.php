@@ -56,6 +56,7 @@ require_once __DIR__ . '/xhs_writer.php';
 require_once __DIR__ . '/social_publish.php';
 require_once __DIR__ . '/news_publish.php';
 require_once __DIR__ . '/editorial_review.php';
+require_once __DIR__ . '/auto_publish.php';
 require_once __DIR__ . '/pipeline.php';
 require_once __DIR__ . '/pipeline_analytics.php';
 require_once __DIR__ . '/pipeline_alerts.php';

@@ -55,6 +55,11 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
         </form>
 
         <aside class="review-side">
+            <?php if ($autoCheck && in_array($autoCheck['result'], ['held', 'same'], true)): ?>
+                <h2>没有自动发布的原因</h2>
+                <ul class="rv-said"><li class="is-fix"><strong><?= e($autoCheck['reason']) ?></strong></li>
+                    <?php foreach ($autoCheck['problems'] as $p): ?><li><strong><?= e((string) $p['claim']) ?></strong><p><?= e((string) $p['note']) ?></p></li><?php endforeach; ?></ul>
+            <?php endif; ?>
             <?php if ($opinions): ?>
                 <h2>代审意见</h2>
                 <ul class="rv-said">

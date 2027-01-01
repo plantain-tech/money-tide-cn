@@ -1917,3 +1917,108 @@ document.querySelectorAll('.is-admin-area [class*="-table-head"], .is-admin-area
     });
     window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
 })();
+
+// 自动发布: the switch slides in place, the countdown runs, and a rehearsal shows each check as it happens.
+(() => {
+    const panel = document.querySelector('[data-auto]');
+    if (!panel) return;
+    const form = panel.querySelector('.ap-switch');
+    const body = panel.querySelector('[data-auto-body]');
+    const ask = {
+        semi: { title: '打开半自动', message: '24 小时没有人发布时，由系统接手？', sub: '它会核查最近 24 小时的新稿，去掉重复的，把通过的一次公开，同时发到已接通的频道。这些文章没有人读过。你或代审人发布任何一篇，就重新计时。', confirmLabel: '打开半自动' },
+        full: { title: '打开全自动', message: '以后的新稿不经过你，直接发布？', sub: '每篇会先核查事实、去掉重复，通过后马上公开，同时发到已接通的频道。AI 核查也会漏掉错误。这些文章没有「人工审核」标记，也不会出现在谷歌搜索里。', confirmLabel: '打开全自动' },
+    };
+    const show = (mode) => {
+        panel.dataset.mode = mode;
+        form.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === mode)));
+    };
+    const post = async (data) => {
+        const reply = await fetch(form.getAttribute('action'), { method: 'POST', body: new URLSearchParams(data) });
+        if (!reply.ok) throw new Error(reply.status);
+        return reply.json();
+    };
+    const say = (text) => {
+        const line = document.createElement('p');
+        line.className = 'ap-warn';
+        line.textContent = text;
+        body.querySelector('.ap-now').append(line);
+    };
+
+    const tick = () => {
+        const due = panel.querySelector('[data-ap-due]');
+        if (!due) return;
+        const minutes = Math.floor((due.dataset.apDue * 1000 - Date.now()) / 60000);
+        if (minutes > 0) due.textContent = minutes >= 60 ? `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟` : `${minutes} 分钟`;
+    };
+    tick();
+    setInterval(tick, 20000);
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const mode = event.submitter?.value;
+        const before = panel.dataset.mode;
+        if (!mode || mode === before || panel.classList.contains('is-saving')) return;
+        if (ask[mode] && !(await window.moneyTideConfirm(ask[mode]))) return;
+        show(mode);
+        panel.classList.add('is-saving');
+        try {
+            const reply = await post({ action: 'auto-mode', mode, ajax: '1' });
+            show(reply.mode);
+            body.innerHTML = reply.html;
+            body.classList.remove('is-new');
+            void body.offsetWidth;
+            body.classList.add('is-new');
+            tick();
+            if (!reply.ok) say(reply.message);
+        } catch (e) {
+            show(before);
+            say('没有保存，请检查网络后再试一次。');
+        }
+        panel.classList.remove('is-saving');
+    });
+
+    const trial = panel.querySelector('[data-auto-try]');
+    if (!trial) return;
+    const button = trial.querySelector('button');
+    const note = trial.querySelector('span');
+    const list = trial.querySelector('ol');
+    const mark = (item, state, sign, text) => {
+        item.className = `is-${state}`;
+        item.querySelector('b').textContent = sign;
+        item.querySelector('small').textContent = text;
+    };
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        list.hidden = true;
+        list.textContent = '';
+        note.textContent = '正在和最近的文章比对，约 20 秒…';
+        try {
+            const start = await post({ action: 'auto-try', id: 0 });
+            if (!start.ok) { note.textContent = start.message; button.disabled = false; return; }
+            const items = start.drafts.map((draft, i) => {
+                const item = document.createElement('li');
+                item.style.setProperty('--i', i);
+                item.innerHTML = '<b aria-hidden="true"></b><a></a><small>等待核查</small>';
+                item.querySelector('a').textContent = draft.title;
+                item.querySelector('a').href = draft.url;
+                list.append(item);
+                return item;
+            });
+            list.hidden = false;
+            let passed = 0;
+            for (const [i, draft] of start.drafts.entries()) {
+                if (draft.same) { mark(items[i], 'same', '=', `重复，不会发布。和「${draft.same}」讲的是同一件事。`); continue; }
+                mark(items[i], 'busy', '', '正在对照原始报道…');
+                note.textContent = `正在核查第 ${i + 1} 篇，共 ${start.drafts.length} 篇…`;
+                const result = await post({ action: 'auto-try', id: draft.id }).catch(() => ({ ok: false, message: '网络中断，这篇没有查完。' }));
+                if (!result.ok) mark(items[i], 'same', '?', result.message);
+                else if (result.result === 'ok') { passed++; mark(items[i], 'ok', '✓', '通过，可以自动发布。'); }
+                else mark(items[i], 'held', '!', `没通过：${result.reason}`);
+            }
+            note.textContent = `查完了：${start.drafts.length} 篇里有 ${passed} 篇能通过。什么都没有发布。`;
+        } catch (e) {
+            note.textContent = '没有查完，请过几分钟再试。';
+        }
+        button.disabled = false;
+    });
+})();

@@ -5,11 +5,11 @@ declare(strict_types=1);
 /**
  * Human approval (审稿).
  *
- * Nothing written by the pipeline is published until a signed-in person has
- * opened the draft and approved it. This file holds that rule, the record of
- * who reviewed each article, the news sources shown under it, and the daily
- * reminder email. There is deliberately no off switch: the public 编辑标准
- * page promises this to readers.
+ * A draft is published once a signed-in person has opened and approved it. The
+ * one exception is the 自动发布 switch (auto_publish.php), which publishes drafts
+ * that pass two checks and never marks them as reviewed by a person. This file
+ * holds the rule, the record of who reviewed each article, the news sources,
+ * and the daily reminder email.
  */
 
 /* ── The rule ─────────────────────────────────────────────────────────────── */
@@ -17,7 +17,7 @@ declare(strict_types=1);
 /** decided_by values that are the system, not a person. */
 function system_reviewers(): array
 {
-    return ['', 'ai', 'auto_ttl', 'autopilot@system'];
+    return ['', 'ai', 'auto_ttl', 'autopilot@system', 'auto@system'];
 }
 
 /** Email of the person who approved this draft, or '' if nobody has. */
@@ -837,7 +837,7 @@ function send_review_reminder(): string
     }
     $html = '<div style="font-family:system-ui,sans-serif;max-width:560px;line-height:1.6">'
         . '<h2 style="margin:0 0 6px">今天先看这 ' . count($picks) . ' 篇</h2>'
-        . '<p style="margin:0 0 16px;color:#444">共 ' . count($desk) . ' 篇等你审稿。没有你的批准，文章不会发布；' . draft_keep_text() . '。</p>'
+        . '<p style="margin:0 0 16px;color:#444">共 ' . count($desk) . ' 篇等你审稿。' . (auto_publish_state()['mode'] === 'off' ? '没有你的批准，文章不会发布；' : '') . draft_keep_text() . '。</p>'
         . '<ol style="padding-left:20px;margin:0 0 20px">' . $items . '</ol>'
         . '<p><a href="' . $esc(canonical_url('admin/review-queue')) . '" style="display:inline-block;background:#111;color:#fff;padding:11px 18px;text-decoration:none;font-weight:700">打开审稿台</a></p></div>';
     $result = send_email_via_provider($settings['email'], '钱潮审稿：' . count($desk) . ' 篇等你批准', $html);

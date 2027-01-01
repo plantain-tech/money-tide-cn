@@ -187,6 +187,10 @@ try {
             stage_out('assess: ' . $stages['assess']['auto'] . ' auto / ' . $stages['assess']['review'] . ' review');
             stage_out('利好/利空: 补填 ' . (int) ($r['signals'] ?? 0) . ' 篇');
         }
+        $auto = run_auto_publish(12, 900); // '' when the switch on the review desk is off
+        if ($auto !== '') {
+            stage_out($auto);
+        }
         if (function_exists('run_auto_publish_and_assemble')) {
             $r = run_auto_publish_and_assemble((int) $cfg['publish_limit']);
             $stages['publish']['articles'] = (int) ($r['publish']['ok'] ?? 0);

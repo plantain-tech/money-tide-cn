@@ -760,7 +760,15 @@ function review_news_html(array $items, array $opinions, string $line): string
         . '<div style="max-width:600px;margin:0 auto;padding:24px 14px;font-family:-apple-system,\'Segoe UI\',\'PingFang SC\',\'Microsoft YaHei\',sans-serif;color:#111;font-size:16px;line-height:1.7">'
         . '<div style="background:#111;color:#fff;padding:16px 24px;font-weight:700"><span style="background:#dcff00;color:#111;padding:2px 8px">钱潮</span>&nbsp; 审稿台</div><div style="background:#fff;padding:26px 24px">' . $html
         . '<p style="margin:24px 0 0"><a href="' . $esc(canonical_url('admin/review-queue')) . '" style="display:inline-block;background:#dcff00;color:#111;border:2px solid #111;padding:12px 24px;text-decoration:none;font-weight:700">打开审稿台</a></p>'
-        . '<p style="margin:16px 0 0;font-size:14px;color:#555">没有时间？<a href="' . $esc(canonical_url('admin/reviewers')) . '" style="color:#111">请人代审</a>。' . $esc(draft_keep_text()) . '。</p></div></div></body></html>';
+        . '<p style="margin:16px 0 0;font-size:14px;color:#555">没有时间？<a href="' . $esc(canonical_url('admin/reviewers')) . '" style="color:#111">请人代审</a>。' . $esc(draft_keep_text()) . '。' . $esc(auto_publish_note()) . '</p></div></div></body></html>';
+}
+
+/** One line for the emails while 半自动 is waiting. */
+function auto_publish_note(): string
+{
+    $state = auto_publish_state();
+    return $state['mode'] === 'semi' && $state['round'] === 0 && ($due = auto_publish_due($state)) > time()
+        ? '半自动发布已打开：' . beijing_time($due, 'n月j日 H:i') . '（北京时间）前没有人发布文章，系统会核查后自动发布。' : '';
 }
 
 /** Hourly: one email when new articles or posts are waiting, or a guest answered. $test sends the current top three. */
@@ -791,7 +799,10 @@ function send_review_news(bool $test = false): string
         return '审稿提醒：已准备好，下一批新稿开始通知。';
     }
     $seen = array_map('strval', (array) ($state['refs'] ?? []));
-    $new = review_mail_settings()['mode'] === 'daily' ? [] : array_diff_key($items, array_flip($seen)); // 'daily' has its own email
+    // 'daily' has its own email; with 自动发布 fully on, its report covers new articles.
+    $mode = auto_publish_state()['mode'];
+    $new = review_mail_settings()['mode'] === 'daily' ? [] : array_diff_key($items, array_flip($seen));
+    $new = $mode === 'full' ? array_filter($new, static fn (array $i): bool => $i['kind'] !== 'draft') : $new;
     $opinions = reviewers_query('SELECT * FROM review_opinions WHERE created_at > ? AND created_at <= ? ORDER BY created_at DESC', [(int) ($state['opinion'] ?? 0), $now = time() - 1]);
     // A newsletter is put together right after an approval, so it joins an email but never causes one.
     if (!$opinions && !array_filter($new, static fn (array $i): bool => $i['kind'] !== 'issue')) {
