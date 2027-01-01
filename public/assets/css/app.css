@@ -7895,6 +7895,21 @@ main:has(.review-page) { overflow: visible; } /* lets the approve bar and side n
 .cust-price { max-width: 460px; }
 @media (max-width: 640px) { .cust dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .cust dd { margin-bottom: 10px; } }
 
+/* Company names and stock codes */
+.desk .status-banner form { margin: 0 0 0 auto; }
+.cn-row { flex-wrap: wrap; gap: 4px 16px; padding: 14px 4px; }
+.cn-row strong { flex: 1 1 220px; }
+.cn-row span { flex: 1 1 160px; overflow-wrap: anywhere; }
+.cn-row code { padding: 3px 8px; background: var(--white); border: 1px solid var(--ink); font-weight: 700; }
+.cn-row form .link-button, .cn-off summary { min-height: 44px; }
+.cn-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.cn-add .button { grid-column: 1 / -1; justify-self: start; }
+.cn-off { margin-top: 32px; }
+.cn-off summary { display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+.cn-hint { display: grid; gap: 6px; margin-bottom: 16px; padding: 14px; border: 2px solid var(--ink); background: var(--white); }
+.cn-hint a { text-decoration: underline; line-height: 1.6; }
+@media (max-width: 720px) { .cn-add { grid-template-columns: minmax(0, 1fr); } }
+
 /* Copyright and take-downs */
 .td-find { display: grid; gap: 8px; margin-top: 18px; }
 .td-find label { font-weight: 800; }

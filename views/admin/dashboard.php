@@ -112,6 +112,10 @@
             <strong>版权与撤稿<?php if ($openRequests = count(open_copyright_requests())): ?> <span style="background:#dcff00;border-radius:999px;padding:1px 8px;font-size:.75rem"><?= $openRequests ?> 待处理</span><?php endif; ?></strong>
             <span>有人要求撤下文章或早报时，在这里处理，也可以恢复。</span>
         </a>
+        <a class="admin-module" href="<?= e(url('admin/company-names')) ?>">
+            <strong>公司名称与代码</strong>
+            <span>文章里的公司自动标注英文名和美股代码，在这里查看名单或补充新公司。</span>
+        </a>
         <a class="admin-module" href="<?= e(url('admin/categories')) ?>">
             <strong>栏目</strong>
             <span>查看当前栏目和公开频道结构。</span>

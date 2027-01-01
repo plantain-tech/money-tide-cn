@@ -212,6 +212,9 @@ function xhs_closing_line(): string
 /** Title, text and tags for one article (a row of `articles`). A line starting with "## " is a heading. */
 function xhs_note(array $article, array $tagNames, string $topic = ''): array
 {
+    foreach (['title', 'brief', 'dek', 'body', 'why_it_matters'] as $key) {
+        $article[$key] = company_codes_out((string) ($article[$key] ?? '')); // stock codes look like stock tips there
+    }
     $guide = article_guide((int) ($article['id'] ?? 0));
     $paragraphs = assisted_export_paragraphs((string) ($article['body'] ?? ''));
     $plain = static fn (string $key): string => trim(html_entity_decode(strip_tags((string) ($article[$key] ?? '')), ENT_QUOTES, 'UTF-8'));

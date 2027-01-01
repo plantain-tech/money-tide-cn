@@ -217,7 +217,7 @@ function save_social_post(int $articleId, string $channel, array $input): array
     if (!$pdo instanceof PDO) {
         return ['ok' => false, 'message' => '数据库未连接。'];
     }
-    $content = trim((string) ($input['content'] ?? ''));
+    $content = company_names_post(trim((string) ($input['content'] ?? '')), $channel);
     $hashtags = trim((string) ($input['hashtags'] ?? ''));
     $note = trim((string) ($input['note'] ?? ''));
     $scheduledAt = social_normalize_datetime((string) ($input['scheduled_at'] ?? ''));
@@ -414,7 +414,7 @@ function generate_social_caption(int $articleId, string $channel): array
         return ['ok' => false, 'message' => $response['message'] ?? 'AI 调用失败。'];
     }
     $payload = $response['payload'];
-    $content = trim((string) ($payload['content'] ?? ''));
+    $content = company_names_post(trim((string) ($payload['content'] ?? '')), $channel);
     $hashtags = trim((string) ($payload['hashtags'] ?? ''));
     if ($channel === 'xiaohongshu') {
         $content = xhs_clean($content); // no web addresses there

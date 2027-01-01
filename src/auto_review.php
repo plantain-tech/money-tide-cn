@@ -78,7 +78,7 @@ function fact_check_prompt(string $articleText, string $sourceList): string
         . "2) flags：需要人工核查的具体点的数组，每项 {\"claim\":\"原文里的具体句子或数字\",\"severity\":\"high|medium|low\",\"note\":\"为什么需要核查\"}。"
         . "重点关注：未核实/可能编造的数字、投资建议、夸大或绝对化表述、缺少来源支撑的断言、可能过时的事实。没有问题则返回空数组。"
         . "特别核对金额换算位数（billion=10亿，17 billion=170亿；million=百万，500 million=5亿），换算错误一律记为 high；"
-        . "仍在洽谈/据报道的事项若被写成已完成，也记为 high。\n"
+        . "仍在洽谈/据报道的事项若被写成已完成，也记为 high。公司名后括号里的股票代码由网站按官方名单添加，不用核查。\n"
         . "3) assessment：一句话总体结论。\n"
         . "严格只返回 JSON：{\"confidence\":数字,\"flags\":[{\"claim\":\"…\",\"severity\":\"…\",\"note\":\"…\"}],\"assessment\":\"…\"}";
 }

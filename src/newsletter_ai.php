@@ -126,7 +126,7 @@ function generate_newsletter_intro(int $issueId): array
     if (!$response['ok']) {
         return $response;
     }
-    $intro = trim((string) ($response['payload']['intro'] ?? ''));
+    $intro = company_names(trim((string) ($response['payload']['intro'] ?? '')));
     if ($intro === '') {
         return ['ok' => false, 'message' => 'AI 返回空 intro。'];
     }
@@ -191,7 +191,7 @@ function generate_newsletter_blurbs(int $issueId): array
             }
             try {
                 $stmt->execute([
-                    'blurb' => mb_substr($b, 0, 500, 'UTF-8'),
+                    'blurb' => mb_substr(company_names($b), 0, 500, 'UTF-8'),
                     'issue_id' => $issueId,
                     'article_id' => (int) $a['id'],
                 ]);

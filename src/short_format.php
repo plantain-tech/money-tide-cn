@@ -90,8 +90,8 @@ function save_short_format(int $articleId, array $input): array
                 updated_at = CURRENT_TIMESTAMP");
         $statement->execute([
             'id' => $articleId,
-            'summary' => mb_substr(trim((string) ($input['summary'] ?? '')), 0, 280, 'UTF-8'),
-            'bullets' => json_encode($bullets, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'summary' => mb_substr(company_names(trim((string) ($input['summary'] ?? ''))), 0, 280, 'UTF-8'),
+            'bullets' => json_encode(company_names_list($bullets), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'key_number' => mb_substr(trim((string) ($input['key_number'] ?? '')), 0, 120, 'UTF-8'),
             'why' => mb_substr(trim((string) ($input['why_it_matters'] ?? '')), 0, 500, 'UTF-8'),
             'risk' => mb_substr(trim((string) ($input['risk_note'] ?? '')), 0, 500, 'UTF-8'),
@@ -180,8 +180,8 @@ function generate_short_format(int $articleId): array
                     generated_by = 'ai', generated_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP");
             $statement->execute([
                 'id' => $articleId,
-                'summary' => mb_substr(trim((string) ($payload['summary'] ?? '')), 0, 280, 'UTF-8'),
-                'bullets' => json_encode(array_slice(array_map(static fn ($b) => trim((string) $b), $bullets), 0, 5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'summary' => mb_substr(company_names(trim((string) ($payload['summary'] ?? ''))), 0, 280, 'UTF-8'),
+                'bullets' => json_encode(company_names_list(array_slice(array_map(static fn ($b) => trim((string) $b), $bullets), 0, 5)), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'key_number' => mb_substr(trim((string) ($payload['key_number'] ?? '')), 0, 120, 'UTF-8'),
                 'why' => mb_substr(trim((string) ($payload['why_it_matters'] ?? '')), 0, 500, 'UTF-8'),
                 'risk' => mb_substr(trim((string) ($payload['risk_note'] ?? '')), 0, 500, 'UTF-8'),

@@ -1259,6 +1259,49 @@ if ($route === 'admin/customers') {
 }
 
 // Take content off the site when someone asks: list and search, confirm, then the record with its undo.
+if ($route === 'admin/company-names') {
+    require_admin();
+    header('Cache-Control: private, no-store');
+    $posted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    if (!can_publish_article() || ($posted && is_cross_site_post())) {
+        http_response_code(403);
+        render_page('403', compact('site', 'categories'));
+        exit;
+    }
+    $field = static fn (string $key): string => is_string($_REQUEST[$key] ?? null) ? trim($_REQUEST[$key]) : '';
+    $error = '';
+    if ($posted) {
+        @set_time_limit(60);
+        $flash = '';
+        if ($field('op') === 'add') {
+            $error = company_add($field('zh'), $field('en'), $field('code'));
+            $flash = '已加入「' . $field('zh') . '」。新文章马上生效，旧文章会在一小时内补上。';
+        } elseif ($field('op') === 'remove') {
+            db()->prepare('DELETE FROM company_names WHERE id = ?')->execute([(int) $field('id')]);
+            $flash = '已从名单里移除。已经标注过的文章不变。';
+        } elseif ($field('op') === 'scan') {
+            $done = company_scan(25);
+            $flash = $done['done'] !== '' ? '旧内容已全部补上。' : '又补了一批，剩下的会自动继续。';
+        } elseif ($field('op') === 'off') {
+            $undo = company_names_undo();
+            $flash = '已停用自动标注，还原了 ' . $undo['restored'] . ' 处。' . ($undo['done'] ? '' : '还有一些没还原，请再点一次。');
+        } elseif ($field('op') === 'on') {
+            set_pipeline_setting('company_names_off', '');
+            $flash = '已重新启用。旧文章会在一小时内补上。';
+        }
+        if ($error === '') {
+            header('Location: ' . url('admin/company-names') . '?flash=' . rawurlencode($flash), true, 303);
+            exit;
+        }
+    }
+    render_page('admin/company-names', [
+        'site' => $site, 'categories' => $categories, 'error' => $error, 'flash' => $field('flash'), 'query' => $field('q'),
+        'form' => ['zh' => $field('zh'), 'en' => $field('en'), 'code' => $field('code')],
+        'state' => company_scan_state(), 'custom' => company_custom_rows(), 'left' => (int) db()->query('SELECT COUNT(*) FROM company_name_undo')->fetchColumn(),
+    ]);
+    exit;
+}
+
 if ($route === 'admin/takedowns' || strpos($route, 'admin/takedowns/') === 0) {
     require_admin();
     if (!can_archive_article() || (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && is_cross_site_post())) {
@@ -1694,7 +1737,7 @@ if (preg_match('#^admin/newsletter/(\d+)/ai-theme$#', $route, $matches) && ($_SE
         if ($pdo instanceof PDO) {
             try {
                 $issue = newsletter_issue_by_id($issueId);
-                $append = "\n\n【" . ($result['label'] ?? '主题') . "】\n" . $result['content'];
+                $append = "\n\n【" . ($result['label'] ?? '主题') . "】\n" . company_names((string) $result['content']);
                 $newIntro = trim((string) ($issue['intro'] ?? '')) . $append;
                 $pdo->prepare('UPDATE newsletter_issues SET intro = :intro WHERE id = :id')
                     ->execute(['intro' => $newIntro, 'id' => $issueId]);
@@ -2455,6 +2498,7 @@ if (preg_match('#^admin/review/(\d+)$#', $route, $matches)) {
         'categoryName' => category_name_by_slug((string) $draft['section_slug']) ?: (string) $draft['section_slug'],
         'fields' => review_draft_fields(draft_is_guide((array) $draft['draft_payload'])),
         'problems' => draft_text_problems((array) $draft['draft_payload']),
+        'companies' => company_suggestions((array) $draft['draft_payload']),
         'review' => auto_review_for_draft($draftId),
         'severityLabels' => auto_review_severity_labels(),
         'sources' => describe_sources((array) $draft['source_links']),

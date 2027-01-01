@@ -575,7 +575,7 @@ function save_article(array $input, ?int $id = null): array
         return ['ok' => false, 'errors' => ['数据库未连接。'], 'id' => $id];
     }
 
-    $data = normalize_article_input($input);
+    $data = company_names_fields(normalize_article_input($input), COMPANY_ARTICLE_FIELDS);
     $existing = $id !== null ? admin_article_by_id($id) : null;
     if ($id === null && !can_create_article()) {
         return ['ok' => false, 'errors' => ['You do not have permission to create articles.'], 'id' => $id, 'data' => $data];

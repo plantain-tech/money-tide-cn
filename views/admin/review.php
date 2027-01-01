@@ -55,6 +55,13 @@ $fillSignal = $isOpen && draft_needs_signal($payload);
 
         <aside class="review-side">
             <h2>要核对的地方</h2>
+            <?php if ($companies && $isOpen): ?>
+                <div class="cn-hint"><strong>这些公司还没有股票代码</strong>
+                    <?php foreach ($companies as $c): ?>
+                        <a href="<?= e(url('admin/company-names') . '?' . http_build_query($c)) ?>#add" target="_blank" rel="noopener"><?= e($c['zh'] . ' (' . $c['en'] . ')') ?> <b>加上 <?= e($c['code']) ?></b></a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
             <?php if ($problems || $flags): ?>
                 <ul class="review-flags">
                     <?php foreach ($problems as $p): ?>

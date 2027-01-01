@@ -23,6 +23,7 @@ function ai_proper_noun_rule(): string
         . "如果你只写了中文名而没有附上英文原名，就属于错误输出，必须修正。"
         . "同一个名词在同一段文字里重复出现时，只在第一次标注英文即可，之后可省略。"
         . "本身已是英文或数字缩写的词（如 GDP、ETF、iPhone、AI、IPO）保持原样，不要再加括号。"
+        . "不要写股票代码，网站会自动加上。"
         . (function_exists('ai_number_fidelity_rule') ? ai_number_fidelity_rule() : '');
 }
 
@@ -893,6 +894,7 @@ function save_ai_draft_record(string $sectionSlug, string $promptName, array $so
     }
 
     $sourceLinksJson = json_encode($sources, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    $payload = company_names_draft($payload);
     $draftPayloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     if ($sourceLinksJson === false || $draftPayloadJson === false) {
         set_last_ai_draft_save_error('Generated draft could not be encoded as JSON.');
@@ -1331,7 +1333,7 @@ function persist_ai_draft_payload(int $draftId, array $payload): bool
         return false;
     }
     try {
-        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        $json = json_encode(company_names_draft($payload), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         $statement = $pdo->prepare('UPDATE ai_drafts SET draft_payload = :payload WHERE id = :id');
         return $statement->execute(['payload' => $json, 'id' => $draftId]);
     } catch (Throwable $exception) {

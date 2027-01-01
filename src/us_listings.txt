@@ -1,0 +1,5498 @@
+FLWS|1-800-FLOWERS.COM
+TXG|10x Genomics
+YI|111
+YQ|17 Education & Technology
+ONCH|1RT Acquisition
+SRCE|1st Source
+DIBS|1stdibs.com
+AIDX|20/20 Biolabs
+XXII|22nd Century
+MASK|3 E Network Technology
+KRKR|36Kr
+SCWO|374Water
+DDD|3D Systems
+MMM|3M
+FDMT|4D Molecular Therapeutics
+COE|51Talk Online Education American depositary shares, each representing 60
+FEAM|5E Advanced Materials
+SXTP|60 Degrees Pharmaceuticals
+JEM|707 Cayman
+EGHT|8x8
+MASS|908 Devices
+JFU|9F
+AOS|A.O. Smith
+ATEN|A10 Networks
+AZ|A2Z Cust2Mate Solutions
+YCY|AA Mission Acquisition II
+AAON|AAON
+AIR|AAR
+ABM|ABM Industries Incorporated
+ABVC|ABVC BioPharma
+ACIU|AC Immune SA
+ACAD|ACADIA Pharmaceuticals
+ACCS|ACCESS Newswire
+ACIW|ACI Worldwide
+ACMR|ACM Research
+ACNB|ACNB
+ACGC|ACP Acquisition
+ACR|ACRES Commercial Realty
+ADRX|ADARx Pharmaceuticals
+ADCT|ADC Therapeutics SA
+ADIG|ADI Global Distribution
+ADMA|ADMA Biologics
+ADSE|ADS-TEC ENERGY
+ADT|ADT
+ADTN|ADTRAN
+ACM|AECOM
+AEON|AEON Biopharma
+AVEX|AEVEX
+LIDR|AEye
+AFL|AFLAC Incorporated
+AGCO|AGCO
+AGBK|AGI
+AGMH|AGM
+AGNC|AGNC Investment
+AGNT|AGNT
+AHRT|AH Realty Trust
+AIFC|AI Financial
+AIIA|AI Infrastructure Acquisition
+AIOK|AI OKTO
+AIAI|AIAI
+AIB|AIB Data Centers
+AIFU|AIFU
+AIM|AIM ImmunoTech
+AIOS|AIOS Tech
+AIRO|AIRO
+ALPS|ALPS
+ALXO|ALX Oncology
+AMSS|AMASS Brands
+AMC|AMC Entertainment
+AMCX|AMC Global Media
+AMCI|AMC Robotics
+DIT|AMCON Distributing
+AMSF|AMERISAFE
+AME|AMETEK
+AMN|AMN Healthcare Services
+AMAC|AMR Resources Acquisition
+AXR|AMREP
+HKD|AMTD Digital
+AMTD|AMTD IDEA
+ANTX|AN2 Therapeutics
+ANIP|ANI Pharmaceuticals
+APA|APA
+TRAD|APEX Tech Acquisition
+APG|APi
+ARBB|ARB IOT
+ARCL|ARC Acquisition I
+FJDI|ARC Securities Acquisition I
+ARKO|ARKO
+APC|ARKO Petroleum
+ARR|ARMOUR Residential REIT
+SPRY|ARS Pharmaceuticals
+ASA|ASA  Gold and Precious Metals
+ASX|ASE Technology
+ASML|ASML
+ASPI|ASP Isotopes
+ASTS|AST SpaceMobile
+T|AT&T
+AACG|ATA Creativity Global
+ATI|ATI
+AUC|ATIF
+ATNI|ATN International
+RERE|ATRenew
+ATS|ATS
+AXIL|AXIL Brands
+AXTI|AXT
+AZZ|AZZ
+AARD|Aardvark Therapeutics
+ABCL|AbCellera Biologics
+ABX|Abacus Global Management
+ABBV|AbbVie
+ABT|Abbott Laboratories
+ABEO|Abeona Therapeutics
+ANF|Abercrombie & Fitch
+ABTS|Abits
+ABVX|Abivax SA
+ABLV|Able View Global
+AACO|Abony Acquisition I
+ABSI|Absci
+AGIG|Abundia Global Impact
+ACTG|Acacia Research
+ASO|Academy Sports and Outdoors
+ACHC|Acadia Healthcare
+AKR|Acadia Realty Trust
+AAMI|Acadian Asset Management
+ACEL|Accel Entertainment
+ARX|Accelerant
+ACCV|Accelevation
+ACN|Accenture
+ACCL|Acco
+ACCO|Acco Brands
+ARAY|Accuray Incorporated
+AGXI|Ace Green
+QUIT|Achieve Life Sciences
+ACON|Aclarion
+ACRS|Aclaris Therapeutics
+ACFN|Acorn Energy
+ACRV|Acrivon Therapeutics
+ATNM|Actinium Pharmaceuticals
+AEAQ|Activate Energy Acquisition
+ACTU|Actuate Therapeutics
+AYI|Acuity
+ABOS|Acumen Pharmaceuticals
+ACXP|Acurx Pharmaceuticals
+GOLF|Acushnet
+ADAG|Adagene
+ADGM|Adagio Medical
+ADAM|Adamas Trust
+AHCO|AdaptHealth
+ADPT|Adaptive Biotechnologies
+ATXG|Addentax
+ADXN|Addex Therapeutics
+ADUS|Addus HomeCare
+AGRO|Adecoagro
+ADEA|Adeia
+ACET|Adicet Bio
+ADNT|Adient
+ANL|Adlai Nortye
+ADBE|Adobe
+ADUR|Aduro Clean Technologies
+ASIX|AdvanSix
+AAP|Advance Auto Parts
+ADVB|Advanced Biomed
+WMS|Advanced Drainage Systems
+AEIS|Advanced Energy Industries
+AFCG|Advanced Flower Capital
+AMD|Advanced Micro Devices
+ADV|Advantage Solutions
+ADBT|Advasa
+AEBI|Aebi Schmidt
+AEG|Aegon New York Registry Shares
+AEHR|Aehr Test Systems
+ALMU|Aeluma
+AMTX|Aemetis
+AESP|Aeon Acquisition I
+AER|AerCap
+ASLE|AerSale
+AERT|Aeries Technology
+AVAV|AeroVironment
+ATHR|Aether
+AETR|Aetherion Technologies
+AEMD|Aethlon Medical
+AEVA|Aeva Technologies
+AMG|Affiliated Managers
+AFRM|Affirm
+AFYA|Afya
+UAVS|AgEagle Aerial Systems
+ATPC|Agape ATP
+AASE|Agassi Sports Entertainment
+AGCC|Agencia Comercial Spirits
+AGEN|Agenus
+A|Agilent Technologies
+AGLT|Agility Robotics
+AGYS|Agilysys
+AGIO|Agios Pharmaceuticals
+AEM|Agnico Eagle Mines
+AGMB|AgomAb Therapeutics NV
+API|Agora
+ADC|Agree Realty
+AGRZ|Agroz
+YYAI|AiRWA
+AIMD|Ainos
+AIIR|Air Global
+AIRI|Air Industries
+APD|Air Products and Chemicals
+AIRT|Air T
+WATR|Air Water Ventures
+AIRJ|AirJoule Technologies
+AIRS|AirSculpt Technologies
+ABNB|Airbnb
+AIRG|Airgain
+AISP|Airship AI
+AKAM|Akamai Technologies
+AKAN|Akanda
+AKTX|Akari Therapeutics
+AKBA|Akebia Therapeutics
+AHG|Akso Health
+AKTS|Aktis Oncology
+ALTI|AlTi Global
+ALMR|Alamar Biosciences
+ALG|Alamo
+AGI|Alamos Gold
+ALRM|Alarm.com
+ALAR|Alarum Technologies
+ALK|Alaska Air
+TCRT|Alaunos Therapeutics
+AIN|Albany Innovative Materials
+ALB|Albemarle
+ACI|Albertsons Companies
+AA|Alcoa
+ALC|Alcon
+ALOV|Aldabra 4 Liquidity Opportunity Vehicle
+ALDX|Aldeyra Therapeutics
+ANNA|AleAnna
+ALEC|Alector
+ALRS|Alerus Financial
+ALX|Alexander's
+ARE|Alexandria Real Estate Equities
+ASTL|Algoma Steel
+AQN|Algonquin Power & Utilities
+RIME|Algorhythm
+BABA|Alibaba
+ALCO|Alico
+ALIT|Alight
+ALGN|Align Technology
+ALHC|Alignment Healthcare
+ALGS|Aligos Therapeutics
+ALKT|Alkami Technology
+ALKS|Alkermes
+AIFA|All In FutureTech Alliance
+ALLR|Allarity Therapeutics
+ALGT|Allegiant Travel
+ALLE|Allegion
+ALGM|Allegro MicroSystems
+AENT|Alliance Entertainment
+ALH|Alliance Laundry
+LNT|Alliant Energy
+AAUC|Allied Gold
+ALNT|Allient
+ALSN|Allison Transmission
+ALLO|Allogene Therapeutics
+ALLT|Allot
+ALL|Allstate
+ALLY|Ally Financial
+ALM|Almonty Industries
+ALNY|Alnylam Pharmaceuticals
+ALPX|Alpex Acquisition
+ACOG|Alpha Cognition
+ALP|Alpha Compute
+AMR|Alpha Metallurgical Resources
+AMOD|Alpha Modus
+APT|Alpha Pro Tech
+DRTS|Alpha Tau Medical
+ATGL|Alpha Technology
+TKNO|Alpha Teknova
+AOSL|Alpha and Omega Semiconductor
+GOOG|Alphabet
+ATEC|Alphatec
+PINE|Alpine Income Property Trust
+AEI|Alset
+ALTG|Alta Equipment
+ATHE|Alterity Therapeutics
+ALT|Altimmune
+ASPS|Altisource Portfolio Solutions
+ALTO|Alto Ingredients
+ANRO|Alto Neuroscience
+MO|Altria
+ALMS|Alumis
+ALUB|Alussa Energy Acquisition II
+ALVO|Alvotech
+ALZN|Alzamend Neuro
+AMRO|Amaero
+AMAL|Amalgamated Financial
+AMAN|Amanat Acquisition
+AMRN|Amarin
+AMZN|Amazon.com
+AMBA|Ambarella
+AMBR|Amber International
+ABEV|Ambev
+AMBQ|Ambiq Micro
+AHMA|Ambitions Enterprise Management L.L.C
+AMBO|Ambow Education
+AMBX|Ambros Therapeutics
+AMCR|Amcor
+DOX|Amdocs
+AMTM|Amentum
+AS|Amer Sports
+AMTB|Amerant Bancorp
+AEE|Ameren
+AMRC|Ameresco
+ASRV|AmeriServ Financial
+AMX|America Movil, S.A.B. de C.V
+AAL|American Airlines
+AAT|American Assets Trust
+ABAT|American Battery Technology
+ABTC|American Bitcoin
+ACIC|American Coastal Insurance
+ADAC|American Drive Acquisition
+AEO|American Eagle Outfitters
+AEP|American Electric Power
+AEXA|American Exceptionalism Acquisition A
+AXP|American Express
+AFG|American Financial
+AHR|American Healthcare REIT
+AMH|American Homes 4 Rent
+AII|American Integrity Insurance
+AIG|American International
+AOMC|American Ocean Minerals
+AOUT|American Outdoor Brands
+APEI|American Public Education
+ARL|American Realty Investors
+AREC|American Resources
+ASBH|American Savings Bank, N.A
+AMS|American Shared Hospital Services
+AWR|American States Water
+NYC|American Strategic Investment
+AMSC|American Superconductor
+AMT|American Tower
+AVD|American Vanguard
+AWK|American Water Works
+AMWL|American Well
+USAS|Americas Gold and Silver
+COLD|Americold Realty Trust
+AMP|Ameriprise Financial
+ABCB|Ameris Bancorp
+ATLO|Ames National
+AMST|Amesite
+AMGN|Amgen
+AMKR|Amkor Technology
+AMRX|Amneal Pharmaceuticals
+AP|Ampco-Pittsburgh
+APMC|AmperCap Acquisition
+AMPH|Amphastar Pharmaceuticals
+APH|Amphenol
+AMPY|Amplify Energy
+AMPG|Amplitech
+AMPL|Amplitude
+AMPX|Amprius Technologies
+AMRZ|Amrize
+ASYS|Amtech Systems
+AMLX|Amylyx Pharmaceuticals
+ADI|Analog Devices
+ANAB|AnaptysBio
+AVXL|Anavex Life Sciences
+NNNN|Anbio Biotechnology
+ANDG|Andersen
+POLE|Andretti Acquisition II
+AEC|Anfield Energy
+FINS|Angel Oak Financial Strategies Income Term Trust
+AOMR|Angel Oak Mortgage REIT
+ANGX|Angel Studios
+ANGH|Anghami
+ANGI|Angi
+ANGO|AngioDynamics
+AU|AngloGold Ashanti
+BUD|Anheuser-Busch Inbev SA
+ANIK|Anika Therapeutics
+ANIX|Anixa Biosciences
+NLY|Annaly Capital Management
+ANNX|Annexon
+ANVS|Annovis Bio
+ANTA|Antalpha Platform
+AEHL|Antelope Enterprise
+AVR|Anteris Technologies Global
+ATEX|Anterix
+AM|Antero Midstream
+AR|Antero Resources
+ANT|Anthropic, PBC
+AON|Aon
+AIV|Apartment Investment and Management
+APUR|Aperture AC
+APXC|Apex Critical Metals
+APXT|Apex Treasury
+APUS|Apimeds Pharmaceuticals US
+APMD|Apnimed
+AACP|Apogee Acquisition
+APOG|Apogee Enterprises
+APO|Apollo Global Management
+APLM|Apollomics
+APPF|AppFolio
+APPN|Appian
+AAPL|Apple
+APLE|Apple Hospitality REIT
+AADX|Applied Aerospace & Defense
+APLD|Applied Digital
+AIT|Applied Industrial Technologies
+AMAT|Applied Materials
+AAOI|Applied Optoelectronics
+APP|Applovin
+APRE|Aprea Therapeutics
+ATR|AptarGroup
+SEV|Aptera Motors
+APVO|Aptevo Therapeutics
+APTV|Aptiv
+APYX|Apyx Medical
+AQMS|Aqua Metals
+AQB|AquaBounty Technologies
+AQST|Aquestive Therapeutics
+ARMK|Aramark
+ARBE|Arbe Robotics
+ABR|Arbor Realty Trust
+ABUS|Arbutus Biopharma
+ARCB|ArcBest
+RKDA|Arcadia Biosciences
+MT|Arcelor Mittal NY Registry Shares NEW
+ACGL|Arch Capital
+ACHR|Archer Aviation
+ADM|Archer-Daniels-Midland
+ARCI|Archimedes Tech SPAC Partners III
+AROC|Archrock
+ARCO|Arcos Dorados
+ARCT|Arcturus Therapeutics
+RCUS|Arcus Biosciences
+ARQT|Arcutis Biotherapeutics
+AMBP|Ardagh Metal Packaging
+ARDX|Ardelyx
+ARDT|Ardent Health
+ASC|Ardmore Shipping
+AAC|Ares Acquisition III
+ACRE|Ares Commercial Real Estate
+ARES|Ares Management
+AGX|Argan
+ARBK|Argo Blockchain
+ARHS|Arhaus
+ARIS|Aris Mining
+ANET|Arista Networks
+ARKR|Ark Restaurants
+ARLO|Arlo Technologies
+ARM|Arm
+AACI|Armada Acquisition III
+ARMP|Armata Pharmaceuticals
+BTOC|Armlogi
+AWI|Armstrong World Industries
+ARQ|Arq
+ARQQ|Arqit Quantum
+AD|Array Digital Infrastructure
+ARRY|Array Technologies
+AVBP|ArriVent BioPharma
+ARAI|Arrive AI
+ARW|Arrow Electronics
+AROW|Arrow Financial
+ARWR|Arrowhead Pharmaceuticals
+ARTC|Art Technology Acquisition
+ARTW|Art's-Way Manufacturing
+ARTL|Artelo Biosciences
+AIP|Arteris
+ARTNA|Artesian Resources
+AJG|Arthur J. Gallagher &
+APAM|Artisan Partners Asset Management
+ARTV|Artiva Biotherapeutics
+AORT|Artivion
+ARVN|Arvinas
+ARXS|Arxis
+ASAN|Asana
+ABG|Asbury Automotive
+ASND|Ascendis Pharma A/S
+ACNT|Ascent Industries
+ASTI|Ascent Solar Technologies
+AAPG|Ascentage Pharma International
+ASH|Ashland
+APWC|Asia Pacific Wire & Cable
+SORA|AsiaStrategy
+ASPN|Aspen Aerogels
+ASPE|Aspen Neuroscience
+ASBP|Aspire-Lakewood
+ASMB|Assembly Biosciences
+ASB|Associated Banc-Corp
+AIZ|Assurant
+AGO|Assured Guaranty
+ASTE|Astec Industries
+ALAB|Astera Labs
+AZN|AstraZeneca
+ASTH|Astrana Health
+ATRO|Astronics
+ASTC|Astrotech
+ASUR|Asure Software
+ATRA|Atara Biotherapeutics
+AVIR|Atea Pharmaceuticals
+ASIC|Ategrity Specialty Insurance
+ATER|Aterian
+BATRA|Atlanta Braves
+AAME|Atlantic American
+AUB|Atlantic Union Bankshares
+ATLC|Atlanticus
+ATCX|Atlas Critical Minerals
+AESI|Atlas Energy Solutions
+ATLX|Atlas Lithium
+ATTT|Atlas Trinity Tech
+TEAM|Atlassian
+ATO|Atmos Energy
+ATMU|Atmus Filtration Technologies
+ATOM|Atomera Incorporated
+ATOS|Atossa Therapeutics
+ATAT|Atour Lifestyle
+ATRC|AtriCure
+RNA|Atrium Therapeutics
+ATTO|Attovia Therapeutics
+AUBN|Auburn National Bancorporation
+AUUD|Auddia
+AUDC|AudioCodes
+AEYE|AudioEye
+AUNA|Auna SA
+AURA|Aura Biosciences
+AUGO|Aura Minerals
+AURE|Aurelion
+AUPH|Aurinia Pharmaceuticals
+ACB|Aurora Cannabis
+AUR|Aurora Innovation
+JG|Aurora Mobile
+AUST|Austin Gold
+COOT|Australian Oilseeds
+AN|AutoNation
+AZO|AutoZone
+ADSK|Autodesk
+ATHM|Autohome
+ALV|Autoliv
+AUTL|Autolus Therapeutics
+ADP|Automatic Data Processing
+AMIX|Autonomix Medical
+AZI|Autozi Internet Technology
+AVAT|Avalanche Treasury
+AVTX|Avalo Therapeutics
+AWX|Avalon
+AVLN|Avalyn Pharma
+AVTR|Avantor
+AVX|Avax One Technology
+AVPT|AvePoint
+AVAH|Aveanna Healthcare
+AVZO|Avenzo Therapeutics
+AVRX|Avere Therapeutics
+ACAA|Averin Capital Acquisition
+AVY|Avery Dennison
+AVNW|Aviat Networks
+AVBH|Avidbank
+AVBC|Avidia Bancorp
+AVNT|Avient
+ASM|Avino Silver & Gold Mines
+CAR|Avis Budget
+AVA|Avista
+RCEL|Avita Medical
+AVT|Avnet
+AWRE|Aware
+AXTA|Axalta Coating Systems
+ACLS|Axcelis Technologies
+AGPU|Axe Compute
+AXIN|Axiom Intelligence Acquisition 1
+AXS|Axis Capital
+AXGN|Axogen
+AXON|Axon Enterprise
+AXNX|Axonex AI
+AX|Axos Financial
+AXSM|Axsome Therapeutics
+AYA|Aya Gold & Silver
+AZTA|Azenta
+AZIO|Azio AI
+AZTR|Azitra
+AZR|Azora Therapeutics
+AZUL|Azul
+BGS|B&G Foods
+BRTM|B&R Technology Merger
+BOSC|B.O.S. Better Online Solutions
+BTG|B2Gold
+BARK|BARK
+TBBB|BBB Foods
+BCBP|BCB Bancorp
+BCE|BCE
+BSAA|BEST SPAC I Acquisition
+BGC|BGC
+BGM|BGM
+BGSF|BGSF
+BHAV|BHAV Acquisition
+BHAI|BHAV Acquisition II
+BHP|BHP
+BILL|BILL
+BKYI|BIO-key International
+BJRI|BJ's Restaurants
+BJ|BJ's Wholesale Club
+BKTI|BK Technologies
+BKV|BKV
+BNC|BNB Standard
+LEO|BNY Mellon Strategic Municipals
+THEO|BOA Acquisition II
+BOKF|BOK Financial
+BXBL|BOXABL
+BP|BP p.l.c
+BRBI|BRBI BR Partners
+RILY|BRC
+DOO|BRP
+BRT|BRT Apartments
+BTBD|BT Brands
+BDCI|BTC Development
+BTCT|BTC Digital
+BTCS|BTCS
+BTQ|BTQ Technologies
+BUUU|BUUU
+BVFL|BV Financial
+BWLP|BW LPG
+BWXT|BWX Technologies
+BXP|BXP
+BW|Babcock & Wilcox Enterprises
+BLZE|Backblaze
+BMI|Badger Meter
+BIDU|Baidu
+BCSS|Bain Capital GSS Investment
+BCSF|Bain Capital Specialty Finance
+BDMD|Baird Medical Investment
+BIYA|Baiya International
+BKR|Baker Hughes
+BKKT|Bakkt
+BCPC|Balchem
+BALL|Ball
+BLDP|Ballard Power Systems
+BALY|Bally's
+BBTX|Bambusa Therapeutics
+BANC|Banc of California
+BANF|BancFirst
+BBAR|Banco BBVA Argentina ADS
+BBVA|Banco Bilbao Vizcaya Argentaria
+BBD|Banco Bradesco Sa
+BCH|Banco De Chile ADS
+BMA|Banco Macro  ADR (representing Ten
+BSAC|Banco Santander
+BSBR|Banco Santander Brasil SA
+BAND|Bandwidth
+BFC|Bank First
+BNS|Bank Nova Scotia Halifax Pfd 3
+OZK|Bank OZK
+BMO|Bank Of Montreal
+BAC|Bank of America
+BOH|Bank of Hawaii
+BMRC|Bank of Marin Bancorp
+NTB|Bank of N.T. Butterfield & Son Voting
+BOTJ|Bank of the James Financial
+BSVN|Bank7
+BWFG|Bankwell Financial
+BANR|Banner
+BAOS|Baosheng Media
+BZUN|Baozun
+BHB|Bar Harbor Bankshares
+BCS|Barclays
+BRFH|Barfresh Food
+BBDC|Barings BDC
+MCI|Barings Corporate Investors
+MPV|Barings Participation Investors
+BNED|Barnes & Noble Education
+BRN|Barnwell Industries
+BBSI|Barrett Business Services
+B|Barrick Mining
+BMGL|Basel Medical
+BSET|Bassett Furniture Industries, Incorporated
+BBWI|Bath & Body Works
+BATL|Battalion Oil
+BLCO|Bausch + Lomb
+BHC|Bausch Health Companies
+BAX|Baxter International
+BCML|BayCom
+BAFN|BayFirst Financial
+BTE|Baytex Energy
+BLIV|BeLive
+ONC|BeOne Medicines
+BBT|Beacon Financial
+BEEM|Beam Global
+BEAM|Beam Therapeutics
+BMR|Beamr Imaging
+BBGI|Beasley Broadcast
+BDX|Becton, Dickinson and
+BLNE|Beeline
+BELFA|Bel Fuse
+BDC|Belden
+BLTE|Belite Bio
+BRBR|BellRing Brands
+BHE|Benchmark Electronics
+BSP|Bending Spoons S.p.A
+BENF|Beneficient
+BNTC|Benitec Biopharma
+BSY|Bentley Systems, Incorporated
+BRK.A|Berkshire Hathaway
+TACO|Berto Acquisition
+GUAC|Berto Acquisition II
+BBY|Best Buy
+BBNX|Beta Bionics
+BETA|Beta Technologies
+BETR|Better Home & Finance
+BWMX|Betterware de Mexico, S.A.P.I. de C.V
+XAIR|Beyond Air
+BYND|Beyond Meat
+BYSI|BeyondSpring
+BGIN|Bgin Blockchain
+BCAX|Bicara Therapeutics
+BCYC|Bicycle Therapeutics
+BDAI|Biddance AI Systems
+BGDE|Big Digital Energy
+BSIN|Big Sky Industrial
+DSY|Big Tree Cloud
+BBAI|BigBear.ai
+BH|Biglari
+BILI|Bilibili
+BLLN|BillionToOne
+BESS|Bimergen Energy
+BCG|Binah Capital
+FLX|BingEx
+BGMS|Bio Green Med Solution
+BIO|Bio-Rad Laboratories
+BIOA|BioAge Labs
+BCDA|BioCardia
+BCRX|BioCryst Pharmaceuticals
+BHST|BioHarvest Sciences
+BLRX|BioLineRx
+BMRN|BioMarin Pharmaceutical
+BNTX|BioNTech
+BGLC|BioNexus Gene Lab
+BRTX|BioRestorative Therapies
+BSEM|BioStem Technologies
+BIVI|BioVie
+BIOX|Bioceres Crop Solutions
+BDSX|Biodesix
+BDRX|Biodexa Pharmaceuticals
+BFRI|Biofrontera
+BIIB|Biogen
+BHVN|Biohaven
+BMEA|Biomea Fusion
+BMRA|Biomerica
+BNGO|Bionano Genomics
+BTMD|Biote
+BVS|Bioventus
+BCHT|Birchtech
+BIRK|Birkenstock
+BTBT|Bit Digital
+FUFU|BitFuFu
+BTGO|BitGo
+BMNR|BitMine Immersion Technologies
+BVC|BitVentures
+BIXI|Bitcoin Infrastructure Acquisition
+BTDR|Bitdeer Technologies
+AIBZ|Bitzero
+BDTX|Black Diamond Therapeutics
+BMMX|Black Mammoth Metals
+BRCB|Black Rock Coffee Bar
+BIII|Black Spade Acquisition III
+BSM|Black Stone Minerals, L.P
+BTTC|Black Titan
+BB|BlackBerry
+BL|BlackLine
+BLK|BlackRock
+BMN|BlackRock 2037 Municipal Target Term Trust
+BCAT|BlackRock Capital Allocation Term Trust
+BTZ|BlackRock Credit Allocation Income Trust
+ECAT|BlackRock ESG Capital Allocation Term Trust
+BGR|BlackRock Energy and Resources Trust
+BGT|BlackRock Floating Rate Income Trust
+BMEZ|BlackRock Health Sciences Term Trust
+BKT|BlackRock Income Trust
+BIT|BlackRock Multi-Sector Income Trust
+BTT|BlackRock Municipal 2030 Target Term Trust
+BCX|BlackRock Resources
+BSTZ|BlackRock Science and Technology Term Trust
+BST|BlackRock Science and Technology Trust
+BBN|BlackRock Taxable Municipal Bond Trust
+BTX|BlackRock Technology and Private Equity Term Trust
+BUI|BlackRock Utility, Infrastructure & Power Opportunities Trust
+BHV|BlackRock Virginia Municipal Bond Trust
+BKSY|BlackSky Technology
+BLKB|Blackbaud
+BHK|Blackrock Core Bond Trust
+BLW|Blackrock Duration Income Trust
+BDJ|Blackrock Enhanced Equity Dividend Trust
+BOE|Blackrock Enhanced Global Dividend Trust
+BGY|Blackrock Enhanced International Dividend Trust
+BME|Blackrock Health Sciences Trust
+BX|Blackstone
+BXDC|Blackstone Digital Infrastructure Trust
+BXMT|Blackstone Mortgage Trust
+BLX|Bladex
+BZAI|Blaize
+BLND|Blend Labs
+BLNK|Blink Energy
+XYZ|Block
+BE|Bloom Energy
+TULP|Bloomia
+BLMN|Bloomin' Brands
+BLSM|BlossomHill Therapeutics
+BACC|Blue Acquisition
+BLBD|Blue Bird
+BGL|Blue Gold
+BMM|Blue Moon Metals
+OBDC|Blue Owl Capital
+OTF|Blue Owl Technology Finance
+BRBS|Blue Ridge Bankshares
+BLUW|Blue Water Acquisition III
+BWIV|Blue Water Acquisition IV
+BJDX|Bluejay Diagnostics
+BXC|Bluelinx
+BMHL|Bluemount
+BPAC|Blueport Acquisition
+BLRK|Bluerock Acquisition
+BRRK|Bluerock Acquisition II
+BHM|Bluerock Homes Trust
+BOBS|Bob's Discount Furniture
+BA|Boeing
+BSBK|Bogota Financial
+BCC|Boise Cascade, L.L.C
+BEAG|Bold Eagle Acquisition
+BOLT|Bolt Biotherapeutics
+BON|Bon Natural Life
+BBLG|Bone Biologics
+BNKK|Bonk
+BKNG|Booking
+BRUN|Boost Run
+BOOT|Boot Barn
+BAH|Booz Allen Hamilton
+BQ|Boqii
+BRLS|Borealis Foods
+BWA|BorgWarner
+BORR|Borr Drilling
+SAM|Boston Beer
+BOC|Boston Omaha
+BSX|Boston Scientific
+BOX|Box
+BOXL|Boxlight
+BYD|Boyd Gaming
+BGSI|Boyd Services
+BBCI|Bradbury Capital
+BRC|Brady
+BHR|Braemar Hotels & Resorts
+BRAI|Braiin
+BWAY|BrainsWay
+BOF|BranchOut Food
+BNAI|Brand Engagement Network
+BDN|Brandywine Realty Trust
+LND|Brasilagro Brazilian Agric Real Estate
+BAK|Braskem SA ADR
+BRVE|Braveheart Bio
+BRZE|Braze
+GRO|Brazil Potash
+BFH|Bread Financial
+BREZ|Breeze Acquisition II
+BRNX|BrenX
+BCTX|BriaCell Therapeutics
+BBOT|BridgeBio Oncology Therapeutics
+BBIO|BridgeBio Pharma
+BLIN|Bridgeline Digital
+BAER|Bridger Aerospace
+BWB|Bridgewater Bancshares
+BRID|Bridgford Foods
+HZN|Bright Horizon Energy
+BFAM|Bright Horizons Family Solutions
+DRUG|Bright Minds Biosciences
+BRSP|BrightSpire Capital
+BTSG|BrightSpring Health Services
+BV|BrightView
+BHF|Brighthouse Financial
+BTLN|Brightline Interactive
+BRSL|Brightstar Lottery
+BRIA|BrilliA
+BRLT|Brilliant Earth
+EAT|Brinker International
+BCO|Brinks
+BMY|Bristol-Myers Squibb
+VTOL|Bristow
+BTI|British American Tobacco  Industries, p.l.c
+BRX|Brixmor Property
+AVGO|Broadcom
+BR|Broadridge Financial Solutions
+BNL|Broadstone Net Lease
+BYFC|Broadway Financial
+BWEN|Broadwind
+BKD|Brookdale Senior Living
+BN|Brookfield
+BAM|Brookfield Asset Management
+BBUC|Brookfield Business
+BIP|Brookfield Infrastructure Partners
+BEP|Brookfield Renewable Partners
+BRO|Brown & Brown
+BF.A|Brown Forman
+BRKR|Bruker
+BC|Brunswick
+BKE|Buckle
+BUDA|Buda Juice
+BVN|Buenaventura Mining
+BBW|Build-A-Bear Workshop
+BLDR|Builders FirstSource
+BFRG|Bullfrog AI
+BLSH|Bullish
+BMBL|Bumble
+BG|Bunge
+BUR|Burford Capital
+BHRB|Burke & Herbert Financial Services
+BURL|Burlington Stores
+BNR|Burning Rock Biotech
+BRKH|Burtech Acquisition II
+BFST|Business First Bancshares
+BFLY|Butterfly Network
+BZFD|BuzzFeed
+BY|Byline Bancorp
+BYRN|Byrna Technologies
+CFFI|C&F Financial
+CHRW|C.H. Robinson Worldwide
+AI|C3.ai
+CISS|C3is
+CCCC|C4 Therapeutics
+CACI|CACI International
+CAE|CAE
+CAMP|CAMP4 Therapeutics
+CAVA|CAVA
+CBFV|CB Financial Services
+CBAT|CBAK Energy Technology
+CBL|CBL & Associates Properties
+BANL|CBL International
+CBRE|CBRE
+CCC|CCC Intelligent Solutions
+CCTG|CCSC Technology International
+CDTG|CDT Environmental Technology Investment
+CDT|CDT Equity
+CDW|CDW
+CECO|CECO Environmental
+CEVA|CEVA
+CFBK|CF Bankshares
+CF|CF Industries
+CGON|CG Oncology
+GIB|CGI
+MTNE|CH4 Natural Solutions
+CINT|CI&T
+DAIC|CID HoldCo
+CION|CION Investment
+CISO|CISO Global
+CKX|CKX Lands
+NWGL|CL Workshop
+CLPS|CLPS Incorporation
+CMBT|CMB.TECH NV
+CME|CME
+CMS|CMS Energy
+CNEY|CN Energy
+UCFI|CN Healthy Food Tech
+CNA|CNA Financial
+CCNE|CNB Financial
+CNF|CNFinance
+CNH|CNH Industrial
+CNO|CNO Financial
+CNSP|CNS Pharmaceuticals
+CNX|CNX Resources
+NOEM|CO2 Energy Transition
+CMPS|COMPASS Pathways
+CNMD|CONMED
+CDP|COPT Defense Properties
+CVU|CPI Aerostructures
+PMTS|CPI Card
+CPSH|CPS Technologies
+CRAI|CRA International
+CRH|CRH
+CRSP|CRISPR Therapeutics
+LAW|CS Disco
+CSPI|CSP
+CSW|CSW Industrials
+CSX|CSX
+CTO|CTO Realty Growth
+CTS|CTS
+CTW|CTW
+CVBF|CVB Financial
+CVV|CVD Equipment
+CVI|CVR Energy
+CVRX|CVRx
+CVS|CVS Health
+CXAI|CXApp
+CABA|Cabaletta Bio
+CBT|Cabot
+WHD|Cactus
+CDLR|Cadeler
+CDNS|Cadence Design Systems
+CDZI|Cadiz
+CDRE|Cadre
+CVKD|Cadrenal Therapeutics
+CZR|Caesars Entertainment
+CRAQ|Cal Redwood Acquisition
+CALM|Cal-Maine Foods
+CALC|CalciMedica
+CMCL|Caledonia Mining
+CAL|Caleres
+CWD|CaliberCos
+CLDI|Calidi Biotherapeutics
+BCAL|California BanCorp
+CRC|California Resources
+CALX|Calix
+CJMB|Callan JMB
+CALY|Callaway Golf
+CLMT|Calumet
+CAQ|Cambridge Acquisition
+CAC|Camden National
+CPT|Camden Property Trust
+CCJ|Cameco
+CWH|Camping World
+CAMT|Camtek
+CANF|Can-Fite Biopharma
+CAN|Canaan
+GOOS|Canada Goose Subordinate Voting Shares
+CM|Canadian Imperial Bank of Commerce
+CNI|Canadian National Railway
+CNQ|Canadian Natural Resources
+CP|Canadian Pacific Kansas City
+CSIQ|Canadian Solar
+CADL|Candel Therapeutics
+CANG|Cango
+CNNE|Cannae
+CGC|Canopy Growth
+CPHC|Canterbury Park
+CNTN|Canton Strategic
+CEPO|Cantor Equity Partners I
+CEPF|Cantor Equity Partners IV
+CEPV|Cantor Equity Partners V
+CEPS|Cantor Equity Partners VI
+CAES|Cantor Equity Partners VII
+CBNK|Capital Bancorp
+CCBG|Capital City Bank
+CCEC|Capital Clean Energy Carriers
+COF|Capital One Financial
+CSWC|Capital Southwest
+CFFN|Capitol Federal Financial
+CPRI|Capri
+CAPR|Capricor Therapeutics
+CV|CapsoVision
+CAPS|Capstone
+CEPL|Capstone Energy Plus
+CARG|CarGurus
+KMX|CarMax
+PRTS|CarParts.com
+CRDF|Cardiff Oncology
+CAH|Cardinal Health
+CDNL|Cardinal Infrastructure
+CDIO|Cardio Diagnostics
+CRDL|Cardiol Therapeutics
+CDLX|Cardlytics
+CCLD|CareCloud
+CDNA|CareDx
+CTRE|CareTrust REIT
+CRBU|Caribou Biosciences
+CABR|Caring Brands
+CAI|Caris Life Sciences
+CSL|Carlisle Companies Incorporated
+CARL|Carlsmed
+CCL|Carnival
+CRS|Carpenter Technology
+CSV|Carriage Services
+CARR|Carrier Global
+CARS|Cars.com
+CARE|Carter Bankshares
+CRI|Carter's
+CGCF|Cartesian Growth IV
+RNAC|Cartesian Therapeutics
+CVNA|Carvana
+CWST|Casella Waste Systems
+CASY|Caseys General Stores
+CASS|Cass Information Systems
+CTM|Castellum
+CSTL|Castle Biosciences
+CTRM|Castor Maritime
+CATL|Catalyst Acquisition
+CLST|Catalyst Bancorp
+CAT|Caterpillar
+CATY|Cathay General Bancorp
+CATO|Cato
+CVCO|Cavco Industries
+CAPN|Cayson Acquisition
+CBOE|Cboe Global Markets
+CVM|Cel-Sci
+CE|Celanese
+CELC|Celcuity
+CLS|Celestica
+CLDX|Celldex Therapeutics
+CLBT|Cellebrite DI
+CLRB|Cellectar Biosciences
+CLLS|Cellectis
+HKPD|Cellyan Biotechnology
+CELH|Celsius
+CELU|Celularity
+CX|Cemex, S.A.B. de C.V
+CETX|Cemtrex
+COR|Cencora
+CENN|Cenntro
+CVE|Cenovus Energy
+CNC|Centene
+CNP|CenterPoint Energy
+CGAU|Centerra Gold
+CBC|Central Bancompany
+CENT|Central Garden & Pet
+CPF|Central Pacific Financial New
+CPBI|Central Plains Bancshares
+CEPU|Central Puerto
+CET|Central Securities
+LEU|Centrus Energy
+CTRI|Centuri
+ALF|Centurion Acquisition
+CENX|Century Aluminum
+CNTY|Century Casinos
+CCS|Century Communities
+IPSC|Century Therapeutics
+CRNT|Ceragon Networks
+CBRS|Cerebras Systems
+CRNC|Cerence
+CNSY|Cerenome
+CBLL|CeriBell
+CERT|Certara
+CERS|Cerus
+CRVO|CervoMed
+CHA|Chagee
+CBNA|Chain Bridge Bancorp
+CD|Chaince Digital
+SKY|Champion Homes
+CSBR|Champions Oncology
+CHPG|ChampionsGate Acquisition
+CHGA|Change Agents
+CHSN|Chanson International
+CHPT|ChargePoint
+CRL|Charles River Laboratories International
+SCHW|Charles Schwab
+CHAR|Charlton Aria Acquisition
+CHTR|Charter Communications
+CLDT|Chatham Lodging Trust
+CCG|Cheche
+CHKP|Check Point Software Technologies
+CHR|Cheer
+CMCM|Cheetah Mobile
+CTNT|Cheetah Net Supply Chain Service
+CHGG|Chegg
+CHE|Chemed
+CMMB|Chemomab Therapeutics
+CC|Chemours
+CHMG|Chemung Financial
+CHEC|Chenghe Acquisition III
+LNG|Cheniere Energy
+CPK|Chesapeake Utilities
+CVX|Chevron
+CHWY|Chewy
+LIEN|Chicago Atlantic BDC
+REFI|Chicago Atlantic Real Estate Finance
+CVR|Chicago Rivet & Machine
+CHWM|Chilwa Minerals
+CHYM|Chime Financial
+CIM|Chimera Investment
+CAAS|China Automotive Systems
+CHNR|China Natural Resources
+CPHI|China Pharma
+SXTC|China SXT Pharmaceuticals
+CYD|China Yuchai International
+IMOS|ChipMOS TECHNOLOGIES
+CMG|Chipotle Mexican Grill
+XRN|Chiron Real Estate
+CHH|Choice Hotels International
+COFS|ChoiceOne Financial Services
+CHRD|Chord Energy
+CHOW|ChowChow Cloud International
+CHRN|ChronoScale
+CB|Chubb
+CHT|Chunghwa Telecom
+CHD|Church & Dwight
+CXII|Churchill Capital XII
+XIII|Churchill Capital XIII
+CHDN|Churchill Downs, Incorporated
+CBUS|Cibus
+CIEN|Ciena
+CMPR|Cimpress
+CINF|Cincinnati Financial
+CNK|Cinemark Cinemark
+CNVS|Cineverse
+CING|Cingulate
+CTAS|Cintas
+CIFR|Cipher Digital
+CRCL|Circle Internet
+CIRC|Circle8
+CRUS|Cirrus Logic
+CSCO|Cisco Systems
+CTRN|Citi Trends
+C|Citigroup
+CTOR|Citius Oncology
+CTXR|Citius Pharmaceuticals
+CIA|Citizens
+CZNC|Citizens & Northern
+CZWI|Citizens Community Bancorp
+CFG|Citizens Financial
+CZFS|Citizens Financial Services
+CITR|CitroTech
+CHCO|City
+CTY|City Therapeutics
+CVEO|Civeo
+CIVB|Civista Bancshares
+CZZL|Cizzle Brands
+CTEV|Claritev
+CLVT|Clarivate
+CMTG|Claros Mortgage Trust
+CLAR|Clarus
+CLNE|Clean Energy Fuels
+CETY|Clean Energy Technologies
+CLH|Clean Harbors
+CLSK|CleanSpark
+YOU|Clear Secure
+CLRO|ClearOne
+CLPT|ClearPoint Neuro
+CLIR|ClearSign Technologies
+CTAA|ClearThink 1 Acquisition
+CLFD|Clearfield
+CMND|Clearmind Medicine
+CLW|Clearwater Paper
+CWEN|Clearway Energy
+CLNN|Clene
+CLF|Cleveland-Cliffs
+CLIK|Click
+CLYM|Climb Bio
+CLMB|Climb Global Solutions
+CUVL|Clinuvel Pharmaceuticals
+CLPR|Clipper Realty
+CLX|Clorox
+CSAI|Cloudastructure
+NET|Cloudflare
+CLOV|Clover Health Investments
+CLYD|Clywedog Therapeutics
+CODX|Co-Diagnostics
+CSGP|CoStar
+CCB|Coastal Financial
+COSO|CoastalSouth Bancshares
+KO|Coca-Cola
+COKE|Coca-Cola Consolidated
+CCEP|Coca-Cola Europacific Partners
+COCP|Cocrystal Pharma
+CODA|Coda Octopus
+CDRO|Codere Online Luxembourg
+CDXS|Codexis
+CDE|Coeur Mining
+JVA|Coffee
+COGT|Cogent Biosciences
+CCOI|Cogent Communications
+CGNX|Cognex
+CGTX|Cognition Therapeutics
+CTSH|Cognizant Technology Solutions
+CGNT|Cognyte Software
+COHN|Cohen &
+CNS|Cohen & Steers
+CCII|Cohen Circle Acquisition II
+COHR|Coherent
+CHRS|Coherus Oncology
+COHU|Cohu
+CSHR|CoinShares
+COIN|Coinbase Global
+CNCK|Coincheck
+CL|Colgate-Palmolive
+CCAQ|Collective Acquisition
+CAII|Collective Acquisition II
+CNL|Collective Mining
+COLL|Collegium Pharmaceutical
+CIGI|Colliers International
+CLBR|Colombier Acquisition III
+CBAN|Colony Bankcorp
+COLB|Columbia Banking System
+CLBK|Columbia Financial
+COLM|Columbia Sportswear
+CCCT|Columbus Circle Capital III
+CMCO|Columbus McKinnon
+CMCSA|Comcast
+CCZ|Comcast ZONES
+FIX|Comfort Systems USA
+CBSH|Commerce Bancshares
+CMRC|Commerce.com
+CBK|Commercial Bancgroup
+CMC|Commercial Metals
+CVGI|Commercial Vehicle
+CMTV|Community Bancorp
+CBU|Community Financial System
+CYH|Community Health Systems
+CHCT|Community Healthcare Trust Incorporated
+CTBI|Community Trust Bancorp
+CWBC|Community West Bancshares
+CVLT|Commvault Systems
+CIG|Comp En De Mn Cemig ADS
+CIX|CompX International
+ELPC|Companhia Paranaense de Energia
+SID|Companhia Siderurgica Nacional
+SBS|Companhia de saneamento Basico Do Estado De Sao Paulo
+CCU|Compania Cervecerias Unidas
+COMP|Compass
+CMP|Compass Minerals Intl
+CMPX|Compass Therapeutics
+SGLY|Compower
+CGEN|Compugen
+LODE|Comstock
+CHCI|Comstock Companies
+CRK|Comstock Resources
+CMTL|Comtech Telecommunications
+CAG|ConAgra Brands
+CON|Concentra Parent
+CNXC|Concentrix
+CCM|Concord Medical Services
+CIGL|Concorde International
+BBCP|Concrete Pumping
+CNDT|Conduent Incorporated
+CNXU|Conexeu Sciences
+CNTB|Connect Biopharma
+CNOB|ConnectOne Bancorp
+COP|ConocoPhillips
+CCSI|Consensus Cloud Solutions
+ED|Consolidated Edison
+CWCO|Consolidated Water
+STZ|Constellation Brands
+CEG|Constellation Energy
+CSTM|Constellium
+ROAD|Construction Partners
+CPSS|Consumer Portfolio Services
+CTGO|Contango Silver & Gold
+CNTX|Context Therapeutics
+CTNM|Contineum Therapeutics
+VLRS|Controladora Vuela Compania de Aviacion, S.A.B. de C.V
+CPS|Cooper-Standard
+CPA|Copa
+CPRT|Copart
+COPL|Copley Acquisition
+CRMD|CorMedix
+CRVL|CorVel
+CRBP|Corbus Pharmaceuticals
+CORT|Corcept Therapeutics Incorporated
+CNM|Core & Main
+CHAI|Core AI
+CLB|Core Laboratories
+CMT|Core Molding Technologies
+CNR|Core Natural Resources
+CORZ|Core Scientific
+CXW|CoreCivic
+CRWV|CoreWeave
+CRBG|Corebridge Financial
+GLW|Corning Incorporated
+CPAY|Corpay
+CAAP|Corporacion America Airports SA
+VTMX|Corporacion Inmobiliaria Vesta, S.A.B de C.V
+CRSR|Corsair Gaming
+CTVA|Corteva
+MOVE|Corvex
+CRVS|Corvus Pharmaceuticals
+COSM|Cosmos Health
+CMRE|Costamare
+CMDB|Costamare Bulkers
+COST|Costco Wholesale
+COTY|Coty
+CPNG|Coupang
+COUR|Coursera
+CUZ|Cousins Properties Incorporated
+CVLG|Covenant Logistics
+CVSA|Covista
+COYA|Coya Therapeutics
+CBRL|Cracker Barrel Old Country Store
+CR|Crane
+CRAN|Crane Harbor Acquisition II
+CXT|Crane NXT
+CRD.A|Crawford &
+CRE|Cre8 Enterprise
+CGTL|Creative Global Technology
+CMCT|Creative Media
+CELZ|Creative Medical Technology
+CREX|Creative Realities
+BAP|Credicorp
+CACC|Credit Acceptance
+CRDO|Credo Technology
+CBIO|Crescent Biopharma
+CCAP|Crescent Capital BDC
+CRGY|Crescent Energy
+CRESY|Cresud S.A.C.I.F. y A
+CXDO|Crexendo
+CRCT|Cricut
+CRTO|Criteo
+CRML|Critical Metals
+CROX|Crocs
+CRON|Cronos
+CRT|Cross Timbers Royalty Trust
+CRWD|CrowdStrike
+CCK|Crown
+CCI|Crown Castle
+CRWS|Crown Crafts
+CRAC|Crown Reserve Acquisition I
+CCEL|Cryo-Cell International
+CYRX|CryoPort
+CSQR|Csquare
+CUBE|CubeSmart
+CUE|Cue Biopharma
+CFR|Cullen/Frost Bankers
+CGEM|Cullinan Therapeutics
+CULP|Culp
+CPIX|Cumberland Pharmaceuticals
+CMI|Cummins
+CUPR|Cuprina
+CURX|Curanex Pharmaceuticals
+CURB|Curbline Properties
+CURI|CuriosityStream
+CURR|Currenc
+CW|Curtiss-Wright
+CWK|Cushman & Wakefield
+CTOS|Custom Truck One Source
+CUBI|Customers Bancorp
+CYAB|Cyabra
+CYCU|Cycurion
+CYN|Cyngn
+CYPH|Cypherpunk Technologies
+CTKB|Cytek Biosciences
+GDTC|CytoMed Therapeutics
+CYTK|Cytokinetics, Incorporated
+CTMX|CytomX Therapeutics
+CTSO|Cytosorbents
+HEPS|D-Market Electronic Services & Trading
+QBTS|D-Wave Quantum
+DBCA|D. Boral Acquisition I
+DHI|D.R. Horton
+CSR|D/B/A Centerspace
+CODI|D/B/A Compass Diversified Shares of Beneficial Interest
+SBSW|D/B/A Sibanye-Stillwater ADS
+DQ|DAQO New Energy
+SRE|DBA Sempra
+DBVT|DBV Technologies
+DDC|DDC Enterprise
+DFSC|DEFSEC Technologies
+XRAY|DENTSPLY SIRONA
+DHX|DHI
+DHT|DHT
+DLHC|DLH
+DLO|DLocal
+BOOM|DMC Global
+SONM|DNA X
+DNOW|DNOW
+DPC|DPC
+DRD|DRDGOLD
+SMDS|DS Smith
+DSC|DSC
+DSS|DSS
+DTSQ|DT Cloud Star Acquisition
+DTM|DT Midstream
+DTE|DTE Energy
+DUKR|DUKE Robotics
+DXC|DXC Technology
+DXPE|DXP Enterprises
+DVA|DaVita
+DSAC|Daedalus Special Acquisition
+DJCO|Daily Journal
+DC|Dakota Gold
+DAKT|Daktronics
+DMRA|Damora Therapeutics
+DAN|Dana Incorporated
+DHR|Danaher
+DAC|Danaos
+DRI|Darden Restaurants
+DARE|Dare Bioscience
+DRIO|DarioHealth
+DRK|DarkHorse Technologies
+DKI|DarkIris
+DAR|Darling Ingredients
+DAIO|Data I/O
+DTST|Data Storage
+MEDS|DataMeds AI
+DTCX|Datacentrex
+DDOG|Datadog
+DTSS|Datasea Intelligent Technology
+DCH|Dauch
+DAVE|Dave
+PLAY|Dave & Buster's Entertainment
+DAVI|Davion Healthcare
+DWSN|Dawson Geophysical
+DCM|DeFi Capital Markets
+DFDV|DeFi Development
+DXST|Decent
+DECK|Deckers Outdoor
+DCOY|Decoy Therapeutics
+FISN|Deep Fission
+DE|Deere &
+DEFT|Defi Technologies
+DH|Definitive Healthcare
+DFTX|Definium Therapeutics
+DMC|Del Monte
+DCTH|Delcath Systems
+DK|Delek US
+DLXY|Delixy
+DELL|Dell Technologies
+DAL|Delta Air Lines
+DLX|Deluxe
+DNLI|Denali Therapeutics
+DNN|Denison Mines
+DSGN|Design Therapeutics
+DBI|Designer Brands
+DXLG|Destination XL
+DXYZ|Destiny Tech100
+DSWL|Deswell Industries
+DB|Deutsche Bank
+DVN|Devon Energy
+DXCM|DexCom
+DMAC|DiaMedica Therapeutics
+DEO|Diageo
+FANG|Diamondback Energy
+DRH|Diamondrock Hospitality
+DSX|Diana Shipping common stock
+DNTH|Dianthus Therapeutics
+DKS|Dick's Sporting Goods
+DBD|Diebold Nixdorf Incorporated
+DGII|Digi International
+DGXX|Digi Power X
+DMRC|Digimarc
+DGNX|Diginex
+DAAQ|Digital Asset Acquisition
+DBGI|Digital Brands
+DCX|Digital Currency X Technology
+DLR|Digital Realty Trust
+APPS|Digital Turbine
+DOCN|DigitalOcean
+DDS|Dillard's
+DDT|Dillard's Capital Trust I
+DCOM|Dime Commercial Bancshares
+DIN|Dine Brands Global
+DDL|Dingdong
+DIOD|Diodes Incorporated
+ZDAI|DirectBooking Technology
+IRON|Disc Medicine
+DGAC|Disciplined Growth Acquisition
+DEC|Diversified Energy
+DHC|Diversified Healthcare Trust
+DCGO|DocGo
+DCBO|Docebo
+DOCU|DocuSign
+DOGZ|Dogness
+DWTX|Dogwood Therapeutics
+DLB|Dolby Laboratories
+DOLE|Dole
+DG|Dollar General
+DLTR|Dollar Tree
+DLPN|Dolphin Entertainment
+DOMH|Dominari
+D|Dominion Energy
+DPZ|Domino's Pizza
+DCI|Donaldson
+DGICA|Donegal
+DFIN|Donnelley Financial Solutions
+DASH|DoorDash
+LPG|Dorian LPG
+DORM|Dorman Products
+DOYU|DouYu International
+DDI|DoubleDown Interactive
+PLOW|Douglas Dynamics
+DOUG|Douglas Elliman
+DEI|Douglas Emmett
+DOV|Dover
+DOW|Dow
+DOCS|Doximity
+RDY|Dr. Reddy's Laboratories
+DKNG|DraftKings
+DPRO|Draganfly
+DFLI|Dragonfly Energy
+DFH|Dream Finders Homes
+TDIC|Dreamland
+DTI|Drilling Tools International
+DRVN|Driven Brands
+DBX|Dropbox
+DMAA|Drugs Made In America Acquisition
+DMII|Drugs Made In America Acquisition II
+DD|DuPont de Nemours
+DCO|Ducommun Incorporated
+DUK|Duke Energy
+DLTH|Duluth
+DUOL|Duolingo
+DUOT|Duos Technologies
+BROS|Dutch Bros
+DYAI|Dyadic International
+DY|Dycom Industries
+DNMX|Dynamix III
+DT|Dynatrace
+DYN|Dyne Therapeutics
+DX|Dynex Capital
+EJH|E-Home Household Service
+EPOW|E-Power
+SSP|E.W. Scripps
+ECX|ECARX
+ECBK|ECB Bancorp
+FOCL|EDAP TMS
+EGHA|EGH Acquisition
+EH|EHang
+EME|EMCOR
+NDRA|ENDRA Life Sciences
+E|ENI S.p.A
+EOG|EOG Resources
+EONR|EON Resources
+EPAM|EPAM Systems
+EPR|EPR Properties
+EQT|EQT
+EVAC|EQV Ventures Acquisition II
+EROC|ERock
+ESAB|ESAB
+ESE|ESCO Technologies
+EVI|EVI Industries
+EVGO|EVgo
+EZPW|EZCORP
+EZGO|EZGO Technologies
+EGBN|Eagle Bancorp
+EFSI|Eagle Financial Services
+EXP|Eagle Materials
+NUCL|Eagle Nuclear Energy
+ECC|Eagle Point Credit
+EIC|Eagle Point Income
+EROK|EagleRock Land, LLC
+DXF|Eason Technology
+EWAV|East West Ave Acquisition
+EWBC|East West Bancorp
+EGP|EastGroup Properties
+DEA|Easterly Government Properties
+EML|Eastern
+EBC|Eastern Bankshares
+ELOG|Eastern International
+EMN|Eastman Chemical
+KODK|Eastman Kodak
+ETN|Eaton
+CEV|Eaton Vance California Municipal Income Trust Shares of Beneficial Interest
+EFT|Eaton Vance Floating Rate Income Trust
+ETX|Eaton Vance Municipal Income 2028 Term Trust
+EVN|Eaton Vance Municipal Income Trust
+EOT|Eaton Vance Municipal Income Trust EATON VANCE NATIONAL MUNICIPAL OPPORTUNITIES TRUST
+EVF|Eaton Vance Senior Income Trust
+ETO|Eaton Vance Tax-Advantage Global Dividend Opp
+EBON|Ebang International
+ECHO|EchoStar
+WAVE|Eco Wave Power Global AB
+ECL|Ecolab
+EC|Ecopetrol
+ECVT|Ecovyst
+EDSA|Edesa Biotech
+EPC|Edgewell Personal Care
+EWTX|Edgewise Therapeutics
+EDBL|Edible Garden Incorporated
+EIX|Edison International
+EDIT|Editas Medicine
+EDUC|Educational Development
+EW|Edwards Lifesciences
+EIGQ|EigenQ
+ORBS|Eightco
+EIKN|Eikon Therapeutics
+ENRD|Einride AB
+LOCO|El Pollo Loco
+ELAN|Elanco Animal Health Incorporated
+ESTC|Elastic
+ELWT|Elauwit Connection
+ESLT|Elbit Systems
+EGO|Eldorado Gold
+ELBM|Electra Battery Materials
+ETRA|Electra Therapeutics
+ELMD|Electromed
+ELVA|Electrovaya
+ELDN|Eledon Pharmaceuticals
+ESI|Element Solutions
+ELE|Elemental Royalty
+ELV|Elevance Health
+ELVR|Elevra Lithium
+LLY|Eli Lilly and
+ELTX|Elicio Therapeutics
+ETS|Elite Express
+EARN|Ellington Credit
+EFC|Ellington Financial
+ELLO|Ellomay Capital
+ELPW|Elong Power
+ELOX|Eloxx Pharmaceuticals
+ELRY|Elroy Air
+ELTK|Eltek
+ELUT|Elutia
+EMBC|Embecta
+AKO.A|Embotelladora Andina
+EMBJ|Embraer
+EMA|Emera Incorporated
+EBS|Emergent BioSolutions
+EMR|Emerson Electric
+MSN|Emerson Radio
+EMIS|Emmis Acquisition
+EMPD|Empery Digital
+EP|Empire Petroleum
+ESRT|Empire State Realty Trust
+EIG|Employers
+EDN|Empresa Distribuidora Y Comercializadora Norte
+ACT|Enact
+ENTA|Enanta Pharmaceuticals
+ENB|Enbridge
+EHC|Encompass Health
+ECPG|Encore Capital
+DAVA|Endava
+EXK|Endeavour Silver
+EDVA|Endovia Health Sciences
+ENIC|Enel Chile
+ESYN|EnerSyn Global
+ENS|EnerSys
+EFXT|Enerflex
+ENR|Energizer
+WATT|Energous
+EFOI|Energy Focus
+UUUU|Energy Fuels
+ERII|Energy Recovery
+ESOA|Energy Services of America
+ETSS|Energy Transition Special Opportunities
+NRGV|Energy Vault
+ENGS|Energys
+EPAC|Enerpac Tool
+ENHA|Enhanced
+EGG|Enigmatig
+ENLT|Enlight Renewable Energy
+ELVN|Enliven Therapeutics
+ENLV|Enlivex
+EBF|Ennis
+ENVA|Enova International
+ENOV|Enovis
+ENVX|Enovix
+ENPH|Enphase Energy
+NPO|Enpro
+ENSC|Ensysce Biosciences
+ENTG|Entegris
+ENTX|Entera Bio
+ETR|Entergy
+EFSC|Enterprise Financial Services
+EPD|Enterprise Products Partners L.P
+TRDA|Entrada Therapeutics
+EVC|Entravision Communications
+ELA|Envela
+ENVB|Enveric Biosciences
+NVRI|Enviri
+NVST|Envista
+COCH|Envoy Medical
+EOCN|Eocene
+EOSE|Eos Energy Enterprises
+MTXL|Eos SENOLYTIX
+EEIQ|EpicQuest Education International
+EPSN|Epsilon Energy
+EPSM|Epsium Enterprise
+EFX|Equifax
+EQ|Equillium
+EQIX|Equinix
+EQNR|Equinor ASA
+EQX|Equinox Gold
+EQPT|EquipmentShare.com
+EQH|Equitable
+EQBK|Equity Bancshares
+ELS|Equity Lifestyle Properties
+EQS|Equus Total Return
+ERAS|Erasca
+RAYA|Erayak Power Solution
+ERIC|Ericsson
+ERIE|Erie Indemnity
+ZGN|Ermenegildo Zegna
+ERNA|Ernexa Therapeutics
+ERO|Ero Copper
+ESCA|Escalade, Incorporated
+EHGO|Eshallgo International
+ESP|Espey Mfg. & Electronics
+ESQ|Esquire Financial
+ESNT|Essent
+EPRT|Essential Properties Realty Trust
+WTRG|Essential Utilities
+ESS|Essex Property Trust
+ESTA|Establishment Labs
+EL|Estee Lauder Companies
+ESLA|Estrella Immunopharma
+ETD|Ethan Allen Interiors
+LIFE|Ethos Technologies
+EFTY|Etoiles Capital
+ETON|Eton Pharmaceuticals
+ETSY|Etsy
+EUDA|Euda Health
+EPRX|Eupraxia Pharmaceuticals
+EURK|Eureka Acquisition
+CLWT|Euro Tech
+EDRY|EuroDry
+EHLD|Euroholdings
+EEFT|Euronet Worldwide
+ESEA|Euroseas
+GOAI|Eva Live
+EVAX|Evaxion A/S
+EVEX|Eve
+EVCM|EverCommerce
+EVER|EverQuote
+EDHL|Everbright Digital
+EVR|Evercore
+EG|Everest
+EFOR|Everforth
+EVRG|Evergy
+EVRL|Everli Global
+XRPN|Evernorth
+P|Everpure
+ES|Eversource Energy
+MRAM|Everspin Technologies
+EVTC|Evertec
+ECG|Everus Construction
+EVGN|Evogene
+EVH|Evolent Health
+EOLS|Evolus
+EVOX|Evolution Global Acquisition
+EMAT|Evolution Metals & Technologies
+EPM|Evolution Petroleum
+EVLV|Evolv Technologies
+EVMN|Evommune
+EVO|Evotec
+XGN|Exagen
+XLAB|Exascale Labs
+EE|Excelerate Energy
+EXEL|Exelixis
+EXC|Exelon
+XCUR|Exicure
+EXLS|ExlService
+EXOD|Exodus Movement
+EXE|Expand Energy
+EXPE|Expedia
+EXPD|Expeditors International of Washington
+EXFY|Expensify
+ENGY|Expion Energy
+EXPO|Exponent
+XPRO|Expro
+EXR|Extra Space Storage
+EXTR|Extreme Networks
+XOM|ExxonMobil
+EXYN|Exyn Technologies
+XZO|Exzeo
+EYPT|EyePoint
+FG|F&G Annuities & Life
+FMBM|F&M Bank
+FNB|F.N.B
+FFIV|F5
+FACT|FACT II Acquisition
+FBLA|FB Bancorp
+FBK|FB Financial
+FBGL|FBS Global
+FFR|FF EAI Robotics Ecosystem
+FGC|FG Communities
+FGII|FG Imperii Acquisition
+FGI|FGI Industries
+FIGS|FIGS
+FIGX|FIGX Capital Acquisition
+FLNG|FLEX LNG
+FMC|FMC
+FRPH|FRP
+FSBW|FS Bancorp
+FSCO|FS Credit Opportunities
+FSK|FS KKR Capital
+KBSX|FST
+FTAI|FTAI Aviation
+FIP|FTAI Infrastructure
+FTCI|FTC Solar
+FCN|FTI Consulting
+FVCB|FVCBankcorp
+FABC|Fabric.AI
+FN|Fabrinet
+FDS|FactSet Research Systems
+FAC|Factorial Energy
+FTH|Faeth Therapeutics
+FICO|Fair Isaac
+FFM|Fairmount Biotech Opportunities
+FBYD|Falcon's Beyond Global
+DUO|Fangdd Network
+FFAI|Faraday Future Intelligent Electric
+FMAO|Farmers & Merchants Bancorp
+FMNB|Farmers National Banc
+FPI|Farmland Partners
+FAMI|Farmmi
+FAST|Fastenal
+FSLY|Fastly
+FATN|FatPipe
+FATE|Fate Therapeutics
+FDX|FedEx
+FDXF|FedEx Freight
+AGM|Federal Agricultural Mortgage
+FRT|Federal Realty Investment Trust
+FSS|Federal Signal
+FHI|Federated Hermes
+FEMY|Femasys
+FEBO|Fenbo
+FENC|Fennec Pharmaceuticals
+FERG|Ferguson Enterprises
+FRMI|Fermi
+RACE|Ferrari
+GSM|Ferroglobe
+FER|Ferrovial
+FRVO|Fervo Energy
+FIEE|FiEE
+FDBC|Fidelity D & D Bancorp
+FNF|Fidelity National Financial
+FIS|Fidelity National Information Services
+FDSB|Fifth District Bancorp
+FERA|Fifth Era Acquisition I
+FITB|Fifth Third Bancorp
+FIG|Figma
+FIGR|Figure Technology Solutions
+FLNA|Filana Therapeutics
+FINV|FinVolution
+FINW|FinWise Bancorp
+FOA|Finance of America Companies
+FISI|Financial Institutions
+FNWD|Finward Bancorp
+FLY|Firefly Aerospace
+AIFF|Firefly Neuroscience
+FCF|First
+FA|First Advantage
+FAF|First American
+FBP|First BanCorp
+FBNC|First Bancorp
+FRBA|First Bank
+FBDT|First Breach
+BUSE|First Busey
+FBIZ|First Business Financial Services
+FCAP|First Capital
+FCBM|First Carolina Financial Services
+FCNCA|First Citizens BancShares
+FCCO|First Community
+FCBC|First Community Bankshares
+FDGX|First Digital Acquisition
+THFF|First Financial
+FFBC|First Financial Bancorp
+FFIN|First Financial Bankshares
+FGBI|First Guaranty Bancshares
+FHB|First Hawaiian
+FHN|First Horizon
+FR|First Industrial Realty Trust
+INBK|First Internet Bancorp
+FIBK|First Interstate BancSystem
+AG|First Majestic Silver
+FRME|First Merchants
+FMBH|First Mid Bancshares
+FXNC|First National
+FNRN|First Northern Community Bancorp
+FNWB|First Northwest Bancorp
+PHOS|First Phosphate
+FSLR|First Solar
+TRAX|First Tracks Biotherapeutics
+FUSB|First US Bancshares
+FWRG|First Watch Restaurant
+MYFW|First Western Financial
+FCFS|FirstCash
+FE|FirstEnergy
+FSV|FirstService
+FSUN|FirstSun Capital Bancorp
+FIRY|Firy
+FISV|Fiserv
+FTLF|FitLife Brands
+FCHL|Fitness Champs
+FIVE|Five Below
+FPH|Five Point, LLC
+FSBC|Five Star Bancorp
+FIVN|Five9
+FVRR|Fiverr International
+FSHP|Flag Ship Acquisition
+FLG|Flagstar Bank, N.A
+BDL|Flanigan's Enterprises
+FLEX|Flex
+FSI|Flexible Solutions International
+FLXS|Flexsteel Industries
+FND|Floor & Decor
+FTK|Flotek Industries
+FLOC|Flowco
+FLO|Flowers Foods
+FLS|Flowserve
+FLNC|Fluence Energy
+FLNT|Fluent
+FLR|Fluor
+FLUT|Flutter Entertainment
+FLUX|Flux Power
+FLYE|Fly-E
+VJET|Flyte Aviation
+FLYW|Flywire
+FCUV|Focus Universal
+FHTX|Foghorn Therapeutics
+FLD|Fold
+FMX|Fomento Economico Mexicano S.A.B. de C.V
+FDVS|Foodverse
+FBLL|Football Manager SPAC
+AFRI|Forafric Global
+FRBT|Forbright
+FCDH|Forcendra
+F|Ford Motor
+FTHA|Forefront Tech Acquisition
+FMST|Foremost Clean Energy
+FRSX|Foresight Autonomous
+FOR|Forestar
+NANO|Forge Nano
+FPS|Forgent Power Solutions
+FORM|FormFactor
+FMND|Formind
+FORTY|Formula Systems
+FORR|Forrester Research
+FRTT|Fort Technology
+FTNT|Fortinet
+FTS|Fortis
+FTV|Fortive
+FTRE|Fortrea
+FBIO|Fortress Biotech
+FVAV|Fortress Value Acquisition V
+FSM|Fortuna Mining
+FBIN|Fortune Brands Innovations
+FXAC|FortuneX Acquisition
+FET|Forum Energy Technologies
+FRMM|Forum Markets, Incorporated
+FWRD|Forward Air
+FWDI|Forward Industries
+FOSL|Fossil
+FGL|Founder
+FCPT|Four Corners Property Trust
+FEDU|Four Seasons Education
+FOX|Fox
+FOXF|Fox Factory
+FOXX|Foxx Development
+GUTS|Fractyl Health
+FNV|Franco-Nevada
+FBRT|Franklin BSP Realty Trust
+FC|Franklin Covey
+FTF|Franklin Duration Income Trust
+FELE|Franklin Electric
+FRAF|Franklin Financial Services
+PMM|Franklin Managed Municipal Income Trust Shares of Beneficial Interest
+PIM|Franklin Master Intermediate Income Trust Shares of Beneficial Interest
+PMO|Franklin Municipal Opportunities Trust Shares of Beneficial Interest
+PPT|Franklin Premier Income Trust Shares of Beneficial Interest
+FSP|Franklin Street Properties
+BEN|Franklin Templeton
+FT|Franklin Universal Trust
+FKWL|Franklin Wireless
+FLSC|Frazier Life Sciences Acquisition II
+CAST|FreeCast
+FRHC|Freedom
+FDMM|Freedom Metals Acquisition
+FRNM|Freenome
+FCX|Freeport-McMoRan
+FRGT|Freight Technologies
+RAIL|Freightcar America
+CRGO|Freightos
+FEIM|Frequency Electronics
+FMS|Fresenius Medical Care
+FRPT|Freshpet
+FRSH|Freshworks
+FRD|Friedman Industries
+FVR|FrontView REIT
+FTDR|Frontdoor
+ULCC|Frontier
+FNUC|Frontier Nuclear and Minerals
+FRO|Frontline
+FUBO|FuboTV
+FTEK|Fuel Tech
+FCEL|FuelCell Energy
+FLGT|Fulgent Genetics
+FLL|Full House Resorts
+YMM|Full Truck Alliance
+FULT|Fulton Financial
+FNKO|Funko
+FURY|Fury Gold Mines
+FUSE|Fusemachines
+HTOO|Fusion Fuel Green
+FUTU|Futu
+FTFT|Future FinTech
+FMAC|Future Money Acquisition
+FVN|Future Vision II Acquisition
+FTRA|FutureCorp Space Acquisition 1
+FCRS|FutureCrest Acquisition
+FF|FutureFuel
+FWAC|Futurewave Acquisition
+GIII|G-III Apparel
+GGN|GAMCO Global Gold, Natural Resources & Income Trust
+GNT|GAMCO Natural Resources, Gold & Income Trust
+GATX|GATX
+GBFH|GBank Financial
+GCL|GCL Global
+GCMG|GCM Grosvenor
+GCTS|GCT Semiconductor
+GDC|GD Culture
+GDEV|GDEV
+GDS|GDS
+GE|GE Aerospace
+GEHC|GE HealthCare Technologies
+GEV|GE Vernova
+JOB|GEE
+GENK|GEN Restaurant
+GFL|GFL Environmental Subordinate voting shares, no par value
+GHRS|GH Research
+GIBO|GIBO
+GMEX|GMEX ROBOTICS
+GMRS|GMR Solutions
+GOW|GOWell Energy Technology
+GPAT|GP-Act III Acquisition
+GPGI|GPGI
+GRAL|GRAIL
+GRVY|GRAVITY
+GRI|GRI Bio
+GSIT|GSI Technology
+GSK|GSK
+GSRF|GSR IV Acquisition
+GSRV|GSR V Acquisition
+GTBP|GT Biopharma
+GXO|GXO Logistics
+GDV|Gabelli Dividend & Income Trust
+GAB|Gabelli Equity Trust
+GGZ|Gabelli Global Small and Mid Cap Value Trust
+GLU|Gabelli Global Utility
+GGT|Gabelli Multi-Media Trust
+GUT|Gabelli Utility Trust
+GAIA|Gaia
+GANX|Gain Therapeutics
+LATA|Galata Acquisition II
+GLXY|Galaxy Digital
+GLXG|Galaxy Payroll
+GLED|GalaxyEdge Acquisition
+GALT|Galectin Therapeutics
+GAU|Galiano Gold
+GYGY|Game Your Game
+GAME|GameSquare
+GME|GameStop
+GMHS|Gamehaus
+GLPI|Gaming and Leisure Properties
+GOTU|Gaotu Techedu
+GAP|Gap
+GSIW|Garden Stage
+GRMN|Garmin
+GTX|Garrett Motion
+IT|Gartner
+GTES|Gates Industrial
+GAUZ|Gauzy
+GXAI|Gaxos.ai
+GELS|Gelteq
+GEMI|Gemini Space Station
+GEN|Gen Digital
+GNSS|Genasys
+GNK|Genco Shipping & Trading
+GENC|Gencor Industries
+WGS|GeneDx
+GNLX|Genelux
+SAEN|Genenta Science S.p.A
+GNRC|Generac Holdlings
+GAM|General American Investors
+GCGR|General Catalyst Global Resilience Merger
+GD|General Dynamics
+GFUZ|General Fusion
+GIS|General Mills
+GM|General Motors
+GPAC|General Purpose Acquisition
+GENB|Generate Biomedicines
+GIPR|Generation Income Properties
+GCO|Genesco
+GNE|Genie Energy
+GNS|Genius
+GENI|Genius Sports
+GMAB|Genmab A/S
+G|Genpact
+GNPX|Genprex
+GNTX|Gentex
+THRM|Gentherm
+GPC|Genuine Parts
+GNW|Genworth Financial
+GEO|Geo REIT
+GOVX|GeoVax Labs
+GPRK|Geopark
+GBC|Georgia Banking
+GEOS|Geospace Technologies
+GGB|Gerdau
+GABC|German American Bancorp
+GERN|Geron
+GSHR|Gesher Acquisition II
+GTY|Getty Realty
+GEVO|Gevo
+ROCK|Gibraltar Industries
+GIFT|Giftify
+GIW|GigCapital8
+GIX|GigCapital9
+GCT|GigaCloud Technology
+GIGM|GigaMedia
+GILT|Gilat Satellite Networks
+GIL|Gildan Activewear
+GILD|Gilead Sciences
+DNA|Ginkgo Bioworks
+GTLB|GitLab
+GIXI|Gix Internet
+GBCI|Glacier Bancorp
+GOOD|Gladstone Commercial
+GAIN|Gladstone Investment
+LAND|Gladstone Land
+GLAS|Glass House Brands Subordinate Voting Shares
+GKOS|Glaukos
+GTERA|Globa Terra Acquisition
+GLE|Global Engine
+GBLI|Global Indemnity, LLC
+GIC|Global Industrial
+GITS|Global Interactive Technologies
+GMM|Global Mofy AI
+GNL|Global Net Lease
+GPN|Global Payments
+SELF|Global Self Storage
+GSL|Global Ship Lease
+GWRS|Global Water Resources
+GLBE|Global-E Online
+GFS|GlobalFoundries
+GLTK|GlobalTech
+GSAT|Globalstar
+GLOB|Globant
+GVH|Globavend
+GL|Globe Life
+GLBS|Globus Maritime
+GMED|Globus Medical
+GLOO|Gloo
+GDDY|GoDaddy
+GPRO|GoPro
+GOGO|Gogo
+GGR|Gogoro
+GLNG|Golar LNG
+GFI|Gold Fields
+GROY|Gold Royalty
+AUXX|Gold X2 Mining
+GOLD|Gold.com
+GLDG|GoldMining
+GDHG|Golden Heaven
+GSUN|Golden Sun Technology
+GORO|Goldgroup Mining
+GS|Goldman Sachs
+GSBD|Goldman Sachs BDC
+GJS|Goldman Sachs Securities STRATS Trust for Goldman Sachs Securities, Series 2006-2
+GTIM|Good Times Restaurants
+GDRX|GoodRx
+GVAI|Goodvision AI
+GSHD|Goosehead Insurance
+GTEN|Gores X
+GHXI|Gores XI
+GRRR|Gorilla Technology
+GRC|Gorman-Rupp
+GOSS|Gossamer Bio
+GRAB|Grab
+PEW|GrabAGun Digital
+GRCE|Grace Therapeutics
+GGG|Graco
+TONT|Graf Global
+EAF|GrafTech International
+GHC|Graham
+GTE|Gran Tierra Energy
+LOPE|Grand Canyon Education
+GRAN|Grande
+GRSD|Grandstand
+GVA|Granite Construction Incorporated
+GRNT|Granite Ridge Resources
+BAR|GraniteShares Gold Trust Shares of Beneficial Interest
+GPK|Graphic Packaging
+GTN|Gray Media
+GEG|Great Elm
+GSBC|Great Southern Bancorp
+GRBK|Green Brick Partners
+GDOT|Green Dot
+GPRE|Green Plains
+GP|GreenPower Motor
+GHG|GreenTree Hospitality American depositary shares, each representing one
+GBX|Greenbrier Companies
+GCBC|Greene Bancorp
+GFR|Greenfire Resources
+GLND|Greenland Energy
+GRML|Greenland Mines
+GTEC|Greenland Technologies
+GNLN|Greenlane
+GLRE|Greenlight Reinsurance
+GRNQ|Greenpro Capital
+GWAV|Greenwave Technology Solutions
+GLSI|Greenwich LifeSciences
+GEF|Greif
+GDYN|Grid Dynamics
+GRDX|GridAI Power
+GFF|Griffon
+GRFS|Grifols
+GRND|Grindr
+GO|Grocery Outlet
+GPI|Group 1 Automotive
+GRPN|Groupon
+GROV|Grove Collaborative
+GRWG|GrowGeneration
+AERO|Grupo Aeromexico, S.A.B. de C.V
+PAC|Grupo Aeroportuario Del Pacifico B. de C.V. Grupo Aeroportuario Del Pacifico de C.V
+OMAB|Grupo Aeroportuario del Centro Norte S.A.B. de C.V
+ASR|Grupo Aeroportuario del Sureste de C.V
+AVAL|Grupo Aval Acciones y Valores ADR
+GGAL|Grupo Financiero Galicia
+SIM|Grupo Simec, S.A.B. de C.V
+SUPV|Grupo Supervielle
+TV|Grupo Televisa S.A.B
+GH|Guardant Health
+GFAI|Guardforce AI
+GMTL|Guardian Metal Resources ADS
+GRDN|Guardian Pharmacy Services
+GUER|Guerrilla RF
+GBAB|Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust
+GWRE|Guidewire Software
+GURE|Gulf Resources
+GPOR|Gulfport Energy
+GUNN|Gunnison Copper
+GYRE|Gyre Therapeutics
+GYRO|Gyrodyne , LLC
+HTHT|H World
+HRB|H&R Block
+FUL|H. B. Fuller
+HTO|H2O America
+HASI|HA Sustainable Infrastructure Capital
+HBT|HBT Financial
+HCA|HCA Healthcare
+HCI|HCI
+HCMA|HCM III Acquisition
+HACQ|HCM IV Acquisition
+HCWB|HCW Biologics
+HDB|HDFC Bank
+HFFG|HF Foods
+DINO|HF Sinclair
+HIVE|HIVE Digital Technologies
+HMH|HMH
+HNI|HNI
+HPQ|HP
+HSBC|HSBC
+HUHU|HUHUTECH International
+HCM|HUTCHMED
+HUYA|HUYA American depositary shares, each  representing one
+HDRN|Hadron Energy
+HAE|Haemonetics
+HAFN|Hafnia
+HGTY|Hagerty
+HLN|Haleon
+HCAC|Hall Chadwick Acquisition
+HNRG|Hallador Energy
+HAL|Halliburton
+HALO|Halozyme Therapeutics
+HBB|Hamilton Beach Brands
+HG|Hamilton Insurance
+HLNE|Hamilton Lane Incorporated
+HWC|Hancock Whitney
+FOFO|Hang Feng Technology Innovation
+HAFC|Hanmi Financial
+HNVR|Hanover Bancorp
+THG|Hanover Insurance
+HAO|Haoxi Health Technology
+HXHX|Haoxin
+HAPN|Happen
+HCHL|Happy City
+HOG|Harley-Davidson
+HLIT|Harmonic
+HRMY|Harmony Biosciences
+HMY|Harmony Gold Mining
+HROW|Harrow
+HHS|Harte Hanks
+HAVA|Harvard Ave Acquisition
+HBIO|Harvard Bioscience
+HAS|Hasbro
+HVT|Haverty Furniture Companies
+HE|Hawaiian Electric Industries
+HAWK|HawkEye 360
+HWKN|Hawkins
+HWBK|Hawthorn Bancshares
+HYAC|Haymaker Acquisition V
+HAYW|Hayward
+HCAT|Health Catalyst
+HIT|Health In Tech
+HQY|HealthEquity
+HSTM|HealthStream
+HR|Healthcare Realty Trust Incorporated
+HCSG|Healthcare Services
+DOC|Healthpeak Properties
+HSCS|HeartSciences
+BEAT|Heartbeam
+HTCR|Heartcore Enterprises
+HTFL|Heartflow
+HTLD|Heartland Express
+HL|Hecla Mining
+HEI|Heico
+HMR|Heidmar Maritime
+HELE|Helen of Troy
+HLIO|Helios Technologies
+HLXC|Helix Acquisition III
+MOMO|Hello
+HP|Helmerich & Payne
+HPAI|Helport AI
+HELP|Helus Pharma
+COAG|Hemab Therapeutics
+HNNA|Hennessy Advisors
+HCIC|Hennessy Capital Investment VIII
+HSIC|Henry Schein
+HLF|Herbalife
+HRI|Herc
+HTGC|Hercules Capital
+HERE|Here
+HFWA|Heritage Financial
+HGBL|Heritage Global
+HRTG|Heritage Insurance
+HRTX|Heron Therapeutics
+HTZ|Hertz Global
+HSAI|Hesai
+HESM|Hess Midstream LP
+HPE|Hewlett Packard Enterprise
+HXL|Hexcel
+ROLR|High Roller Technologies
+HTT|High Templar Tech American depositary shares, each representing one
+HITI|High Tide
+HTI|High-Trend International
+HPK|HighPeak Energy
+HSLV|Highlander Silver
+HVMC|Highview Merger
+HIHO|Highway
+HIW|Highwoods Properties
+HLMN|Hillman Solutions
+HTH|Hilltop
+HGV|Hilton Grand Vacations
+HLT|Hilton Worldwide
+HSHP|Himalaya Shipping
+HIMX|Himax Technologies
+HIMS|Hims & Hers Health
+HNGE|Hinge Health
+HIFS|Hingham Institution for Savings
+HIPO|Hippo
+HQI|HireQuest
+HLLY|Holley
+HOMB|Home BancShares
+HBCP|Home Bancorp
+HD|Home Depot
+HFBL|Home Federal Bancorp of Louisiana
+HTB|HomeTrust Bancshares
+HTLM|HomesToLife
+HMC|Honda Motor
+HONA|Honeywell Aerospace
+HON|Honeywell International
+HLP|Hongli
+HOFT|Hooker Furnishings
+HOPE|Hope Bancorp
+HMN|Horace Mann Educators
+HBNC|Horizon Bancorp
+HQ|Horizon Quantum
+HRZN|Horizon Technology Finance
+HRL|Hormel Foods
+HOS|Hornbeck Offshore Services
+HOST|Host Digital
+HST|Host Hotels & Resorts
+HBNB|Hotel101 Global
+HLI|Houlihan Lokey
+HOUR|Hour Loop
+HOV|Hovnanian Enterprises
+HHH|Howard Hughes
+HWM|Howmet Aerospace
+HYNE|Hoyne Bancorp
+HCAI|Huachen AI Parking Management Technology
+HUDI|Huadi International
+HUBG|Hub
+HUBC|Hub Cyber Security
+HUBS|HubSpot
+HUBB|Hubbell
+HUCK|Huckleberry.ai
+HBM|Hudbay Minerals
+HPP|Hudson Pacific Properties
+HDSN|Hudson Technologies
+HUIZ|Huize
+HUMA|Humacyte
+HUM|Humana
+HBAN|Huntington Bancshares Incorporated
+HII|Huntington Ingalls Industries
+HUN|Huntsman
+HURC|Hurco Companies
+HURN|Huron Consulting
+HUT|Hut 8
+H|Hyatt Hotels
+HYMC|Hycroft Mining
+HYFM|Hydrofarm
+HYLN|Hyliion
+HYPR|Hyperfine
+HYPD|Hyperion DeFi
+PURR|Hyperliquid Strategies
+GPUS|Hyperscale Data
+HY|Hyster-Yale
+IBAC|IB Acquisition
+IBEX|IBEX
+ICFI|ICF International
+IBN|ICICI Bank
+ICL|ICL
+ICLR|ICON
+ICUI|ICU Medical
+IZM|ICZOOM
+IDA|IDACORP
+IDYA|IDEAYA Biosciences
+IEX|IDEX
+IDXX|IDEXX Laboratories
+IDT|IDT
+IESC|IES
+IGC|IGC Pharma
+IHS|IHS
+IMCC|IM Cannabis
+IMC|IMC Rare Earths
+INAB|IN8bio
+ING|ING
+INLF|INLIF
+INEO|INNEOVA
+INIO|INNIO
+VATE|INNOVATE
+INVE|INVE Technologies
+IVR|INVESCO MORTGAGE CAPITAL
+IVF|INVO Fertility
+INMB|INmune Bio
+IPST|IP Strategy
+IPGP|IPG Photonics
+IQMX|IQM Quantum Computers Oyj
+IQV|IQVIA
+IREN|IREN
+IRIX|IRIDEX
+IRS|IRSA Inversiones Y Representaciones Global
+IRLA|IRulya Therapeutics
+ITP|IT Tech Packaging
+ITG|ITG
+ITHA|ITHAX Acquisition III
+ITT|ITT
+IZEA|IZEA Worldwide
+IAM|Iambic Therapeutics
+IAG|Iamgold
+IBTA|Ibotta
+ICCM|IceCure Medical
+ICHR|Ichor
+ICON|Icon Energy
+COPR|Idaho Copper
+IDR|Idaho Strategic Resources
+IACO|Idea Acquisition
+IPWR|Ideal Power
+ITW|Illinois Tool Works
+ILMN|Illumina
+ILLU|Illumination Acquisition I
+IMA|ImageneBio
+IMAX|Imax
+IMTX|Immatics
+IMMR|Immersion
+IMMX|Immix Biopharma
+ICCC|ImmuCell
+IMRX|Immuneering
+IMUX|Immunic
+IBRX|ImmunityBio
+IMCR|Immunocore
+IMNM|Immunome
+IMVT|Immunovant
+IMRN|Immuron
+IMMP|Immutep
+IMO|Imperial Oil
+IMPP|Imperial Petroleum
+PI|Impinj
+IMNN|Imunon
+INMD|InMode
+IXHL|Incannex Healthcare
+IOR|Income Opportunity Realty Investors
+INCY|Incyte
+INDP|Indaptus Therapeutics
+IRT|Independence Realty Trust
+IBCP|Independent Bank
+INAC|Indigo Acquisition
+INDO|Indonesia Energy
+ILPT|Industrial Logistics Properties Trust
+IEAG|Infinite Eagle Acquisition
+INR|Infinity Natural Resources
+IFRX|InflaRx
+IPHX|Inflection Point Acquisition VIII
+IPXX|Inflection Point Mach X Bleichroeder
+INFQ|Infleqtion
+IFBD|Infobird
+III|Information Services
+INFY|Infosys
+INFU|InfuSystems
+IR|Ingersoll Rand
+NGVT|Ingevity
+IMKTA|Ingles Markets, Incorporated
+INGM|Ingram Micro
+INGR|Ingredion Incorporated
+IKT|Inhibikase Therapeutics
+INBX|Inhibrx Biosciences
+IHT|InnSuites Hospitality Trust Shares of Beneficial Interest
+IPHA|Innate Pharma
+INHD|Inno
+INOD|Innodata
+IOSP|Innospec
+INNV|InnovAge
+IBG|Innovation Beverage
+LUCY|Innovative Eyewear
+IIPR|Innovative Industrial Properties
+IA|Innovative Solutions and Support
+INVX|Innovex International
+INVA|Innoviva
+INVZ|Innoviz Technologies
+INGN|Inogen
+INO|Inovio Pharmaceuticals
+INSG|Inseego
+DYOR|Insight Digital Partners II
+NSIT|Insight Enterprises
+IMDX|Insight Molecular Diagnostics
+INSM|Insmed Incorporated
+NSP|Insperity
+INSP|Inspire Medical Systems
+NSPR|InspireMD
+INSE|Inspired Entertainment
+IBP|Installed Building Products
+IIIN|Insteel Industries
+TIL|Instil Bio
+BIOT|Instinct Bio Technical
+PODD|Insulet
+INTA|Intapp
+ICG|Intchains
+IART|Integra LifeSciences
+ITRG|Integra Resources
+IMTE|Integrated Media Technology
+INTC|Intel
+NTLA|Intellia Therapeutics
+IDN|Intellicheck
+INTJ|Intelligent
+INBS|Intelligent Bio Solutions
+ILAG|Intelligent Living Application
+IPM|Intelligent Protection Management
+INLX|Intellinetics
+INTS|Intensity Therapeutics
+INTR|Inter &
+IDCC|InterDigital
+IPVV|InterPrivate Investment Partners V
+IBKR|Interactive Brokers
+TRNR|Interactive Strength
+NCT|Intercont
+ICE|Intercontinental Exchange
+IHG|Intercontinental Hotels
+IFS|Intercorp Financial Services
+INCR|Intercure
+TILE|Interface
+LINK|Interlink Electronics
+IBOC|International Bancshares
+IBM|International Business Machines
+IFF|International Flavors & Fragrances
+IGIC|International General Insurance
+IMXI|International Money Express
+IP|International Paper
+INSW|International Seaways
+THM|International Tower Hill Mines
+IPAR|Interparfums
+IPI|Intrepid Potash
+INTZ|Intrusion
+INTU|Intuit
+LUNR|Intuitive Machines
+ISRG|Intuitive Surgical
+INUV|Inuvo
+IVT|InvenTrust Properties
+IVA|Inventiva
+IVZ|Invesco
+VKI|Invesco Advantage Municipal Income Trust II
+VCV|Invesco California Value Municipal Income Trust
+VLT|Invesco High Income Trust II
+OIA|Invesco Municipal Income Opportunities Trust
+VMO|Invesco Municipal Opportunity Trust
+VKQ|Invesco Municipal Trust
+VPV|Invesco Pennsylvania Value Municipal Income Trust
+IQI|Invesco Quality Municipal Income Trust
+VVR|Invesco Senior Income Trust
+VGM|Invesco Trust for Investment Grade Municipals
+VTN|Invesco Trust for Investment Grade New York Municipals
+IIM|Invesco Value Municipal Income Trust
+IGAC|Invest Green Acquisition
+ISTR|Investar
+ICMB|Investcorp Credit Management BDC
+ITIC|Investors Title
+INVH|Invitation Homes
+IVVD|Invivyd
+IONQ|IonQ
+IOND|Ionic Digital
+IONS|Ionis Pharmaceuticals
+IOVA|Iovance Biotherapeutics
+IPX|IperionX
+IACQ|Irenic Acquisition
+IRAB|Iris Acquisition II
+IDAC|Iron Dome Acquisition I
+IRHO|Iron Horse Acquisitions II
+IRM|Iron Mountain Incorporated (Delaware)Common Stock REIT
+IRWD|Ironwood Pharmaceuticals
+ISBA|Isabella Bank
+ISOU|IsoEnergy
+ISPR|Ispire Technology
+ITRI|Itron
+ITRN|Ituran Location and Control
+IE|Ivanhoe Electric
+IVDA|Iveda Solutions
+IVAI|Ives Ultra AI Opportunities
+JJSF|J & J Snack Foods
+JF|J and Friends
+JL|J-Long
+YMAT|J-Star
+JILL|J. Jill
+MAYS|J. W. Mays
+JBHT|J.B. Hunt Transport Services
+ATLQ|JAB Acquisition I
+JAKK|JAKKS Pacific
+JTTT|JATT III Acquisition
+ZYMX|JBDI
+JBGS|JBG SMITH Properties
+JBS|JBS
+JBTM|JBT Marel
+JD|JD.com
+JCSE|JE Cleantech
+JELD|JELD-WEN
+FROG|JFrog
+JDZG|JIADE
+ZJYL|JIN MEDICAL INTERNATIONAL
+JOYY|JOYY
+JPM|JP Morgan Chase &
+JXG|JX Luxventure
+JBL|Jabil
+JKHY|Jack Henry & Associates
+JACK|Jack In The Box
+JXN|Jackson Financial
+J|Jacobs Solutions
+JBIO|Jade Biosciences
+JAGX|Jaguar Health
+JAGU|Jaguar Uranium
+JHX|James Hardie Industries
+JRVR|James River
+JBI|Janus International
+JAN|Janus Living
+JANX|Janux Therapeutics
+JSPR|Jasper Therapeutics
+JYD|Jayud Global Logistics
+JAZZ|Jazz Pharmaceuticals
+JEF|Jefferies Financial
+JCAP|Jefferson Capital
+JENA|Jena Acquisition II
+JRSH|Jerash
+JMKE|Jersey Mike's Subs
+JTAI|Jet.AI
+JBLU|JetBlue Airways
+JCTC|Jewett-Cameron Trading
+JZ|Jianzhi Education Technology
+JFIN|Jiayin
+JKS|Jinko
+NAMI|Jinxin Technology
+JZXN|Jiuzi
+JOBY|Joby Aviation
+JBSS|John B. Sanfilippo & Son
+JHS|John Hancock Income Securities Trust
+JHI|John Hancock Investors Trust
+JMSB|John Marshall Bancorp
+WLY|John Wiley & Sons
+JNJ|Johnson & Johnson
+JCI|Johnson Controls International
+JOUT|Johnson Outdoors
+KSPI|Joint Stock Kaspi.kz
+JLL|Jones Lang LaSalle Incorporated
+JONE|Jones Ventures INTL Acquisition1
+DERM|Journey Medical
+JWEL|Jowell Global
+JLHL|Julong
+JMIA|Jumia Technologies
+JUNS|Jupiter Neurosciences
+MENS|Jyong Biotech
+KFII|K&F Growth Acquisition II
+KMRK|K-Tech Solutions
+KTWO|K2 Capital Acquisition
+KALA|KALA BIO
+BZ|KANZHUN
+KB|KB Financial
+KBH|KB Home
+KBR|KBR
+BEKE|KE
+KIDZ|KIDZ AI
+KKR|KKR &
+KREF|KKR Real Estate Finance Trust
+KLAC|KLA
+KLXE|KLX Energy Services
+KRMD|KORU Medical Systems
+KPET|KPET Ultra Paceline
+NTAQ|KRAKacquisition
+KT|KT
+KULR|KULR Technology
+KVHI|KVH Industries
+KAI|Kadant
+KLRA|Kailera Therapeutics
+KAPA|Kairos Pharma
+KALU|Kaiser Aluminum
+KXIN|Kaixin
+KLRS|Kalaris Therapeutics
+KLTR|Kaltura
+KMDA|Kamada
+FMFC|Kandal M Venture
+KNDI|Kandi Technologies
+KRT|Karat Packaging
+KBON|Karbon Capital Partners
+KARD|Kardigan
+KRMN|Karman
+KARO|Karooooo
+TOON|Kartoon Studios
+KPLT|Katapult
+KBDC|Kayne Anderson BDC
+KZIA|Kazia Therapeutics
+KRNY|Kearny Financial
+KEEL|Keel Infrastructure
+KELYA|Kelly Services
+KMPR|Kemper
+KMT|Kennametal
+KEN|Kenon
+KFFB|Kentucky First Federal Bancorp
+KROS|Keros Therapeutics
+KMTS|Kestra Medical Technologies
+KG|Kestrel
+KDP|Keurig Dr Pepper
+KEQU|Kewaunee Scientific
+KTCC|Key Tronic
+KEY|KeyCorp
+KEYS|Keysight Technologies
+KEYY|Keystone Acquisition
+KFRC|Kforce
+KRC|Kilroy Realty
+KE|Kimball Electronics
+KMB|Kimberly-Clark
+KIM|Kimco Realty
+KMI|Kinder Morgan
+KLC|KinderCare Learning Companies
+KNTK|Kinetik
+KC|Kingsoft Cloud
+KINS|Kingstone Companies
+KWY|Kingsway
+KNSA|Kiniksa Pharmaceuticals International
+KGC|Kinross Gold
+KNSL|Kinsale Capital
+KPRX|Kiora Pharmaceuticals
+KEX|Kirby
+KRG|Kite Realty Trust
+KLAR|Klarna
+KVYO|Klaviyo Series A
+KNF|Knife Riv
+KNX|Knight-Swift Transportation
+KSCP|Knightscope
+KN|Knowles
+KCHV|Kochav Defense Acquisition
+KDK|Kodiak AI
+KGS|Kodiak Gas Services
+KOD|Kodiak Sciences
+KSS|Kohl's
+KGEI|Kolibri Global Energy
+PHG|Koninklijke Philips NY Registry Shares
+KTB|Kontoor Brands
+KOPN|Kopin
+KOP|Koppers
+KEP|Korea Electric Power
+KFY|Korn Ferry
+KRNT|Kornit Digital
+KRRO|Korro Bio
+KRSA|Korsana Biosciences
+KOS|Kosmos Energy
+KOSS|Koss
+KTOS|Kratos Defense & Security Solutions
+DNUT|Krispy Kreme
+KR|Kroger
+KRO|Kronos Worldwide
+KRYS|Krystal Biotech
+KLIC|Kulicke and Soffa Industries
+KURA|Kura Oncology
+KRUS|Kura Sushi USA
+KUST|Kustom Entertainment
+KYIV|Kyivstar
+KYMR|Kymera Therapeutics
+KD|Kyndryl
+KYNB|Kyntra Bio
+KYTX|Kyverna Therapeutics
+FSTR|L.B. Foster
+LHX|L3Harris Technologies
+LASE|LASE
+LTM|LATAM Airlines
+LBRX|LB Pharmaceuticals
+LCII|LCI Industries
+LCNB|LCNB
+LFS|LEIFRAS
+LNSR|LENSAR
+LENZ|LENZ Therapeutics
+LPL|LG Display AMERICAN DEPOSITORY SHARES
+LGIH|LGI Homes
+LGL|LGL
+LIS|LIS Technologies
+LKQ|LKQ
+LOBO|LOBO TECHNOLOGIES
+LPLA|LPL Financial
+YHC|LQR House
+LXU|LSB Industries
+LYTS|LSI Industries
+LTC|LTC Properties
+LZMH|LZ Technology
+LZB|La-Z-Boy Incorporated
+LAFA|LaFayette Acquisition
+LH|Labcorp
+LADR|Ladder Capital
+ZKP|Lafayette Digital Acquisition I
+LSF|Laird Superfood
+LSBK|Lake Shore Bancorp
+LKSP|Lake Superior Acquisition
+LKFT|Lakefront Biotherapeutics
+LKFN|Lakeland Financial
+LAKE|Lakeland Industries
+LCCC|Lakeshore Acquisition III
+LABT|Lakewood-Amedex Biotherapeutics
+LRCX|Lam Research
+LAMR|Lamar Advertising
+LW|Lamb Weston
+LB|LandBridge
+LARK|Landmark Bancorp
+LE|Lands' End
+LSTR|Landstar System
+LTRN|Lantern Pharma
+LNTH|Lantheus
+LTRX|Lantronix
+LANV|Lanvin
+LNZA|LanzaTech Global
+LGO|Largo
+LRMR|Larimar Therapeutics
+LVS|Las Vegas Sands
+SWIM|Latham
+LTGO|Latigo Biotherapeutics
+LSCC|Lattice Semiconductor
+LPAA|Launch One Acquisition
+LPBB|Launch Two Acquisition
+LPCV|Launchpad Cadenza Acquisition I
+LAUR|Laureate Education
+LAZ|Lazard
+LMAT|LeMaitre Vascular
+LEDR|Leader's Advantage Acquisition
+LFAC|Leapfrog Acquisition
+LEA|Lear
+LEE|Lee Enterprises, Incorporated
+LGCY|Legacy Education
+LEGH|Legacy Housing
+LZ|LegalZoom.com
+LEGO|Legato Merger IV
+LGN|Legence
+LEGN|Legend Biotech
+LDOS|Leidos
+LSE|Leishen Energy
+LMND|Lemonade
+TREE|LendingTree
+LEN|Lennar
+LII|Lennox International
+LONA|LeonaBio
+DRS|Leonardo DRS
+LSAK|Lesaka Technologies
+LEVI|Levi Strauss &
+LEXX|Lexaria Bioscience
+LXEO|Lexeo Therapeutics
+LXRX|Lexicon Pharmaceuticals
+LX|LexinFintech
+LI|Li Auto
+LBGJ|Li Bang International
+LHSW|Lianhe Sowell International
+GLIBA|Liberty Capital
+DETX|Liberty Defense
+LBRT|Liberty Energy
+LBTYA|Liberty Global
+LILA|Liberty Latin America
+LLYVA|Liberty Live
+FWONA|Liberty Media
+LICN|Lichen International
+LTH|Life Time
+LIF|Life360
+LFMD|LifeMD
+LFST|LifeStance Health
+LFCR|Lifecore Biomedical
+LCUT|Lifetime Brands
+LFVN|Lifevantage
+LFWD|Lifeward
+LWAY|Lifeway Foods
+LZM|Lifezone Metals
+LFTO|Liftoff Mobile
+LGND|Ligand Pharmaceuticals Incorporated
+LITB|LightInTheBox
+LPTH|LightPath Technologies
+LWAC|LightWave Acquisition
+LTBR|Lightbridge
+LSPD|Lightspeed Commerce Subordinate Voting Shares
+LWLG|Lightwave Logic
+LMB|Limbach
+LIMN|Liminatus Pharma
+LMNR|Limoneira
+LINC|Lincoln Educational Services
+LECO|Lincoln Electric
+LCLN|Lincoln International
+LNC|Lincoln National
+LIND|Lindblad Expeditions
+LIN|Linde
+LNN|Lindsay
+LINE|Lineage
+LCTX|Lineage Cell Therapeutics
+UZX|Linkage Global
+LNKS|Linkers Industries
+LHAI|Linkhome
+LGHL|Lion
+LCU|Lion Copper
+CUB|Lionheart
+LION|Lionsgate Studios
+LPCN|Lipocine
+LIQT|LiqTech International
+LQDA|Liquidia
+LQDT|Liquidity Services
+LSTA|Lisata Therapeutics
+LITS|Lite Strategy
+LAD|Lithia Motors
+LAC|Lithium Americas
+LAR|Lithium Argentina
+LFUS|Littelfuse
+LIVN|LivaNova
+LYV|Live Nation Entertainment
+LOVI|Live Oak Acquisition VI
+LOB|Live Oak Bancshares
+LIVE|Live Ventures Incorporated
+LVO|LiveOne
+LXEH|Lixiang Education
+LYG|Lloyds Banking
+LOAR|Loar
+LCFY|Locafy
+LMT|Lockheed Martin
+L|Loews
+LGPS|LogProstyle
+LPA|Logistic Properties of the Americas
+LOGI|Logitech International
+LOMA|Loma Negra Compania Industrial Argentina Sociedad Anonima ADS
+FOIL|Londian Wason New Energy Tech
+LTGR|Long Table Growth
+LGVN|Longeveron
+LOOP|Loop Industries
+LOT|Lotus Technology
+LPX|Louisiana-Pacific
+LOW|Lowe's Companies
+LGCL|Lucas GC
+LCID|Lucid
+LUCD|Lucid Diagnostics
+LUCK|Lucky Strike Entertainment
+LUD|Luda Technology
+LU|Lufax
+LVLU|Lulu's Fashion Lounge
+LUMN|Lumen Technologies
+LFT|Lument Finance Trust
+LITE|Lumentum
+LMRI|Lumexa Imaging
+LUXE|LuxExperience B.V
+LYCA|Lycia Therapeutics
+LYEL|Lyell Immunopharma
+LYFT|Lyft
+LYNX|Lyntris
+LYB|LyondellBasell Industries NV
+MEVO|M Evo Global Acquisition II
+MTB|M&T Bank
+MPTI|M-tron Industries
+MHO|M/I Homes
+MBVI|M3-Brigade Acquisition VI
+MTSI|MACOM Technology Solutions
+MAIA|MAIA Biotechnology
+MARA|MARA
+MBI|MBIA
+MBX|MBX Biosciences
+MBAI|MBody AI
+MDA|MDA Space
+MDBH|MDB Capital, LLC
+MDU|MDU Resources
+MDXH|MDxHealth SA
+MED|MEDIFAST
+MRM|MEDIROM Healthcare Technologies
+MFA|MFA Financial
+MGEE|MGE Energy
+MTG|MGIC Investment
+MGM|MGM Resorts International
+MNDO|MIND C.T.I
+MIND|MIND Technology
+MNSO|MINISO
+MIRA|MIRA Pharmaceuticals
+MKDW|MKDWELL Tech
+MKSI|MKS
+MTC|MMTec
+MNTN|MNTN
+MOGU|MOGU
+MZYX|MOZAYYX Acquisition
+MP|MP Materials
+MSA|MSA Safety Incorporated
+MSM|MSC Industrial Direct
+MSCI|MSCI
+MSGK|MSG Knickerbockers
+MSGR|MSG Rangers
+MWA|MUELLER WATER PRODUCTS
+MVBF|MVB Financial
+MYRG|MYR
+MAAS|Maase
+MKZR|MacKenzie Realty Capital
+MAC|Macerich
+MGNX|MacroGenics
+M|Macy's
+MAIR|Madison Air Solutions
+MSGE|Madison Square Garden Entertainment
+MDGL|Madrigal Pharmaceuticals
+MEGL|Magic Empire Global
+MGA|Magna International
+MX|Magnachip Semiconductor
+MAGN|Magnera
+MGNI|Magnite
+MAGH|Magnitude International
+MGY|Magnolia Oil & Gas
+MGYR|Magyar Bancorp
+MAIN|Main Street Capital
+MNSB|MainStreet Bancshares
+MSS|Maison Solutions
+MMYT|MakeMyTrip
+MAKO|Mako Mining
+MBUU|Malibu Boats
+MAMA|Mama's Creations
+TUSK|Mammoth Energy Services
+MGRX|Mangoceuticals
+MANH|Manhattan Associates
+LOAN|Manhattan Bridge Capital
+MTW|Manitowoc
+MNKD|MannKind
+MTEX|Mannatech, Incorporated
+MAN|ManpowerGroup
+MFC|Manulife Financial
+MPLT|MapLight Therapeutics
+CART|Maplebear
+MBBC|Marathon Bancorp
+MPC|Marathon Petroleum
+MRVI|Maravai LifeSciences
+MCHX|Marchex
+MCS|Marcus
+MMI|Marcus & Millichap
+MRX|Marex
+MTEK|Maris-Tech
+MKL|Markel
+MRKR|Marker Therapeutics
+MTAK|Market Technology Acquisition
+MKTW|MarketWise
+MQ|Marqeta
+MAR|Marriott International
+VAC|Marriott Vacations Worldwide
+MRSH|Marsh
+MRTN|Marten Transport
+MRT|Marti Technologies
+MLM|Martin Marietta Materials
+MRVL|Marvell Technology
+MWYN|Marwynn
+MTZ|MasTec
+MAS|Masco
+FFTT|Masonglory
+MAMO|Massimo
+MHH|Mastech Digital
+MB|MasterBeef
+MBC|MasterBrand
+MCFT|MasterCraft Boat
+MA|Mastercard Incorporated
+MTDR|Matador Resources
+MTCH|Match
+MTLS|Materialise NV
+MTRN|Materion
+MTNB|Matinas Biopharma
+MATV|Mativ
+MTRX|Matrix Service
+MATX|Matson
+MAT|Mattel
+MATW|Matthews International
+MLP|Maui Land & Pineapple
+MXCT|MaxCyte
+MXL|MaxLinear
+MMS|Maximus
+MINE|Mayfair Gold
+MEC|Mayville Engineering
+MYX|Maywood Acquisition 2
+MAZE|Maze Therapeutics
+MKC|McCormick &, Incorporated
+MCD|McDonald's
+MUX|McEwen
+MGRC|McGrath RentCorp
+MH|McGraw Hill
+MCK|McKesson
+MKLY|McKinley Acquisition
+MCHB|Mechanics Bancorp
+MDRR|Medalist Diversified
+MFIN|Medallion Financial
+MDWD|MediWound
+MAX|MediaAlpha
+MDIA|Mediaco
+MPT|Medical Properties Trust common stock
+MNOV|MediciNova
+MDCX|Medicus Pharma
+MDLN|Medline
+MEDP|Medpace
+MDT|Medtronic
+MGRT|Mega Fortune
+MPU|Mega Matrix
+MGN|Megan
+MGTX|MeiraGTx
+WNW|Meiwu Technology
+MLCO|Melco Resorts & Entertainment
+MTRI|Mentari Therapeutics
+MELI|MercadoLibre
+MBWM|Mercantile Bank
+MRCO|Mercator Acquisition
+MBIN|Merchants Bancorp
+MRK|Merck &
+MCY|Mercury General
+MRCY|Mercury Systems
+MREO|Mereo BioPharma
+MRBK|Meridian
+MIAC|Meridian3 Industrials Acquisition
+MMSI|Merit Medical Systems
+MTH|Meritage Homes
+MRLN|Merlin
+MLAB|Mesa Laboratories
+MTR|Mesa Royalty Trust
+MSB|Mesabi Trust
+MESH|Meshflow Acquisition
+MESO|Mesoblast
+MET|MetLife
+META|Meta Platforms
+MTVA|MetaVia
+MGX|Metagenomi Therapeutics
+MTA|Metalla Royalty & Streaming
+MTUS|Metallus
+MATH|Metalpha Technology
+MTAL|Metals Acquisition II
+MEOH|Methanex
+MEI|Methode Electronics
+MCBS|MetroCity Bankshares
+MCB|Metropolitan Bank
+MTD|Mettler-Toledo International
+MXC|Mexco Energy
+MDXG|MiMedx
+INKT|MiNK Therapeutics
+MIAX|Miami International
+MLGO|MicroAlgo
+HOLO|MicroCloud Hologram
+MVIS|MicroVision
+MBOT|Microbot Medical
+MCHP|Microchip Technology Incorporated
+MU|Micron Technology
+MCRP|Micropolis AI Robotics
+MSFT|Microsoft
+MVST|Microvast
+MWC|Micware
+MPB|Mid Penn Bancorp
+MAA|Mid-America Apartment Communities
+MSEX|Middlesex Water
+MFP|Midera Food Processing
+MSBI|Midland States Bancorp
+MIST|Milestone Pharmaceuticals
+MLSS|Milestone Scientific
+MGIH|Millennium International
+MLR|Miller Industries
+MLKN|MillerKnoll
+TIGO|Millicom International Cellular
+MRP|Millrose Properties
+MMTX|Miluna Acquisition
+MF|MindForge
+HYFT|MindWalk
+MTX|Minerals Technologies
+MLYS|Mineralys Therapeutics
+NERV|Minerva Neurosciences
+MTEN|Mingteng International
+MMED|MiniMed
+MIR|Mirion Technologies
+MIRM|Mirum Pharmaceuticals
+AVO|Mission Produce
+MG|Mistras
+MITK|Mitek Systems
+MUFG|Mitsubishi UFJ Financial
+MMA|Mixed Martial Arts
+MFG|Mizuho Financial Sponosred ADR
+MOBI|Mobia Medical
+BEEP|Mobile Infrastructure
+MNDR|Mobile-health Network Solutions
+MBLY|Mobileye Global
+MOB|Mobilicom
+MBGL|Mobility Global
+MOBX|Mobix Labs
+MDRN|Modern Mining Technology
+MRNA|Moderna
+MOD|Modexus Solutions
+MODD|Modular Medical
+MC|Moelis &
+MHK|Mohawk Industries
+MOLN|Molecular Partners
+MBRX|Moleculin Biotech
+MOH|Molina Healthcare
+TAP|Molson Coors Beverage
+MNTS|Momentus
+MCRI|Monarch Casino & Resort
+MDLZ|Mondelez International
+MNY|MoneyHero
+MDB|MongoDB
+MPWR|Monolithic Power Systems
+MNPR|Monopar Therapeutics
+MNRO|Monro
+MNST|Monster Beverage
+MNTK|Montauk Renewables
+GLUE|Monte Rosa Therapeutics
+MCO|Moody's
+MOG.A|Moog
+MLTX|MoonLake Immunotherapeutics
+MS|Morgan Stanley
+MORN|Morningstar
+MOS|Mosaic
+MPAA|Motorcar Parts of America
+MSI|Motorola Solutions
+MSGM|Motorsport Games
+MLCI|Mount Logan Capital
+MCAH|Mountain Crest Acquisition 6
+MLAA|Mountain Lake Acquisition II
+MOV|Movado
+MITQ|Moving iMage Technologies
+MLI|Mueller Industries
+MWG|Multi Ways
+MSAI|MultiSensor AI
+MRNO|Murano Global Investments
+MUR|Murphy Oil
+MUSA|Murphy USA
+MBIO|Mustang Bio
+MUZE|Muzero Acquisition
+MYSZ|My Size
+MYE|Myers Industries
+MYND|Mynd.ai
+MYO|Myomo
+MYGN|Myriad Genetics
+MYSE|Myseum.AI
+NABL|N-able
+NC|NACCO Industries
+NNOX|NANO-X IMAGING
+NSSC|NAPCO Security Technologies
+NBBK|NB Bancorp
+NBTB|NBT Bancorp
+NATL|NCR Atleos
+VYX|NCR Voyix
+NPWR|NET Power
+NTCL|NETCLASS TECHNOLOGY
+NTGR|NETGEAR
+NTWK|NETSOL Technologies
+MI|NFT
+NODK|NI
+NICE|NICE
+NIO|NIO American depositary shares, each  representing one
+NIPG|NIP
+NIQ|NIQ Global Intelligence
+NL|NLI
+NMIH|NMI
+NMP|NMP Acquisition
+NNBR|NN
+NNN|NNN REIT
+NOMA|NOMADAR
+NOV|NOV
+NVX|NOVONIX
+NPKI|NPK International
+NRC|NRC Health
+NRG|NRG Energy
+NRXP|NRX Pharmaceuticals
+NVEC|NVE
+NVDA|NVIDIA
+NVR|NVR
+NWPX|NWPX Infrastructure
+NXPI|NXP Semiconductors
+NAAS|NaaS Technology
+NBR|Nabors Industries
+NAKA|Nakamoto
+NAMM|Namib Minerals
+NNDM|Nano Dimension
+NA|Nano Labs
+NNE|Nano Nuclear Energy
+NNVC|NanoViricides
+NBTX|Nanobiotix
+NARA|Narragansett Bancorp
+NDAQ|Nasdaq
+NSRX|Nasus Pharma
+NWG|NatWest
+NTRA|Natera
+NBHC|National Bank
+NKSH|National Bankshares
+FIZZ|National Beverage
+NACB|National Capital Bancorp
+NCMI|National CineMedia
+NESR|National Energy Services Reunited
+NFG|National Fuel Gas
+NGG|National Grid Transco National Grid
+NHI|National Health Investors
+NHC|National HealthCare
+NHP|National Healthcare Properties
+NPK|National Presto Industries
+EYE|National Vision
+NAII|Natural Alternatives International
+NGS|Natural Gas Services
+NGVC|Natural Grocers by Vitamin Cottage
+NHTC|Natural Health Trends
+NRP|Natural Resource Partners LP Partnership
+NATR|Nature's Sunshine Products
+NTZ|Natuzzi S.p.A
+KITT|Nauticus Robotics
+NAUT|Nautilus Biotechnology
+NAVN|Navan
+NAVI|Navient
+NVGS|Navigator Gas
+NVTS|Navitas Semiconductor
+NYAX|Nayax
+NTHI|NeOnc Technologies
+NBIS|Nebius
+NXH|Neighborhood Intelligence
+NKTR|Nektar Therapeutics
+NNI|Nelnet
+NCI|Neo-Concept International
+NEO|NeoGenomics
+NEOV|NeoVolta
+NEOG|Neogen
+NEON|Neonode
+NEPH|Nephros
+NP|Neptune Insurance
+NRDS|NerdWallet
+NRDY|Nerdy
+NGEN|NervGen Pharma
+NLOP|Net Lease Office Properties
+NTAP|NetApp
+NTES|NetEase
+NTST|NetSTREIT
+NTCT|NetScout Systems
+NCPL|Netcapital
+NFLX|Netflix
+NLST|Netlist
+NTSK|Netskope
+NTIP|Network-1 Technologies
+NMRA|Neumora Therapeutics
+NEUP|Neuphoria Therapeutics
+NRXS|Neuraxis
+NMTC|NeuroOne Medical Technologies
+NRSN|NeuroSense Therapeutics
+NBIX|Neurocrine Biosciences
+NGNE|Neurogene
+STIM|Neuronetics
+NPCE|Neuropace
+LIME|Neutron
+NWAX|New America Acquisition I
+NCEW|New Century Logistics
+GBR|New Concept Energy
+NUAI|New Era Energy & Digital
+NFE|New Fortress Energy
+NFGC|New Found Gold
+HOVR|New Horizon Aircraft
+NMFC|New Mountain Finance
+EDU|New Oriental Education & Technology
+NEWP|New Pacific Metals
+NPAC|New Providence Acquisition III
+NYT|New York Times
+NAMS|NewAmsterdam Pharma
+NIVF|NewGen Global
+NHIV|NewHold Investment IV
+NJR|NewJersey Resources
+NEU|NewMarket
+NBRG|Newbridge Acquisition
+NTWO|Newbury Street II Acquisition
+NCEL|NewcelX
+NEGG|Newegg Commerce
+NWL|Newell Brands
+NMRK|Newmark
+NEM|Newmont
+NWS|News
+NMAX|Newsmax
+NEWT|NewtekOne
+NWTG|Newton Golf
+NXGL|NexGel
+NEXM|NexMetals Mining
+NXDT|NexPoint Diversified Real Estate Trust
+NREF|NexPoint Real Estate Finance
+NXRT|NexPoint Residential Trust
+NEXA|Nexa Resources
+NXL|Nexalin Technology
+NXTS|Nexentis Technologies
+NEXR|Nexera Technologies
+NXE|Nexgen Energy
+DPU|Nexpu
+NXST|Nexstar Media
+NXTT|Next Technology
+NXB|NextBoat
+NEXT|NextDecade
+NEE|NextEra Energy
+NN|NextNav
+NXPL|NextPlat
+NTRP|NextTrip
+NXDR|Nextdoor
+NXT|Nextpower
+NXAT|Nexus Advanced Technologies
+NEXN|Nexxen International
+NI|NiSource
+NAGE|Niagen Bioscience
+NICM|Nicola Mining
+NIC|Nicolet Bankshares
+NKE|Nike
+NIKI|Niki BioSolutions
+NINE|Nine Energy Service
+NB|NioCorp Developments
+NIU|Niu Technologies
+NIXX|Nixxy
+NKTX|Nkarta
+NOAH|Noah
+NE|Noble A
+NCRA|Nocera
+NOK|Nokia
+NOMD|Nomad Foods
+NMAD|Nomad Power Solutions
+NMR|Nomura ADR
+NDLS|Noodles &
+NAT|Nordic American Tankers
+NORD|Nordicus Partners
+NDSN|Nordson
+NSC|Norfolk Southern
+NSYS|Nortech Systems Incorporated
+NOA|North American Construction
+NRT|North European Oil Royality Trust
+NECB|NorthEast Community Bancorp
+NSTR|NorthStar Earth & Space Enterprises
+NSAI|NorthStrive Acquisition I
+NBN|Northeast Bank
+NAK|Northern Dynasty Minerals
+NOG|Northern Oil and Gas
+NTIC|Northern Technologies International
+NTRS|Northern Trust
+NPB|Northpointe Bancshares
+NRIM|Northrim BanCorp
+NOC|Northrop Grumman
+NWBI|Northwest Bancshares
+NWN|Northwest Natural
+NCLH|Norwegian Cruise Line
+NWFL|Norwood Financial
+NMG|Nouveau Monde Graphite
+NVMI|Nova
+NVA|Nova Minerals
+NBP|NovaBridge Biosciences
+NG|NovaGold Voting
+NOVT|Novanta
+NVS|Novartis
+NVAX|Novavax
+NVO|Novo Nordisk A/S
+NVCR|NovoCure
+NTH|Nth Cycle
+NU|Nu
+NUS|Nu Skin Enterprises
+NCNA|NuCana
+SMR|NuScale Power
+NUE|Nucor
+NUR|Nuran Wireless
+NRIX|Nurix Therapeutics
+NTNX|Nutanix
+NUTX|Nutex Health
+NTRB|Nutriband
+NTR|Nutrien
+NUVB|Nuvation Bio
+NVCT|Nuvectis Pharma
+NCDL|Nuveen Churchill Direct Lending
+NXP|Nuveen Select Tax Free Income Portfolio
+NUWE|Nuwellis
+NYXH|Nyxoah SA
+ORLY|O'Reilly Automotive
+OI|O-I Glass
+OWLS|OBOOK
+ODD|ODDITY Tech
+OFAL|OFA
+OFG|OFG Bancorp
+OGE|OGE Energy
+OIO|OIO
+OKYO|OKYO Pharma
+OMSE|OMS Energy Technologies
+ON|ON Semiconductor
+OGS|ONE Gas
+ONEN|ONE Nuclear Energy
+OKE|ONEOK
+OPBK|OP Bancorp
+OPAL|OPAL Fuels
+OPLN|OPENLANE
+OR|OR Royalties
+IX|ORIX
+OSTX|OS Therapies Incorporated
+OSIS|OSI Systems
+OTGA|OTG Acquisition I
+OUT|OUTFRONT Media
+OAKH|Oak Hill Bio
+OVLY|Oak Valley Bancorp
+OACC|Oaktree Acquisition III Life Sciences
+OTLY|Oatly AB
+OBE|Obsidian Energy
+OBX|Obsidian Therapeutics
+OXY|Occidental Petroleum
+OCAC|Ocean Capital Acquisition
+OPTT|Ocean Power Technologies
+OCFC|OceanFirst Financial
+OCLT|OceanLight Acquisition
+OGC|OceanaGold
+OII|Oceaneering International
+OHAC|Oceanhawk Acquisition
+OCTV|Octave Intelligence
+OSG|Octave Specialty
+OCGN|Ocugen
+OCUL|Ocular Therapeutix
+OCS|Oculis
+ODYS|Odysight.ai
+ODTX|Odyssey Therapeutics
+OPAD|Offerpad Solutions
+OPI|Office Properties Income Trust
+OVBC|Ohio Valley Banc
+OMSW|Ohmyswift
+OIS|Oil States International
+ODC|Oil-Dri Of America
+ECO|Okeanis Eco Tankers
+OKLO|Oklo
+OKTA|Okta
+ODFL|Old Dominion Freight Line
+ONB|Old National Bancorp
+ORI|Old Republic International
+OSBC|Old Second Bancorp
+OLMA|Olema Oncology
+OLOX|Olenox Industries
+OLN|Olin
+OLLI|Ollie's Bargain Outlet
+OMDA|Omada Health
+OFLX|Omega Flex
+OHI|Omega Healthcare Investors
+OMER|Omeros
+OABI|OmniAb
+OMCL|Omnicell
+OMC|Omnicom
+ONON|On
+OKUR|OnKure Therapeutics
+OFRM|Once Upon a Farm, PBC
+ONCY|Oncolytics Biotech
+ONCO|Onconetix
+ONDS|Ondas
+OLP|One Liberty Properties
+OSS|One Stop Systems
+YDDL|One and One Green Technologies
+ONEG|OneConstruction
+OIM|OneIM Acquisition
+OMF|OneMain
+ONMD|OneMedNet
+OSW|OneSpaWorld
+OSPN|OneSpan
+ONEW|OneWater Marine
+ONFO|Onfolio
+ONIT|Onity
+ONT|Onterris
+ONTO|Onto Innovation
+OOMA|Ooma
+OTEX|Open Text
+OPNW|OpenWorld
+OPEN|Opendoor Technologies
+OPRA|Opera
+OPK|Opko Health
+OPRT|Oportun Financial
+OPFI|OppFi
+OPY|Oppenheimer
+OBMT|Opportunity Bancorp
+OPXS|Optex Systems
+OPHI|OptiPhi Computing
+OCC|Optical Cable
+OPTH|Optimi Health
+OPRX|OptimizeRx
+OPTU|Optimum Communications
+OPHC|OptimumBank
+OPCH|Option Care Health
+IRD|Opus Genetics
+OSUR|OraSure Technologies
+ORCL|Oracle
+OGEN|Oragenics
+ORMP|Oramed Pharmaceuticals
+OBT|Orange County Bancorp
+ORKT|Orangekloud Technology
+OBIO|Orchestra BioMed
+ORC|Orchid Island Capital
+OGI|Organigram Global
+ORGO|Organogenesis
+ORIC|Oric Pharmaceuticals
+OCG|Oriental Culture
+SEED|Origin Agritech
+OBK|Origin Bancorp
+ORIQ|Origin Investment I
+OEC|Orion
+ORIO|Orion Digital
+OESX|Orion Energy Systems
+ONL|Orion Properties
+OIG|Orion180 Insurance
+ORA|Ormat Technologies
+ORRF|Orrstown Financial Services
+KIDS|OrthoPediatrics
+OFIX|Orthofix Medical
+ORKA|Oruka Therapeutics
+OSCR|Oscar Health
+OSK|Oshkosh (Holding Company)Common Stock
+OGG|Osisko Gold
+OSPR|Osprey Acquisition III
+OST|Ostin Technology
+OTIS|Otis Worldwide
+OTTR|Otter Tail
+OBAI|Our Bond
+OUST|Ouster
+POWW|Outdoor
+OTLK|Outlook Therapeutics
+OM|Outset Medical
+OVID|Ovid Therapeutics
+OVV|Ovintiv
+OC|Owens Corning
+OWLT|Owlet
+OXBR|Oxbridge Re
+OXM|Oxford Industries
+OBA|Oxley Bridge Acquisition
+OYSE|Oyster Enterprises II Acquisition
+PIII|P3 Health Partners
+PCAR|PACCAR
+PACS|PACS
+PAMT|PAMT
+PAR|PAR Technology
+PAVM|PAVmed
+PBF|PBF Energy
+PBT|PBT Land and Minerals
+CNXN|PC Connection
+PCB|PCB Bancorp
+PDD|PDD
+PDFS|PDF Solutions
+PDSB|PDS Biotechnology
+PENN|PENN Entertainment
+PHIN|PHINIA
+PJT|PJT Partners
+MYPS|PLAYSTUDIOS
+PHI|PLDT
+PMA|PMA Graphene Technology
+ELAB|PMGC
+PMVP|PMV Pharmaceuticals
+PN|PN Smart Energy
+PNC|PNC Financial Services
+POET|POET Technologies
+POM|POMDOCTOR
+PKX|POSCO
+PPG|PPG Industries
+PPL|PPL
+PYT|PPlus Tr GSC-2 Tr Ctf Fltg Rate
+PRAA|PRA
+PRFX|PRF Technologies
+PRCT|PROCEPT BioRobotics
+PRG|PROG
+PSIG|PS International
+TLK|PT Telekomunikasi Indonesia, Tbk
+PTC|PTC
+PTCT|PTC Therapeutics
+ZYN|PTL
+PVH|PVH
+PACB|Pacific Biosciences of California
+PCG|Pacific Gas & Electric
+PKG|Packaging of America
+PAGS|PagSeguro Digital
+PGY|Pagaya Technologies
+PD|PagerDuty
+PLTR|Palantir Technologies
+PTN|Palatin Technologies
+PALI|Palisade Bio
+PDYN|Palladyne AI
+PSBD|Palmer Square Capital BDC
+PANW|Palo Alto Networks
+PALO|Paloma Acquisition I
+PLMR|Palomar
+PVLA|Palvella Therapeutics
+PAM|Pampa Energia
+PAAS|Pan American Silver
+PANL|Pangaea Logistics Solutions
+PGAC|Pantages Capital Acquisition
+PZZA|Papa John's International
+PARR|Par Pacific
+PRZO|ParaZero Technologies
+PBLS|Parabilis Medicines
+PARA|Parabolic Technologies
+PAAI|Paradium.AI
+PZG|Paramount Gold Nevada
+PAVS|Paranovus Entertainment Technology
+PKE|Park Aerospace
+PARK|Park Dental Partners
+BYAH|Park Ha Biological Technology
+PK|Park Hotels & Resorts
+PRK|Park National
+PKOH|Park-Ohio
+PKBK|Parke Bancorp
+PH|Parker-Hannifin
+PSN|Parsons
+KTTA|Pasithea Therapeutics
+PSQL|Pasqal SA
+PBHC|Pathfinder Bancorp
+CASH|Pathward Financial
+PAX|Patria Investments
+PATK|Patrick Industries
+PTAC|Patriot Acquisition
+PNBK|Patriot National Bancorp
+PTRN|Pattern
+PTEN|Patterson-UTI Energy
+PYPL|PayPal
+PAYP|PayPay
+PAYX|Paychex
+PAYC|Paycom Software
+PCTY|Paylocity
+PAY|Paymentus
+PAYO|Payoneer Global
+PSFE|Paysafe
+PAYS|Paysign
+BTU|Peabody Energy
+PECE|Peace Acquisition
+PGC|Peapack-Gladstone Financial
+PDCC|Pearl Diver Credit
+PSO|Pearson
+PEB|Pebblebrook Hotel Trust
+PED|Pedevco
+MD|Pediatrix Medical
+PEGA|Pegasystems
+PLGO|Pelagos Insurance Capital
+PLCI|Pelican Acquisition II
+PTON|Peloton Interactive
+PTHS|Pelthos Therapeutics
+PBA|Pembina Pipeline
+PENG|Penguin Solutions
+PFLT|PennantPark Floating Rate Capital
+PNNT|PennantPark Investment
+PFSI|PennyMac Financial Services
+PMT|PennyMac Mortgage Investment Trust
+PAG|Penske Automotive
+PNR|Pentair
+PEN|Penumbra
+PPLI|People Incorporated
+PEBO|Peoples Bancorp
+PEBK|Peoples Bancorp of North Carolina
+PFIS|Peoples Financial Services
+PEPG|PepGen
+PEP|PepsiCo
+PRSO|Peraso
+PRDO|Perdoceo Education
+PWP|Perella Weinberg Partners
+PFGC|Performance Food
+PSHG|Performance Shipping
+PRM|Perimeter
+PMTR|Perimeter Acquisition I
+PERI|Perion Network
+PESI|Perma-Fix Environmental Services
+PPIH|Perma-Pipe International
+PR|Permian Resources
+PPTA|Perpetua Resources
+PDC|Perpetuals.com
+PRGO|Perrigo
+PS|Pershing Square
+PSUS|Pershing Square USA
+CATX|Perspective Therapeutics
+PETS|PetMed Express
+WOOF|Petco Health and Wellness
+PBR|Petroleo Brasileiro Petrobras ADS
+PFE|Pfizer
+POAS|Phaos Technology
+PMCB|PharmaCyte  Biotech
+PHAR|Pharming
+PHVS|Pharvaris
+PHAT|Phathom Pharmaceuticals
+PFX|PhenixFIN
+PAHC|Phibro Animal Health
+PM|Philip Morris International
+PSX|Phillips 66
+PECO|Phillips Edison &
+PHIO|Phio Pharmaceuticals
+PHOE|Phoenix Asia
+PXED|Phoenix Education Partners
+FENG|Phoenix New Media
+PLAB|Photronics
+PHR|Phreesia
+PHUN|Phunware
+PICS|PicS
+PMI|Picard Medical
+PCLA|PicoCELA
+PDM|Piedmont Realty Trust
+PPC|Pilgrim's Pride
+PAXG|Pine Tree Acquisition
+PTIV|Pineapple Financial
+PASW|Ping An Biomedical
+PNAQ|Pinnacle Acquisition
+PNFP|Pinnacle Financial Partners
+PFAI|Pinnacle Food
+PNW|Pinnacle West Capital
+PINS|Pinterest
+PACH|Pioneer Acquisition I
+PBFS|Pioneer Bancorp
+PPSI|Pioneer Power Solutions
+PIPR|Piper Sandler Companies
+PBI|Pitney Bowes
+PXLW|Pixelworks
+PAGP|Plains GP, L.P
+PLNT|Planet Fitness
+PLAG|Planet Green
+YIBO|Planet Image International
+PL|Planet Labs PBC
+PLG|Platinum Metals
+PLBY|Playboy
+PLTK|Playtika
+PLXS|Plexus
+PLRX|Pliant Therapeutics
+PLUG|Plug Power
+PLMK|Plum Acquisition IV
+PLBC|Plumas Bancorp
+PLUR|Pluri
+PLUN|Plutonian Acquisition II
+PLUT|Plutus Financial
+PODC|PodcastOne
+POLA|Polar Power
+PII|Polaris
+PLYX|Polaryx Therapeutics
+PSNY|Polestar Automotive UK
+PLBL|Polibeli
+PYPD|PolyPid
+PLRZ|Polyrizon
+PDLB|Ponce Financial
+PONO|Pono Capital Four
+PONY|Pony AI
+POOL|Pool
+CPOP|Pop Culture
+BPOP|Popular
+PRCH|Porch
+PTLO|Portillo's
+POR|Portland General Electric
+POST|Post
+PSTL|Postal Realty Trust
+POWL|Powell Industries
+PMAX|Powell Max
+POWI|Power Integrations
+PW|Power REIT
+PSIX|Power Solutions International
+POWB|PowerBank
+PWCM|PowerCompute
+AIOT|PowerFleet
+PWRL|Powerlaw
+PUSA|Powerus
+PTOR|Praetorian Acquisition
+PROP|Prairie Operating
+PRAX|Praxis Precision Medicines
+PGEN|Precigen
+PRPO|Precipio
+DTIL|Precision BioSciences
+PDS|Precision Drilling
+POCI|Precision Optics
+PLPC|Preformed Line Products
+PRLD|Prelude Therapeutics Incorporated
+PC|Premium Catering
+PRE|Prenetics Global
+FTW|Presidio Production
+SQFT|Presidio Property Trust
+PBH|Prestige Consumer Healthcare
+PRHI|Presurance
+PSMT|PriceSmart
+PRME|Prime Medicine
+PNRG|PrimeEnergy Resources
+PMEC|Primech
+PRI|Primerica
+FRST|Primis Financial
+PRMB|Primo Brands
+PRIM|Primoris Services
+BPRN|Princeton Bancorp
+PFG|Principal Financial
+PRTH|Priority Technology
+PBAM|Private Bancorp of America
+PRVA|Privia Health
+PDEX|Pro-Dex
+PCAP|ProCap Acquisition
+ACDC|ProFrac
+PROK|ProKidney
+PMN|ProMIS Neurosciences
+PUMP|ProPetro
+PRQR|ProQR Therapeutics
+PCSA|Processa Pharmaceuticals
+PCOR|Procore Technologies
+PG|Procter & Gamble
+PAAC|Proem Acquisition I
+IPDN|Professional Diversity Network
+PAL|Proficient Auto Logistics
+PROF|Profound Medical
+PFSA|Profusa
+PRGS|Progress Software
+PGR|Progressive
+PGNY|Progyny
+PLD|Prologis
+PPCB|Propanc Biopharma
+PB|Prosperity Bancshares
+PTGX|Protagonist Therapeutics
+PLX|Protalix BioTherapeutics
+TARA|Protara Therapeutics
+PRTA|Prothena
+PRLB|Proto Labs
+PROV|Provident Financial
+PFS|Provident Financial Services
+PRU|Prudential Financial
+PUK|Prudential Public
+PBM|Psyence Biomedical
+PUBM|PubMatic
+PPHC|Public Policy
+PEG|Public Service Enterprise Incorporated
+PSA|Public Storage
+LUNG|Pulmonx
+PLSE|Pulse Biosciences
+PLSM|Pulsenmore
+PHM|PulteGroup
+PBYI|Puma Biotechnology
+PCYO|Pure Cycle
+PCT|PureCycle Technologies
+PPBT|Purple Biotech
+PRPL|Purple Innovation
+PRSU|Pursuit Attractions and Hospitality
+PAII|Pyrophyte Acquisition II
+PYXS|Pyxis Oncology
+PXS|Pyxis Tankers
+QCLS|Q/C Technologies
+QTWO|Q2
+QTTB|Q32 Bio
+QCRH|QCR
+QADR|QDRO Acquisition
+QNBC|QNB
+QTI|QT Imaging
+QTEX|QTREX Quantum
+QCOM|QUALCOMM Incorporated
+QVCG|QVC
+QXO|QXO
+QFIN|Qfin
+QGEN|Qiagen
+Q|Qnity Electronics
+QUAD|Quad Graphics
+KWR|Quaker Houghton
+QLYS|Qualys
+NX|Quanex Building Products
+QNME|Quanome Technologies
+PWR|Quanta Services
+QTRX|Quanterix
+QNT|Quantinuum
+QMCO|Quantum
+QNTM|Quantum Biopharma
+QUBT|Quantum Computing
+QUCY|Quantum Cyber
+QLEP|Quantum Leap Acquisition
+QSPC|Quantum Space
+QXL|Quantum X Labs
+QNC|Quantum eMotion
+QSI|Quantum-Si Incorporated
+QS|QuantumScape
+QUMS|Quantumsphere Acquisition
+QSEA|Quartzsea Acquisition
+QRED|QuasarEdge Acquisition
+DGX|Quest Diagnostics Incorporated
+QRHC|Quest Resource
+QH|Quhuo
+QUIK|QuickLogic
+QDEL|QuidelOrtho
+QNST|QuinStreet
+QMLS|QumulusAI
+QNRX|Quoin Pharmaceuticals
+RBA|RB Global
+RBB|RBB Bancorp
+RBC|RBC Bearings Incorporated
+RICK|RCI Hospitality
+RCMT|RCM Technologies
+RGNX|REGENXBIO
+RELX|RELX
+REX|REX American Resources
+ALOY|REalloys
+RFAI|RF Acquisition II
+RFAM|RF Acquisition III
+RFIL|RF Industries
+RGCO|RGC Resources
+RH|RH
+RLI|RLI
+RLJ|RLJ Lodging Trust
+RLX|RLX Technology
+SHOT|RMG ML Sports
+RES|RPC
+RPM|RPM International
+RREV|RRE Ventures Acquisition
+RTB|RTB Digital
+RTX|RTX
+RUM|RUM
+RXO|RXO
+RYM|RYTHM
+RXT|Rackspace Technology
+RDNT|RadNet
+RDCM|Radcom
+RDN|Radian
+RLGT|Radiant Logistics
+RADX|Radiopharm Theranostics
+RDWR|Radware
+RFL|Rafael
+RVSN|Rail Vision
+RAIN|Rain Enhancement Technologies Holdco
+RNAQ|Rainier Acquisition
+RAL|Ralliant
+RL|Ralph Lauren
+METC|Ramaco Resources
+RMBS|Rambus
+RANG|Range Capital Acquisition
+RNGT|Range Capital Acquisition II
+RRC|Range Resources
+RNGR|Ranger Energy Services
+RANI|Rani Therapeutics
+ROC|Rank One Computing
+PACK|Ranpak
+RNTZ|Rantizo
+RPD|Rapid7
+RAPP|Rapport Therapeutics
+REA|Rare Earths Americas
+RAVE|Rave Restaurant
+RJF|Raymond James Financial
+RYAM|Rayonier Advanced Materials
+RYN|Rayonier REIT
+RNW|ReNew Energy Global
+RETO|ReTo Eco-Solutions
+RDI|Reading International
+RC|Ready Capital
+RMSG|Real Messenger
+REAX|Real REMAX
+O|Realty Income
+REBN|Reborn Coffee
+RCON|Recon Technology
+RECT|Rectitude
+RXRX|Recursion Pharmaceuticals
+RCAT|Red Cat
+RRBI|Red River Bancshares
+RRGB|Red Robin Gourmet Burgers
+RRR|Red Rock Resorts
+RDVT|Red Violet
+RCT|RedCloud
+RDDT|Reddit
+RDHL|Redhill Biopharma
+RDW|Redwire
+RWT|Redwood Trust
+REED|Reed's
+REF|Reformation
+RRX|Regal Rexnord
+RGC|Regencell Bioscience
+REG|Regency Centers
+REGN|Regeneron Pharmaceuticals
+RGNT|Regentis Biomaterials
+RM|Regional Management
+RF|Regions Financial
+RGS|Regis
+RNTX|Rein Therapeutics
+RGA|Reinsurance of America, Incorporated
+RITR|Reitar Logtech
+REKR|Rekor Systems
+RLAY|Relay Therapeutics
+RS|Reliance
+XGPU|Reliance Global
+RLMD|Relmada Therapeutics
+RELY|Remitly Global
+RMTX|Remix Therapeutics
+RENX|RenX Enterprises
+RNR|RenaissanceRe
+RNST|Renasant
+RTAC|Renatus Tactical Acquisition I
+RNXT|RenovoRx
+RENT|Rent the Runway
+RTO|Rentokil Initial
+RPAY|Repay
+RGEN|Repligen
+REPL|Replimune
+TRAK|ReposiTrak
+RJET|Republic Airways
+RBCAA|Republic Bancorp
+RDAG|Republic Digital Acquisition
+RPGL|Republic Power
+RSG|Republic Services
+RMD|ResMed
+RACD|Research Alliance IV
+RACV|Research Alliance V
+RSSS|Research Solutions
+RSVR|Reservoir Media
+REZI|Resideo Technologies
+RHLD|Resolute Management
+RML|Resolution Minerals
+RGP|Resources Connection
+QSR|Restaurant Brands International
+RTSN|Retension Pharmaceuticals
+RVP|Retractable Technologies
+REVB|Revelation Biosciences
+RVMD|Revolution Medicines
+RVLV|Revolve
+RVTY|Revvity
+REXR|Rexford Industrial Realty
+REYN|Reynolds Consumer Products
+RZLT|Rezolute
+RZLV|Rezolve AI
+RBKB|Rhinebeck Bancorp
+RYTM|Rhythm Pharmaceuticals
+RIBB|Ribbon Acquisition
+RBBN|Ribbon Communications
+KRSP|Rice Acquisition 3
+ANPA|Rich Sparkle
+RELL|Richardson Electronics
+RMBI|Richmond Mutual Bancorporation
+RR|Richtech Robotics
+RDNW|RideNow
+RPC|Ridgepost Capital
+RDGT|Ridgetech
+RIGL|Rigel Pharmaceuticals
+RGTI|Rigetti Computing
+REPX|Riley Exploration Permian
+RMNI|Rimini Street
+REI|Ring Energy
+RNG|RingCentral
+RIO|Rio Tinto
+RIOT|Riot Platforms
+RDAC|Rising Dragon Acquisition
+RSKD|Riskified
+RAC|Rithm Acquisition
+RITM|Rithm Capital
+RPT|Rithm Property Trust
+RCBC|River City Bank
+RVSB|Riverview Bancorp
+RIVN|Rivian Automotive
+RDZN|Roadzen
+RHI|Robert Half
+RBNE|Robin Energy
+HOOD|Robinhood Markets
+RBLX|Roblox
+AIIO|Robo.ai
+BOT|RoboStrategy
+RKT|Rocket Companies
+RKLB|Rocket Lab
+RKTO|Rocket One
+RCKT|Rocket Pharmaceuticals
+ROK|Rockwell Automation
+RMTI|Rockwell Medical
+RCKY|Rocky Brands
+RMCF|Rocky Mountain Chocolate Factory
+ROG|Rogers
+RCI|Rogers Communication
+ROIV|Roivant Sciences
+ROL|Rollins
+ROMA|Roma Green Finance
+DRDB|Roman DBDR Acquisition II
+ROOT|Root
+ROP|Roper Technologies
+ROST|Ross Stores
+RY|Royal Bank Of Canada
+RCL|Royal Caribbean Cruises
+RGLD|Royal Gold
+RMCO|Royalty Management
+RPRX|Royalty Pharma
+RGT|Royce Global Trust
+RMT|Royce Micro-Cap Trust
+RVT|Royce Small-Cap Trust
+RZAI|Roze AI
+RUBI|Rubico
+RBRK|Rubrik
+RWAY|Runway Growth Finance
+RUSHA|Rush Enterprises
+RSI|Rush Street Interactive
+RXST|RxSight
+RYAN|Ryan Specialty
+RYAAY|Ryanair
+RYDE|Ryde
+R|Ryder System
+RYZ|Ryerson
+RHP|Ryman Hospitality Properties
+SPGI|S&P Global
+STBA|S&T Bancorp
+SABS|SAB Biotherapeutics
+SAGT|SAGTEC GLOBAL
+SAIH|SAIHEAT
+SGRX|SANGRIX
+SNWV|SANUWAVE Health
+SAP|SAP ADS
+SBFG|SB Financial
+SBAC|SBA Communications
+SBC|SBC Medical Incorporated
+SCII|SC II Acquisition
+SHMD|SCHMID
+WORX|SCWorx
+SCYX|SCYNEXIS
+SMHI|SEACOR Marine
+LAES|SEALSQ
+SEIC|SEI Investments
+SLS|SELLAS Life Sciences
+SES|SES AI
+SFL|SFL
+SIBN|SI-BONE
+SIF|SIFCO Industries
+SIGA|SIGA Technologies
+SIMA|SIM Acquisition I
+SPPL|SIMPPLE
+SKM|SK Telecom
+SKHY|SK hynix
+SKYX|SKYX Platforms
+SLG|SL Green Realty
+SLBT|SL Science
+SLB|SLB
+SLM|SLM
+SM|SM Energy
+SMJF|SMJ International
+SMX|SMX Public
+SNDL|SNDL
+SOAR|SOAR AI
+MWH|SOLV Energy
+SOPH|SOPHiA GENETICS SA
+SOS|SOS
+SCQC|SPACCircle Acquisition
+SSAC|SPACSphere Acquisition
+SPSC|SPS Commerce
+SPXC|SPX Technologies
+SRBK|SR Bancorp
+SRXH|SRX Global
+SSII|SS Innovations International
+SSNC|SS&C Technologies
+SSRM|SSR Mining
+STAA|STAAR Surgical
+STAK|STAK
+STWD|STARWOOD PROPERTY TRUST Starwood Property Trust
+STE|STERIS
+STM|STMicroelectronics
+STRT|STRATTEC SECURITY
+SUGP|SU
+SUMA|SUMA Acquisition
+SUNE|SUNation Energy
+HDL|SUPER HI INTERNATIONAL
+SVRN|SVRN
+SBR|Sabine Royalty Trust
+SOC|Sable Offshore
+SBRA|Sabra Health Care REIT
+SABR|Sabre
+SACH|Sachem Capital
+SDOT|Sadot
+SB|Safe Bulkers
+SPAI|Safe Pro
+SAC|Safeguard Acquisition
+SAFE|Safehold
+SAFT|Safety Insurance
+SGA|Saga Communications
+SGMT|Sagimet Biosciences
+SAIA|Saia
+SAIL|SailPoint
+CRM|Salesforce
+SBH|Sally Beauty
+SFHG|Samfine Creation
+SAMO|Samos Energy Acquisition
+IOT|Samsara
+SJT|San Juan Basin Royalty Trust
+SANA|Sana Biotechnology
+SD|SandRidge Energy
+SNDK|Sandisk
+SANG|Sangoma Technologies
+SANM|Sanmina
+SNY|Sanofi
+SCZM|Santacruz Silver Mining
+SAR|Saratoga Investment New
+SRPT|Sarepta Therapeutics
+SSL|Sasol
+SATL|Satellogic
+MSLE|Satellos Bioscience
+BFS|Saul Centers
+SVRA|Savara
+SVRE|SaverOne 2014
+SVV|Savers Value Village
+SCAG|Scage Future
+SCSC|ScanSource
+SNDR|Schneider National
+SRRK|Scholar Rock
+SCHL|Scholastic
+SDGR|Schrodinger
+SPRC|SciSparc
+SAIC|Science Applications International
+SJ|Scienjoy
+SCNX|Scienture
+SCLX|Scilex
+SCNI|Scinai Immunotherapeutics
+SGLD|Scorpio Gold
+STNG|Scorpio Tankers
+SMG|Scotts Miracle-Gro
+SCTX|Scribe Therapeutics
+SRL|Scully Royalty
+SE|Sea
+ICU|SeaStar Medical
+SEB|Seaboard
+SA|Seabridge Gold
+SBCF|Seacoast Banking of Florida
+SDRL|Seadrill
+STX|Seagate Technology
+SHIP|Seanergy Maritime
+SEG|Seaport Entertainment
+SPTX|Seaport Therapeutics
+SECZ|Securitize
+SNFCA|Security National Financial
+SEER|Seer
+WTTR|Select Water Solutions
+SLQT|SelectQuote
+SIGI|Selective Insurance
+LEDS|SemiLEDS
+CASK|Sempreon
+SMTC|Semtech
+SENEA|Seneca Foods
+SNES|SenesTech
+ST|Sensata Technologies
+SENS|Senseonics
+SXT|Sensient Technologies
+SNT|Senstar Technologies
+SRTS|Sensus Healthcare
+SNTG|Sentage
+SNTI|Senti Biosciences
+S|SentinelOne
+SEPN|Septerna
+SQNS|Sequans Communications
+SERA|Sera Prognostics
+AATD|Serapha Bio
+MCRB|Seres Therapeutics
+SER|Serina Therapeutics
+SRG|Seritage Growth Properties
+SERV|Serve Robotics
+SCI|Service International
+SVC|Service Properties Trust
+NOW|ServiceNow
+TTAN|ServiceTitan
+SFBS|ServisFirst Bancshares
+SEVN|Seven Hills Realty Trust
+SEZL|Sezzle
+SHAK|Shake Shack
+SN|SharkNinja
+SHAZ|SharonAI
+SBET|Sharplink
+STTK|Shattuck Labs
+SHEL|Shell
+SHEN|Shenandoah Telecommunications
+SFWL|Shengfeng Development
+SHW|Sherwin-Williams
+FOUR|Shift4 Payments
+SHIM|Shimmick
+SHG|Shinhan Financial
+SHLS|Shoals Technologies
+SHOE|Shoe Station
+SHOP|Shopify
+SHBI|Shore Bancshares
+SI|Shoulder Innovations
+SAGU|Shreya Acquisition
+SSTK|Shutterstock
+SHPH|Shuttle Pharmaceuticals
+SINT|SiNtx Technologies
+SITM|SiTime
+SDHI|Siddhi Acquisition
+SIDU|Sidus Space
+SIEB|Siebert Financial
+BSRR|Sierra Bancorp
+SIFY|Sify Technologies
+SGHT|Sight Sciences
+SGML|Sigma Lithium
+SIG|Signet Jewelers
+SLN|Silence Therapeutics
+SLXN|Silexion Therapeutics
+SLGN|Silgan
+SILC|Silicom
+SLAB|Silicon Laboratories
+SIMO|Silicon Motion Technology
+SILO|Silo Innovations
+SVCO|Silvaco
+SBMT|Silver Bow Mining
+SPEG|Silver Pegasus Acquisition
+SBXE|SilverBox V
+SVM|Silvercorp Metals
+SAMG|Silvercrest Asset Management
+SVIA|Silvia
+SYNX|Silynxcom
+SMWB|Similarweb
+SFNC|Simmons First National
+SPG|Simon Property
+SSD|Simpson Manufacturing
+SBGI|Sinclair
+SIND|Sinda
+SVA|Sinovac Biotech
+SION|Sionna Therapeutics
+SPNT|SiriusPoint
+SIRI|SiriusXM
+SITE|SiteOne Landscape Supply
+FUN|Six Flags Entertainment
+TSLX|Sixth Street Specialty Lending
+SZZL|Sizzle Acquisition II
+SKE|Skeena Resources
+EDTK|Skillful Craftsman Education Technology
+SKIL|Skillsoft
+SKIN|SkinHealth Systems
+SKYH|Sky Harbour
+SKYQ|Sky Quarry
+SKYA|SkyAI
+SKYW|SkyWest
+SKYD|Skydance
+SKYE|Skye Bioscience
+CRMN|Skyline Builders
+SKWD|Skyward Specialty Insurance
+SWKS|Skyworks Solutions
+SLTE|Slate Medicines
+SLDE|Slide Insurance
+SLGB|Smart Logistics Global
+SND|Smart Sand
+SMBK|SmartFinancial
+SMTK|SmartKem
+SMRT|SmartRent
+SMA|SmartStop Self Storage REIT
+BIRD|Smartbird
+SNN|Smith & Nephew SNATS
+SWBI|Smith & Wesson Brands
+SDHC|Smith Douglas Homes
+SMSI|Smith Micro Software
+SMID|Smith-Midland
+SFD|Smithfield Foods
+SW|Smurfit WestRock
+SNAL|Snail
+SNAP|Snap
+SNA|Snap-On Incorporated
+ISNR|Snow Rothschild Acquisition
+SNOW|Snowflake
+SY|So-Young International
+SOFI|SoFi Technologies
+SCPQ|Social Commerce Partners
+SQM|Sociedad Quimica y Minera
+SOHU|Sohu.com
+STKE|Sol Strategies
+SLGL|Sol-Gel Therapeutics
+HSDT|Solana
+SEDG|SolarEdge Technologies
+SEI|Solaris Energy Infrastructure
+SLSR|Solaris Resources
+SOCA|Solarius Capital Acquisition
+SMXT|Solarmax Technology
+SLSN|Solesence
+SLDB|Solid Biosciences
+SLDP|Solid Power
+STI|Solidion Technology
+SNGX|Soligenix
+XPL|Solitario Resources
+SLMT|Solmate Infrastructure Public
+AXG|Solowin
+SOLS|Solstice Advanced Materials
+SLNH|Soluna
+SOLV|Solventum
+SGI|Somnigroup International
+SAH|Sonic Automotive
+SNDA|Sonida Senior Living
+SSM|Sono
+SOTK|Sono-Tek
+SON|Sonoco Products
+SNOA|Sonoma Pharmaceuticals
+SONO|Sonos
+SONY|Sony
+SORN|Soren Acquisition
+SHC|Sotera Health
+SOUL|Soulpower Acquisition
+SOGP|Sound
+SFBC|Sound Financial Bancorp
+SPMC|Sound Point Meridian Capital
+SOUN|SoundHound AI
+SOR|Source Capital Cmn Shs of BI
+SOBO|South Bow
+SPFI|South Plains Financial
+SSB|SouthState Bank
+SO|Southern
+SCCO|Southern Copper
+NCO|Southern Cross Acquisition I
+SCAT|Southern Cross Acquisition II
+SFST|Southern First Bancshares
+SMBC|Southern Missouri Bancorp
+SLND|Southland
+PORT|Southport Acquisition II
+SBSI|Southside Bancshares
+LUV|Southwest Airlines
+SWX|Southwest Gas
+SOWG|Sow Good
+SAAQ|Space Asset Acquisition
+SPCX|Space Exploration Technologies
+TMTS|Spartacus Acquisition II
+MDAI|Spectral AI
+SPB|Spectrum Brands
+SPRO|Spero Therapeutics
+SPHR|Sphere Entertainment
+SR|Spire
+SPIR|Spire Global
+SPOK|Spok
+SRAD|Sportradar
+SEGG|Sports Entertainment Gaming Global
+SPWH|Sportsman's Warehouse
+SPOT|Spotify Technology
+SVIV|Spring Valley Acquisition IV
+SPHL|Springview
+CXM|Sprinklr
+SII|Sprott
+SPT|Sprout Social
+SFM|Sprouts Farmers Market
+SPRB|Spruce Biosciences
+SPRU|Spruce Power
+SGP|SpyGlass Pharma
+SYRE|Spyre Therapeutics
+JOE|St. Joe
+SLNG|Stabilis Solutions
+SDEV|Stablecoin Development
+USDE|StablecoinX
+STAG|Stag Industrial
+STGW|Stagwell
+SLI|Standard Lithium
+SMP|Standard Motor Products
+STDN|Standard Nuclear
+SARO|StandardAero
+SXI|Standex International
+SWK|Stanley Black & Decker
+STN|Stantec
+STHO|Star
+SBLK|Star Bulk Carriers
+STRR|Star Equity
+STFS|Star Fashion Culture
+SGU|Star L.P
+SBUX|Starbucks
+FJET|Starfighters Space
+STLN|Starling Oncology
+OTAI|Starlink AI Acquisition
+SSEA|Starry Sea Acquisition
+STRZ|Starz Entertainment
+STT|State Street
+STKH|Steakholder Foods
+GASS|StealthGas
+STLD|Steel Dynamics
+STLA|Stellantis
+SVCC|Stellar V Capital
+SCM|Stellus Capital Investment
+STEP|StepStone
+SCL|Stepan
+STXS|Stereotaxis
+STRL|Sterling Infrastructure
+STVN|Stevanato S.p.A
+SHOO|Steven Madden
+SWRD|Stewards
+STC|Stewart Information Services
+SF|Stifel Financial
+SFIX|Stitch Fix
+SYBT|Stock Yards Bancorp
+STOK|Stoke Therapeutics
+APAC|StoneBridge Acquisition II
+STNE|StoneCo
+SNEX|StoneX
+SRI|Stoneridge
+SWAG|Stran &
+SRTA|Strata Critical Medical
+SSYS|Stratasys
+STRA|Strategic Education
+MSTR|Strategy
+SRTM|Stratum
+STRW|Strawberry Fields REIT
+STEX|Streamex
+LRN|Stride
+ASST|Strive
+GPCR|Structure Therapeutics
+SYK|Stryker
+STUB|StubHub
+MSC|Studio City International American depositary shares, each representing four
+RGR|Sturm, Ruger &
+SPH|Suburban Propane Partners, L.P
+SUIG|Sui
+SUJA|Suja Life
+SMFG|Sumitomo Mitsui Financial Unsponsored
+INN|Summit Hotel Properties
+SMC|Summit Midstream
+SSBI|Summit State Bank
+SMMT|Summit Therapeutics
+SUI|Sun Communities
+SLF|Sun Life Financial
+SDA|SunCar Technology
+SXC|SunCoke Energy
+SPWR|SunPower
+SNSC|SunScout
+SUNB|Sunbelt Rentals
+SU|Suncor Energy
+RMIX|Suncrete
+STG|Sunlands Technology
+SUNS|Sunrise Realty Trust
+RUN|Sunrun
+SBFM|Sunshine Biopharma
+SSMR|Sunshine Silver Mining & Refining
+SHO|Sunstone Hotel Investors Sunstone Hotel Investors
+SGHC|Super
+SMCI|Super Micro Computer
+SPCB|SuperCom
+SUPX|SuperX AI Technology
+SGC|Superior of Companies
+SUPN|Supernus
+SUPA|Superplanet
+SRFM|Surf Air Mobility
+SURG|SurgePays
+SGRY|Surgery Partners
+SRZN|Surrozen
+STRO|Sutro Biopharma
+SUZ|Suzano
+SWMR|Swarmer
+SG|Sweetgreen
+SWVL|Swvl
+SLVM|Sylvamo
+SYM|Symbotic
+SYNA|Synaptics Incorporated
+SYF|Synchrony Financial
+SNDX|Syndax Pharmaceuticals
+SNPS|Synopsys
+OPTX|Syntec Optics
+GJT|Synthetic Fixed-Income Securities Floating Rate Structured Repackaged Asset-Backed Trust Securities Certificates, Series 2006-3
+GJR|Synthetic Fixed-Income Securities STRATS Trust for Procter&Gamble Securities, Series 2006-1
+GJP|Synthetic Fixed-Income Securities on behalf of STRATS Certificates
+GJO|Synthetic Fixed-Income Securities on behalf of STRATS(SM) Trust for Wal-Mart Stores Securities, Series 2004-5
+SYPR|Sypris Solutions
+SYY|Sysco
+IDAI|T Stamp
+TMUS|T-Mobile US
+TROW|T. Rowe Price
+TE|T1 Energy
+DFNS|T3 Defense
+TAL|TAL Education
+TATT|TAT Technologies
+TRP|TC Energy
+TCGX|TCGX Acquisition
+TCXB|TCGX Acquisition II
+SNX|TD SYNNEX
+PETZ|TDH
+TEL|TE Connectivity
+TELA|TELA Bio
+XHLD|TEN
+TFII|TFI International
+TFSL|TFS Financial
+TGTX|TG Therapeutics
+BEBE|TGE Value Creative Solutions
+THCH|TH International
+TIC|TIC Solutions
+TIMB|TIM
+TJGC|TJGC
+TJX|TJX Companies
+TKO|TKO
+TMC|TMC the metals
+TMDE|TMD Energy
+TNMG|TNL Mediagene
+TOMZ|TOMI Environmental Solutions
+TONX|TON Strategy
+TOP|TOP Financial
+TOPS|TOP Ships
+TRMD|TORM
+TOYO|TOYO
+TPG|TPG
+MITT|TPG Mortgage Investment Trust
+TRTX|TPG RE Finance Trust
+TRGS|TRG Latin America Acquisitions
+TROO|TROOPS
+TRX|TRX Gold
+TRXB|TRex Bio
+TSSI|TSS
+TCRX|TScan Therapeutics
+TTEC|TTEC
+TTMI|TTM Technologies
+TWFG|TWFG
+TXNM|TXNM Energy
+TBLA|Taboola.com
+TREO|Tactical Resources
+TCMD|Tactile Systems Technology
+TDWD|Tailwind 2.0 Acquisition
+TSM|Taiwan Semiconductor Manufacturing
+TTWO|Take-Two Interactive Software
+TAK|Takeda Pharmaceutical
+TLWR|Talawar Tx
+TLN|Talen Energy
+TLNC|Talon Capital
+TALO|Talos Energy
+TLPH|Talphera
+TBN|Tamboran Resources
+TNDM|Tandem Diabetes Care
+TLF|Tandy Leather Factory
+SKT|Tanger
+TNGX|Tango Therapeutics
+TANH|Tantech
+TAOX|Tao Synergies
+TWAV|TaoWeave
+TAOP|Taoping
+TPR|Tapestry
+TRGP|Targa Resources
+TGT|Target
+TH|Target Hospitality
+TARS|Tarsus Pharmaceuticals
+TASK|TaskUs
+TAVI|Tavia Acquisition
+TAYD|Taylor Devices
+TSHA|Taysha Gene Therapies
+TEAD|Teads
+TISI|Team
+TMS|Teamshares
+TPCS|TechPrecision
+TTGT|TechTarget
+FTI|TechnipFMC
+TECK|Teck Resources
+TGLS|Tecnoglass
+TGEN|Tecogen
+TECX|Tectonic Therapeutic
+TK|Teekay
+TNK|Teekay Tankers
+TRC|Tejon Ranch
+TDOC|Teladoc Health
+TEO|Telecom Argentina SA
+TDY|Teledyne Technologies Incorporated
+TFX|Teleflex Incorporated
+VIV|Telefonica Brasil
+TDS|Telephone and Data Systems
+TSAT|Telesat
+TLX|Telix Pharmaceuticals
+TELO|Telomir Pharmaceuticals
+TLS|Telos
+TU|Telus
+TPST|Tempest Therapeutics
+TEM|Tempus AI
+TLIH|Ten-League International
+TENB|Tenable
+TS|Tenaris
+TENX|Tenax Therapeutics
+TNYA|Tenaya Therapeutics
+TME|Tencent Music Entertainment
+THC|Tenet Healthcare
+TNC|Tennant
+TVC|Tennessee Valley Authority
+TNON|Tenon Medical
+WULF|TeraWulf
+TDC|Teradata
+TER|Teradyne
+TEX|Terex
+TX|Ternium Ternium
+NKLR|Terra Innovatum Global
+TRNO|Terreno Realty
+IMSR|Terrestrial Energy
+TSLA|Tesla
+TTEK|Tetra Tech
+TTI|Tetra Technologies
+TEVA|Teva Pharmaceutical Industries
+TVGN|Tevogen
+TXCP|Texas Capital Bancshares
+TCBS|Texas Community Bancshares
+TXN|Texas Instruments Incorporated
+TPL|Texas Pacific Land
+TXRH|Texas Roadhouse
+TVA|Texas Ventures Acquisition III
+TVIV|Texas Ventures Acquisition IV
+TXT|Textron
+NPT|Texxon
+TVAI|Thayer Ventures Acquisition II
+ANDE|The Andersons
+BWIN|The Baldwin Insurance
+TBBK|The Bancorp
+BNY|The Bank of New York Mellon
+BODI|The Beachbody
+CPB|The Campbell's
+CG|The Carlyle
+CAKE|The Cheesecake Factory Incorporated
+CHEF|The Chefs' Warehouse
+CI|The Cigna
+COO|The Cooper Companies
+DSGX|The Descartes Systems
+ELMT|The Elmet
+ENSG|The Ensign
+GRX|The Gabelli Healthcare & Wellness Trust
+TGE|The Generation Essentials
+GT|The Goodyear Tire & Rubber
+HCKT|The Hackett
+HAIN|The Hain Celestial
+HIG|The Hartford Insurance
+HSY|The Hershey
+HNST|The Honest
+INTG|The Intergroup
+SJM|The J.M. Smucker
+JYNT|The Joint
+KHC|The Kraft Heinz
+LOVE|The Lovesac
+MICC|The Magnum Ice Cream
+MGLD|The Marygold Companies
+MZTI|The Marzetti
+TMCR|The Metals Royalty
+MIDD|The Middleby
+OLB|The OLB
+STKS|The ONE Hospitality
+PNTG|The Pennant
+RMR|The RMR
+REAL|The RealReal
+SMPL|The Simply Good Foods
+TTD|The Trade Desk
+TRV|The Travelers Companies
+COCO|The Vita Coco
+YORW|The York Water
+NCTY|The9
+TXMD|TherapeuticsMD
+TOVX|Theriva Biologics
+TMO|Thermo Fisher Scientific
+TCBX|Third Coast Bancshares
+TRI|Thomson Reuters
+THO|Thor Industries
+TDUP|ThredUp
+TLAC|Three Lions Acquisition
+THRY|Thryv
+TBCV|Thunder Bridge Capital Partners V
+CIIT|Tianci International
+TP|Ticketplus
+TDW|Tidewater
+TYGO|Tigo Energy
+TLYS|Tilly's
+TLRY|Tilray Brands
+TSBK|Timberland Bancorp
+TKR|Timken
+TIPT|Tiptree
+TACH|Titan Acquisition
+TTAM|Titan America SA
+TWI|Titan International
+TITN|Titan Machinery
+TII|Titan Mining
+TLSA|Tiziana Life Sciences
+TOST|Toast
+TC|Token Cat
+TKLF|Tokyo Lifestyle
+TOL|Toll Brothers
+TMP|Tompkins Financial
+TNXP|Tonix Pharmaceuticals
+TR|Tootsie Roll Industries
+TWG|Top Wealth
+TOPP|Toppoint
+TXR|Torex Resources
+TORO|Toro
+TD|Toronto Dominion Bank
+CURV|Torrid
+TYG|Tortoise Energy Infrastructure
+TTE|TotalEnergies
+TSEM|Tower Semiconductor
+TOWN|Towne Bank
+TSQ|Townsquare Media
+TM|Toyota Motor
+TSCO|Tractor Supply
+TW|Tradeweb Markets
+COOK|Traeger
+BLZR|Trailblazer Acquisition
+TT|Trane Technologies
+TACT|TransAct Technologies Incorporated
+TAC|TransAlta
+RNAZ|TransCode Therapeutics
+TMDX|TransMedics
+TRU|TransUnion
+TRNS|Transcat
+TCI|Transcontinental Realty Investors
+TDG|Transdigm Incorporated
+TDAC|Translational Development Acquisition
+RIG|Transocean
+TGS|Transportadora de Gas del Sur SA TGS
+TNL|Travel   Leisure
+TZOO|Travelzoo
+TVTX|Travere Therapeutics
+TRAW|Traws Pharma
+TMCI|Treace Medical Concepts
+TSGB|Treasure Global
+TG|Tredegar
+TRLN|Treeline Biosciences
+TGB|Trekor Metals
+TRVI|Trevi Therapeutics
+TREX|Trex
+TY|Tri Continental
+TCBK|TriCo Bancshares
+TRS|TriMas
+TNET|TriNet
+TLSI|TriSalus Life Sciences
+BID|Tribeca Strategic Acquisition
+TDTH|Trident Digital Tech
+TMQ|Trilogy Metals
+TRMB|Trimble
+TRIN|Trinity Capital
+TRN|Trinity Industries
+TPET|Trio Petroleum
+TRT|Trio-Tech International
+TCOM|Trip.com
+TRIP|TripAdvisor
+TFPM|Triple Flag Precious Metals
+TPVG|TriplePoint Venture Growth BDC
+TFIN|Triumph Financial
+TRON|Tron
+TROX|Tronox
+TRUG|TruGolf
+TBI|TrueBlue
+TFC|Truist Financial
+TRLV|Trulieve Cannabis Subordinate Voting Shares
+DJT|Trump Media & Technology
+TRUP|Trupanion
+TRST|TrustCo Bank NY
+TRMK|Trustmark
+THH|TryHard
+TEN|Tsakos Energy Navigation
+HURA|TuHURA Biosciences
+TCX|Tucows
+TRSG|Tungray Technologies
+TOUR|Tuniu
+TURB|Turbo Energy
+TRBG|TurboGen
+TKC|Turkcell Iletisim Hizmetleri AS
+TTRX|Turn Therapeutics
+TPB|Turning Point Brands
+TBCH|Turtle Beach
+TPC|Tutor Perini
+TUYA|Tuya
+TVRD|Tvardi Therapeutics
+TWLV|Twelve Seas Investment III
+XXI|Twenty One Capital
+TWLO|Twilio
+TWIN|Twin Disc, Incorporated
+VEEE|Twin Vee PowerCats
+TWST|Twist Bioscience
+TYL|Tyler Technologies
+TYRA|Tyra Biosciences
+TSN|Tyson Foods
+UCAR|U Power
+UHAL|U-Haul
+UHAL.B|U-Haul Series N Non-Voting
+USB|U.S. Bancorp
+GROW|U.S. Global Investors
+USAU|U.S. Gold
+USGO|U.S. GoldMining
+USPH|U.S. Physical Therapy
+UBS|UBS Registered
+UDR|UDR
+UFPI|UFP Industries
+UFPT|UFP Technologies
+UGI|UGI
+ULS|UL Solutions
+UMBF|UMB Financial
+UMH|UMH Properties
+UTL|UNITIL
+UVE|UNIVERSAL INSURANCE
+TIGR|UP Fintech
+USFD|US Foods
+USAR|USA Rare Earth
+TDAY|USA TODAY
+USNA|USANA Health Sciences
+USBC|USBC
+USCB|USCB Financial
+UTSI|UTStarcom
+FXHO|UTime
+UWMC|UWM
+UYSC|UY Scuti Acquisition
+UBER|Uber Technologies
+UI|Ubiquiti
+UK|Ucommune International
+PATH|UiPath
+ULTA|Ulta Beauty
+UCTT|Ultra Clean
+RARE|Ultragenyx Pharmaceutical
+ULBI|Ultralife
+UGP|Ultrapar Participacoes
+UA|Under Armour
+UFG|Uni-Fuels
+UNCY|Unicycive Therapeutics
+UFI|Unifi
+UNF|Unifirst
+UL|Unilever
+UNB|Union Bankshares
+UNP|Union Pacific
+UIS|Unisys
+UVV|Universal
+OLED|Universal Display
+UEIC|Universal Electronics
+UHT|Universal Health Realty Income Trust
+UHS|Universal Health Services
+ULH|Universal Logistics
+UTI|Universal Technical Institute
+UPC|Universe Pharmaceuticals
+UVSP|Univest Financial
+UNM|Unum
+UMAC|Unusual Machines
+UPBD|Upbound
+UPXI|Upexi
+UPST|Upstart
+UPB|Upstream Bio
+UPWK|Upwork
+URG|Ur Energy
+UEC|Uranium Energy
+UROY|Uranium Royalty
+UE|Urban Edge Properties
+UONE|Urban One
+URBN|Urban Outfitters
+URGN|UroGen Pharma
+USIO|Usio
+UTMD|Utah Medical Products
+UXIN|Uxin
+VFC|V.F
+VVX|V2X
+EGY|VAALCO Energy
+VALE|VALE
+VCIG|VCI Global
+VEON|VEON
+VICI|VICI Properties
+VIDA|VIDA Global
+VNET|VNET
+VSEC|VSE
+VTEX|VTEX
+MTN|Vail Resorts
+VLN|Valens Semiconductor
+VLO|Valero Energy
+VHI|Valhi
+VBIO|Valion Bio
+VLY|Valley National Bancorp
+VMI|Valmont Industries
+VALN|Valneva
+VAI|Valor Energy Incorporated
+VALU|Value Line
+VVV|Valvoline
+VNDA|Vanda Pharmaceuticals
+VNTG|Vantage
+VREX|Varex Imaging
+PCVX|Vaxcyte
+VEEA|Veea
+VECO|Veeco Instruments
+VEEV|Veeva Systems
+VELO|Velo3D
+VEL|Velocity Financial
+VLOS|Velos Acquisition I
+VHUB|VenHub Global
+VNME|Vendome Acquisition I
+VTR|Ventas
+VG|Venture Global
+VENU|Venu
+VRA|Vera Bradley
+VERA|Vera Therapeutics
+VCYT|Veracyte
+MANE|Veradermics, Incorporated
+VLTO|Veralto
+VSTM|Verastem
+VRXA|Veraxa Biotech
+VGAS|Verde Clean Fuels
+VRSN|VeriSign
+VCEL|Vericel
+VRSK|Verisk Analytics
+VERI|Veritone
+VZ|Verizon Communications
+VET|Vermilion Energy
+VECA|Vernal Capital Acquisition
+VRRM|Verra Mobility
+VRCA|Verrica Pharmaceuticals
+VRSA|Versa Bancorp
+VMET|Versamet Royalties
+VSNT|Versant Media
+VGNT|Versigent
+VS|Versus Systems
+VERX|Vertex
+VRTX|Vertex Pharmaceuticals Incorporated
+EVTL|Vertical Aerospace
+VRT|Vertiv, LLC
+VERU|Veru
+VESI|Vesicor Therapeutics
+VSTS|Vestis
+VIA|Via Transportation
+VSAT|ViaSat
+DSP|Viant Technology
+VTRS|Viatris
+VIAV|Viavi Solutions
+VICR|Vicor
+VCRE|Vicore Pharma AB
+VSXY|Victorias Secret &
+VCTR|Victory Capital
+VMD|Viemed Healthcare
+VIK|Viking
+VII|Viking Acquisition II
+VKTX|Viking Therapeutics
+VFF|Village Farms International
+VLGEA|Village Super Market
+VFS|VinFast Auto
+VNCE|Vince
+VINP|Vinci Compass Investments
+VHCP|Vine Hill Capital Investment II
+VIOT|Viomi Technology
+VNOM|Viper Energy
+VIPS|Vipshop
+VIR|Vir Biotechnology
+VTSI|VirTra
+VRAX|Virax Biolabs
+VIRC|Virco Manufacturing
+SPCE|Virgin Galactic
+VABK|Virginia National Bankshares
+VRDN|Viridian Therapeutics
+VHC|VirnetX
+VIRT|Virtu Financial
+VTIX|Virtuix
+VRTS|Virtus Investment Partners
+V|Visa
+VSH|Vishay Intertechnology
+VPG|Vishay Precision
+VMAR|Vision Marine Technologies
+VSA|VisionSys AI
+VWAV|VisionWave
+VIST|Vista Energy S.A.B. de C.V
+VGZ|Vista Gold
+VTGN|Vistagen Therapeutics
+VISN|Vistance Networks
+VC|Visteon
+VST|Vistra
+VITL|Vital Farms
+VTS|Vitesse Energy
+VIVK|Vivakor
+VANI|Vivani Medical
+SEAT|Vivid Seats
+VMRK|Vivmark Residential
+VIVO|VivoPower
+VIVS|VivoSim Labs
+VZLA|Vizsla Silver
+VOD|Vodafone
+VOGX|Vogenx
+VNRX|VolitionRX
+VNT|Vontier
+VOR|Vor Biopharma
+VNO|Vornado Realty Trust
+VOXR|Vox Royalty
+VOYA|Voya Financial
+VOYG|Voyager Technologies
+VYGR|Voyager Therapeutics
+VRM|Vroom
+VIP|Vulcan Infrastructure and Power
+VMC|Vulcan Materials
+VUZI|Vuzix
+VYLR|Vylor
+HIND|Vyome
+WTI|W&T Offshore
+WPC|W. P. Carey REIT
+WRB|W.R. Berkley
+GWW|W.W. Grainger
+WDFC|WD-40
+WBTN|WEBTOON Entertainment
+WBUY|WEBUY GLOBAL
+WEC|WEC Energy
+WCC|WESCO International
+WEX|WEX common stock
+WFF|WF
+WXM|WF International
+WQEY|WISeQey
+SAIQ|WISeSat.Space
+WOK|WORK Medical Technology
+WPP|WPP
+WSFS|WSFS Financial
+WW|WW International
+WAFD|WaFd
+WNC|Wabash National
+WAFU|Wah Fu Education & Technology
+WD|Walker & Dunlop
+WBX|Wallbox
+WMT|Walmart
+DIS|Walt Disney
+WRBY|Warby Parker
+WMG|Warner Music
+HCC|Warrior Met Coal
+WASH|Washington Trust Bancorp
+WCN|Waste Connections
+WM|Waste Management
+WBI|WaterBridge Infrastructure LLC
+WDH|Waterdrop
+CWT|Watermark Utilities
+WAT|Waters
+WSBF|Waterstone Financial
+WTF|Waton Financial
+WSO|Watsco
+WTS|Watts Water Technologies
+WVE|Wave Life Sciences
+W|Wayfair
+WAY|Waystar
+WRD|WeRide
+WSHP|WeShop
+WLTH|Wealthfront
+WLDS|Wearable Devices
+WFRD|Weatherford International
+BULL|Webull
+WB|Weibo
+WMK|Weis Markets
+WCT|Wellchange
+WFC|Wells Fargo &
+WELL|Welltower
+WENN|Wen Acquisition
+WEN|Wendy's
+WERN|Werner Enterprises
+WSBC|WesBanco
+WTBA|West Bancorporation
+WCCB|West Coast Community Bancorp
+WENC|West Enclave Merger
+WFG|West Fraser Timber
+WST|West Pharmaceutical Services
+WABC|Westamerica Bancorporation
+WAL|Western Alliance Bancorporation
+IGI|Western Asset Investment Grade Opportunity Trust
+WRN|Western Copper and Gold
+WDC|Western Digital
+WNEB|Western New England Bancorp
+WU|Western Union
+WSTN|Westin Acquisition
+WAB|Westinghouse Air Brake Technologies
+WLK|Westlake
+WEST|Westrock Coffee
+WWR|Westwater Resources
+WHG|Westwood
+WETH|Wetouch Technology
+WETO|Wetour Robotics
+WEYS|Weyco
+WY|Weyerhaeuser
+WPM|Wheaton Precious Metals
+WHLR|Wheeler Real Estate Investment Trust
+UP|Wheels Up Experience
+WFCF|Where Food Comes From
+WHR|Whirlpool
+WTM|White Mountains Insurance
+WPAC|White Pearl Acquisition
+WYFI|WhiteFiber
+WHK|WhiteHawk Minerals
+WHWK|Whitehawk Therapeutics
+WIMI|WiMi Hologram Cloud
+WYY|WidePoint
+WLCO|Wilco 63
+WSC|WillScot
+WVVI|Willamette Valley Vineyards
+WLDN|Willdan
+WMB|Williams Companies
+WSM|Williams-Sonoma
+WLFC|Willis Lease Finance
+WTW|Willis Towers Watson Public
+WLII|Willow Lane Acquisition II
+WSBK|Winchester Bancorp
+WWB|Windward Bio
+WYHG|Wing Yip Food
+WING|Wingstop
+WINA|Winmark
+WGO|Winnebago Industries
+WTG|Wintergreen Acquisition
+WTFC|Wintrust Financial
+WIT|Wipro
+WT|WisdomTree
+WSE|Wise
+WIX|Wix.com
+WOLF|Wolfspeed
+WWW|Wolverine World Wide
+WDS|Woodside Energy
+WWD|Woodward
+WF|Woori Financial
+WDAY|Workday
+WKHS|Workhorse
+WK|Workiva
+WKSP|Worksport
+WRLD|World Acceptance
+WKC|World Kinect
+WOR|Worthington Enterprises
+WS|Worthington Steel
+WRAP|Wrap Technologies
+WH|Wyndham Hotels & Resorts
+WYNN|Wynn Resorts
+XYF|X Financial
+XE|X-Energy
+XCBE|X3 Acquisition
+XFOR|X4 Pharmaceuticals
+XFLT|XAI Floating Rate & Alternative Income Trust
+XBP|XBP Global
+XBIT|XBiotech
+XCH|XCHG
+XHG|XChange TEC.INC
+XFLH|XFLH Capital
+AIXI|XIAO-I
+XMAX|XMAX
+XRTX|XORTX Therapeutics
+XP|XP
+XPEL|XPEL
+XPO|XPO
+XPEV|XPeng American depositary shares, each representing two
+XTIA|XTI Aerospace
+XTLB|XTL Biopharmaceuticals
+XWEL|XWELL
+XNDU|Xanadu Quantum Technologies
+XELB|Xcel Brands
+XEL|Xcel Energy
+XNCR|Xencor
+XBIO|Xenetic Biosciences
+XHR|Xenia Hotels & Resorts
+XENE|Xenon Pharmaceuticals
+XERS|Xeris Biopharma
+XRX|Xerox
+XLO|Xilio Therapeutics
+XMTR|Xometry
+XOS|Xos
+XPER|Xperi
+XPOF|Xponential Fitness
+XSLL|Xsolla SPAC 1
+XTNT|Xtant Medical
+XTND|Xtend AI Robotics
+XTER|Xterax II
+XNET|Xunlei
+XYL|Xylem
+YDES|YD Bio
+YETI|YETI
+YPF|YPF Sociedad Anonima
+YSXT|YSX Tech
+YXT|YXT.COM
+YFOR|YYForce
+YALA|Yalla
+YARW|Yarrow Bioscience
+YTRA|Yatra Online
+YSG|Yatsen
+YELP|Yelp
+YSWY|Yesway
+YEXT|Yext
+YMT|Yimutian
+YRD|Yiren Digital
+YSS|York Space Systems
+MCGA|Yorkville Acquisition
+YICC|Yorkville International Capital
+DAO|Youdao
+YOUL|Youlife
+YAAS|Youxin Technology
+YB|Yuanbao
+YDKG|Yueda Digital
+YUMC|Yum China
+YUM|Yum! Brands
+YHGJ|Yunhong Green CTI
+YJ|Yunji
+ZSQR|Z Squared
+ZIM|ZIM Integrated Shipping Services
+ZJK|ZJK Industrial
+ZKIN|ZK International
+ZKH|ZKH
+ZOOZ|ZOOZ Strategy
+ZTO|ZTO Express
+CNET|ZW Data Action Technologies
+ZLAB|Zai Lab
+ZBRA|Zebra Technologies
+ZDGE|Zedge
+ZENA|ZenaTech
+ZBIO|Zenas BioPharma
+ZTG|Zenta
+ZNTL|Zentalis Pharmaceuticals
+ZEO|Zeo Energy
+ZEPP|Zepp Health American depositary shares, each representing sixteen
+ZSTK|ZeroStack
+ZETA|Zeta Global
+ZNB|Zeta Network
+ZVIA|Zevia PBC
+ZVRA|Zevra Therapeutics
+ZYBT|Zhengye Biotechnology
+ZBAO|Zhibao Technology
+ZH|Zhihu
+ZCMD|Zhongchao
+ZD|Ziff Davis
+Z|Zillow
+ZBH|Zimmer Biomet
+ZION|Zions Bancorporation N.A
+ZIP|ZipRecruiter
+ZOAR|Zoar
+ZTS|Zoetis
+ZONE|Zone Frontier
+ZM|Zoom Communications
+GTM|ZoomInfo Technologies
+ZS|Zscaler
+ZUMZ|Zumiez
+ZURA|Zura Bio
+ZWS|Zurn Elkay Water Solutions
+ZYME|Zymeworks
+AKA|a.k.a. Brands
+ATYR|aTyr Pharma
+HQH|abrdn Healthcare Investors Shares of Beneficial Interest
+HQL|abrdn Life Sciences Investors Shares of Beneficial Interest
+AGL|agilon health
+ARGX|argenx
+AUID|authID
+BIAF|bioAffinity Technologies
+YCBD|cbdMD
+SCOR|comScore
+ELF|e.l.f. Beauty
+EBAY|eBay
+EGAN|eGain
+EHTH|eHealth
+PLUS|ePlus
+ETOR|eToro
+EXOZ|eXoZymes
+ECOR|electroCore
+EU|enCore Energy
+ENGN|enGene Therapeutics
+NVNO|enVVeno Medical
+FLYX|flyExclusive
+IAUX|i-80 Gold
+IIIV|i3 Verticals
+IBIO|iBio
+IHRT|iHeartMedia
+IH|iHuman American depositary shares, each representing five
+IOTR|iOThree
+IPW|iPower
+IQ|iQIYI
+IQST|iQSTEL
+IRMD|iRadimed
+IRTC|iRhythm
+ISPC|iSpecimen
+ITOC|iTonic
+INTT|inTest
+INDI|indie Semiconductor
+IONR|ioneer
+LDI|loanDepot
+LULU|lululemon athletica
+MFI|mF International
+MNDY|monday.com
+NCNO|nCino
+LASR|nLIGHT
+NVT|nVent Electric
+NWCL|newcleo
+RYOJ|rYojbaba
+AIRE|reAlpha Tech
+TRVG|trivago
+UCL|uCloudlink
+QURE|uniQure
+VTVT|vTv Therapeutics
+VVVV|vVARDIS

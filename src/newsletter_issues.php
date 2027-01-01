@@ -190,8 +190,9 @@ function save_newsletter_issue(array $input, ?int $id = null): array
     if ($subject === '') {
         return ['ok' => false, 'errors' => ['邮件标题不能为空。']];
     }
-    $intro = trim((string) ($input['intro'] ?? ''));
-    $outro = trim((string) ($input['outro'] ?? ''));
+    ['subject' => $subject, 'intro' => $intro, 'outro' => $outro] = company_names_fields([
+        'subject' => $subject, 'intro' => trim((string) ($input['intro'] ?? '')), 'outro' => trim((string) ($input['outro'] ?? '')),
+    ], company_scan_tables()['newsletter_issues'][1]);
     $scheduledAt = trim((string) ($input['scheduled_at'] ?? ''));
     if ($scheduledAt !== '' && strlen($scheduledAt) <= 16) {
         $scheduledAt = str_replace('T', ' ', $scheduledAt) . ':00';
@@ -475,7 +476,7 @@ function add_article_to_issue(int $issueId, int $articleId, string $blurb = ''):
             'issue_id' => $issueId,
             'article_id' => $articleId,
             'position' => $next,
-            'blurb' => substr($blurb, 0, 500),
+            'blurb' => company_names_fields(['blurb' => mb_substr($blurb, 0, 500, 'UTF-8')], ['blurb' => [false, 500]])['blurb'],
         ]);
         return ['ok' => true];
     } catch (Throwable $exception) {
